@@ -1,4 +1,4 @@
-"""Maxwell's Demon box, version 3: robust protocol, secrets kept in locked memory and wiped after use.
+"""Maxwell's Demon box, wire format version 5 (docs/SPEC.md): robust protocol, secrets kept in locked memory and wiped after use.
 
 Changes from version 2:
   * Wire format with strict parsing: magic, version, sizes and value ranges are checked before anything else.
@@ -12,11 +12,11 @@ Changes from version 2:
   * Pre-shared secret kept in locked memory; conversation numbers journalled to disk (fsync) BEFORE use, so a
     crash or restart can never reuse a chunk; used chunks are zeroed in memory and in the file.
   * Authenticator: three independent Wegman-Carter lanes over GF(2^61 - 1), computed entirely inside locked
-    buffers (no Python integers hold key material). Forgery probability per attempt <= ((L + 1) / (2^61 - 1))^3.
+    buffers (no Python integers hold key material). Forgery probability per attempt <= ((L + 2) / (2^61 - 1))^3, as in docs/SPEC.md section 8 (the tag polynomial has degree at most L + 1, so this bound is cautious by one).
   * Every secret (S, E, r, e1, e2, pad, symbols, authenticator keys and states, plaintext) lives in a SecureBuffer
     and is wiped with memset when no longer needed; wiping is verified.
 Post-quantum: lattice encryption (n = 768) + information-theoretic authentication and pad.
-Research prototype; see the textbook for the security argument and its limits.
+Research prototype; the security argument and its limits are in docs/PROOF_SKETCH.md.
 """
 import os, struct, time
 import numpy as np

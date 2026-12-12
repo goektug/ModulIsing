@@ -83,7 +83,7 @@ In one solver's runs, each added dimension raised the attack cost steeply, while
 | 4D | 256 | **unsolved** after 80 M conflicts (run stopped there) |
 | 5D | 1,024 | **unsolved** after 80 M conflicts (run stopped there) |
 
-Consistent with exponential attack cost, **not yet proven**: one solver, one instance per size, and unsolved runs give only lower bounds. The automaton carries no security in the encryption itself. Details and limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+This decides nothing yet about how the cost grows: one solver, one instance per size, and unsolved runs give only lower bounds. Pre-registered test 11, now running, asks that question within 3D. The automaton carries no security in the encryption itself. Details and limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 ## How to use it
 
@@ -94,7 +94,7 @@ Try it on one machine first:
 ```bash
 pip install numpy
 python3 example.py                 # one complete encrypted conversation
-python3 tests/test_attacks.py      # 21 attack, robustness and memory checks
+python3 tests/test_attacks.py      # 23 attack, robustness and memory checks
 ```
 
 Between two people, the receiver (Maxwell) and the sender:
