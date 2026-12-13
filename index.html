@@ -150,7 +150,7 @@
   <section class="questions" aria-labelledby="open-questions">
     <h2 id="open-questions">Open questions</h2>
     <ol>
-      <li><strong>Size.</strong> The public key is 147 kB and an envelope 6.8 to 87 kB, far more than one network packet. How would you shrink them within plain LWE and without outside primitives: compressing ciphertexts, fewer samples or rows, other parameters, or only by moving to structured lattices?</li>
+      <li><strong>Size.</strong> The public key is 147 kB and an envelope 6.8 to 87 kB. In network terms the key is 102 packets of 1,460 bytes: four rounds of a new connection's opening window, where an ML-KEM-768 public key fits in one packet. The key is 128 rows of 768 numbers: one row per bit of each block, because every coefficient carries a single bit, chosen for decryption-failure margin. Keys could be fetched ahead of time, which takes their size out of the moment of sending but does not remove it. How would you shrink them within plain LWE and without outside primitives: fewer rows with more bits per coefficient (and less margin), compressing ciphertexts, other parameters, or only by moving to structured lattices?</li>
       <li><strong>The next stage.</strong> The Fujisaki–Okamoto transform and hash-based signatures both rest on a hash function, and this project builds everything from scratch. Build a hash, or use constructions that avoid one?</li>
       <li><strong>The proof.</strong> Many conversations share one public matrix, and the proven loss is 192 times the number of conversations. Can that bound be tightened?</li>
     </ol>
@@ -216,7 +216,7 @@
 
 <section aria-labelledby="attacks">
   <h2 id="attacks">What it stops</h2>
-  <p class="column">Every attack below was run against the code in this repository; all 23 checks pass.</p>
+  <p class="column">Every attack below was run against the code in this repository; all 24 checks pass.</p>
   <table>
     <thead><tr><th>Attack</th><th>Result</th></tr></thead>
     <tbody>
@@ -253,8 +253,9 @@
   <h2 id="run">Run it</h2>
   <p class="column">Linux, Python 3.10 or newer and numpy. Locking memory needs root or a raised <code>ulimit -l</code>.</p>
 <pre><code>pip install numpy
+python3 mdemon.py assess --profile demo   # once per machine: measure its randomness
 python3 example.py              # one conversation; the first run builds the public matrix
-python3 tests/test_attacks.py   # the 21 checks, about 2.5 minutes
+python3 tests/test_attacks.py   # the attack, robustness and memory checks
 python3 tests/test_tags.py      # tags against an independent implementation
 python3 tests/test_assess.py    # the randomness assessment and its gate
 python3 tests/memscan.py        # look for leftover secrets in memory</code></pre>
@@ -404,7 +405,7 @@ function eaStep(c, L, Q, out, g0, g1) {
     <li>Machine-verified. The code is not checked against the spec by machine; Lean checks only the step counting in the proof.</li>
     <li>Small. Keys are about 125 times larger than those of the ML-KEM standard.</li>
   </ul>
-  <p class="column"><strong>Where it is going.</strong> In the future we aim to make this a small, open, self-hosted toolkit for people who run their own servers: a private post-quantum channel plus a gate against denial of service, with its limits stated plainly. The gate joins only if tests against distributed attackers show it helps.</p>
+  <p class="column"><strong>Where it is going.</strong> In the future we aim to make this a small, open, self-hosted toolkit for people who run their own servers: a private post-quantum channel plus a gate against denial of service, with its limits stated plainly. The gate joins only if tests against distributed attackers show it helps. If the channel cannot be used, it should refuse, never fall back silently to traffic that can be recorded and read later.</p>
 </section>
 </main>
 

@@ -4,11 +4,12 @@ import os, gc, sys, shutil, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); os.chdir(ROOT)
 import maxwells_demon as d
 from securemem import secure_array
+sys.path.insert(0, os.path.join(ROOT, "tests")); import calibrate_here; calibrate_here.ensure()
 
 for f in ("psk_scan1.bin", "psk_scan2.bin", "journal_scan1.txt", "journal_scan2.txt"):
     if os.path.exists(f): os.remove(f)
 d.make_preshared("psk_scan1.bin", 4); shutil.copy("psk_scan1.bin", "psk_scan2.bin")
-A = d.public_matrix()
+A = d.public_matrix(reuse=True)
 maxwell = d.MaxwellsDemon(A, d.PreShared("psk_scan1.bin", "journal_scan1.txt")); sender = d.Sender(A, d.PreShared("psk_scan2.bin", "journal_scan2.txt"))
 kw = maxwell.new_key(1)
 pats = {"secret key S (first 32 entries)": bytes(maxwell.keys[1]["St"][0, :32].tobytes()),

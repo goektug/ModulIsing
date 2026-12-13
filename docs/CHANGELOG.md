@@ -1,5 +1,16 @@
 # Changelog
 
+### 2026-12-13: randomness gate and public matrix, after an automated review
+
+Found by a focused run of the Strix security agent with a local model, then reproduced and fixed by hand. The wire format is unchanged (version 5).
+
+- **No secrets without a calibration.** Code that used the library directly (`example.py`, the documented library API, the tests) made keys, the pre-shared secret and the public matrix at the default fold 16 without any calibration: about δ ≤ 2^-28 per conversation instead of the 2^-64 target. `jitter.fill_bits` and `public_matrix` now refuse (`jitter.NotCalibrated`) until a calibration has been applied; `entropy.use_profile(folder)` applies one for library use, as the `mdemon.py` commands already did. `jitter.bits` stays available without a calibration for public research draws only.
+- **The target can only be stricter.** `mdemon.py assess --target 32` used to save a calibration that the gate then honoured, printing "Randomness check passed" at about 2^-52. Now `assess` refuses targets below 64, `entropy.check` never uses a stored target weaker than 64, and the gate refuses if the bound it is about to report is above 2^-64. The hint "consider --target lower" is gone. A failed check now also withdraws any earlier calibration, and the calibration is applied only after the source passes its re-check.
+- **One validity rule for the public matrix.** At setup, `public_matrix()` accepted files that the later loader refused (float, boolean or complex values, negative numbers) and silently rebuilt and overwrote a file with the wrong shape or range. Both paths now share one check; an existing matrix is reused only on request (demos and tests), never overwritten, and `mdemon.py setup` starts only from empty profile folders. The tag check was never affected: a swapped matrix was refused before and still is.
+- **Clear refusals instead of crashes.** Unreadable or malformed `calibration.json`, `public_A.npy` or tag files now give an error message instead of a Python traceback. Nothing insecure happened before; the tool already refused.
+- **Tests:** 24 of 24 attack checks (new: malformed or existing matrix files, 11 cases) and 24 of 24 assessment checks (new: no secrets before calibration, weaker targets refused or ignored, malformed calibration files). The tests and laptop tools calibrate once per machine through the same gate (`tests/calibrate_here.py`, kept out of git).
+- **Docs:** the threat model the agent worked from, with the instructions for its focused run, is in `docs/STRIX_THREAT_MODEL.md`. The quick start gains one line, `python3 mdemon.py assess --profile demo`; the results table in `docs/USAGE.md` had pre-version-5 numbers and is corrected.
+
 ### 2026-12-11: Lean check
 
 - securemem.py runs on macOS: core dumps off everywhere; Linux keeps PR_SET_DUMPABLE and MADV_DONTDUMP; macOS refuses debuggers with PT_DENY_ATTACH (it has neither Linux call).

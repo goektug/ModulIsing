@@ -59,6 +59,7 @@ def main():
     if a.child == "child":
         return child()
     import maxwells_demon as d
+    sys.path.insert(0, os.path.join(os.getcwd(), "tests")); import calibrate_here; calibrate_here.ensure()
     kills = 0; failures = 0; t0 = time.time(); rounds = 0
     template = "crash_test_template_psk.bin"                # made once from the jitter source, copied per round
     if not os.path.exists(template):

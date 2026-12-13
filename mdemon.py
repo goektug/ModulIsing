@@ -56,11 +56,16 @@ def gate(profile):
     except entropy.CalibrationError as e:
         sys.exit(f"error: {e}")
     d = entropy.delta_log2(jitter.ASSESSED_H, jitter.FOLD)
+    if not (jitter.CONFIGURED and d <= -entropy.TARGET_LOG2):
+        sys.exit(f"error: the randomness bound would be delta <= 2^{d:.1f}, above 2^-{entropy.TARGET_LOG2}; refusing to make secrets")
     print(f"Randomness check passed: {now:.3f} bits per raw sample now (calibrated {jitter.ASSESSED_H:.3f}); "
           f"fold {jitter.FOLD}, delta <= 2^{d:.1f} per conversation.", flush=True)
 
 # ---------------------------------------------------------------- commands
 def cmd_assess(a):
+    if a.target < entropy.TARGET_LOG2:
+        sys.exit(f"error: --target {a.target} is weaker than the project's bound 2^-{entropy.TARGET_LOG2}; "
+                 "only stricter (larger) targets are allowed")
     print(f"Measuring this machine's timing noise: {a.runs} runs of {a.samples:,} raw samples ...", flush=True)
     cal = entropy.assess(runs=a.runs, n=a.samples, target_log2=a.target, nist_h=a.nist,
                          report=lambda line: print(line, flush=True))
@@ -78,7 +83,7 @@ def cmd_assess(a):
     margin = -a.target - cal["delta_log2"]
     entropy.save(a.profile, cal)
     print(f"\nSaved {os.path.join(a.profile, entropy.CAL_FILE)}: fold {fold}, delta <= 2^{cal['delta_log2']}, "
-          f"margin {margin:.1f} bits" + ("  (little headroom: consider --target lower or a quieter machine)" if margin < 3 else ""))
+          f"margin {margin:.1f} bits" + ("  (little headroom: a quieter machine, or more --runs, gives a steadier estimate)" if margin < 3 else ""))
     print("Before every key, the tool re-measures the source and refuses if it has degraded.")
     print("No statistical test can detect a source that is deterministic but looks random (for example a\n"
           "hypervisor that synthesizes timings). Run on hardware you control.")
@@ -86,8 +91,10 @@ def cmd_assess(a):
 def cmd_setup(a):
     gate(a.receiver)
     for d in (a.receiver, a.sender):
-        if os.path.exists(p(d, PSK)):
-            sys.exit(f"error: {p(d, PSK)} already exists; refusing to overwrite a pre-shared secret")
+        for f in (PSK, JOURNAL, AFILE, ATAG):
+            if os.path.exists(p(d, f)):
+                sys.exit(f"error: {p(d, f)} already exists; setup starts from empty profile folders and overwrites nothing")
+    for d in (a.receiver, a.sender):
         os.makedirs(d, exist_ok=True)
     print(f"Making the pre-shared secret for {a.conversations} conversations from physical noise ...")
     md.make_preshared(p(a.receiver, PSK), a.conversations)
@@ -184,7 +191,7 @@ def main():
     e = sub.add_parser("assess", help="measure this machine's randomness and store its calibration (once per machine)")
     e.add_argument("--profile", required=True); e.add_argument("--runs", type=int, default=4)
     e.add_argument("--samples", type=int, default=1_000_000, help="raw samples per run")
-    e.add_argument("--target", type=int, default=entropy.TARGET_LOG2, help="require delta <= 2^-TARGET per conversation")
+    e.add_argument("--target", type=int, default=entropy.TARGET_LOG2, help="require delta <= 2^-TARGET per conversation (at least the default, 64)")
     e.add_argument("--nist", type=float, help="min-entropy from NIST's ea_non_iid tool on this machine, if you ran it")
     s = sub.add_parser("setup", help="make the pre-shared secret and public matrix (run once, at the meeting)")
     s.add_argument("--receiver", required=True, help="profile folder for Maxwell's Demon")

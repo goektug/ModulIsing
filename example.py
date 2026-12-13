@@ -1,12 +1,20 @@
 """One conversation with the Maxwell's Demon box, from start to finish.
 
-Run:  python3 example.py
+Run once per machine:  python3 mdemon.py assess --profile demo     (measures this machine's randomness)
+Then:                  python3 example.py
 The first run generates the public matrix A from physical noise (about a minute) and saves it as public_A.npy.
 """
-import os, shutil
+import os, shutil, sys
 import numpy as np
+import entropy
 import maxwells_demon as md
 from securemem import secure_array
+
+# Apply this machine's calibration, as mdemon.py does before every command. Without it the library makes no secrets.
+try:
+    entropy.use_profile("demo")
+except entropy.CalibrationError as e:
+    sys.exit(f"{e}\nRun once first:  python3 mdemon.py assess --profile demo")
 
 # 0. Demo housekeeping: start from a clean slate so the example can be run repeatedly.
 for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "public_A.tag"):
@@ -21,7 +29,7 @@ shutil.copy("psk_maxwell.bin", "psk_sender.bin")
 # 2. The public matrix: Maxwell's Demon generates it once and tags it with the pre-shared setup key,
 #    so nobody can later swap in a matrix with a hidden trapdoor.
 psk_maxwell = md.PreShared("psk_maxwell.bin", "journal_maxwell.txt")
-md.tag_public_matrix(md.public_matrix("public_A.npy"), psk_maxwell, "public_A.tag")
+md.tag_public_matrix(md.public_matrix("public_A.npy", reuse=True), psk_maxwell, "public_A.tag")
 
 psk_sender = md.PreShared("psk_sender.bin", "journal_sender.txt")
 A_maxwell = md.load_public_matrix("public_A.npy", "public_A.tag", psk_maxwell)    # each side checks the tag

@@ -24,8 +24,9 @@ The scheme, the command-line tool and the tests need only numpy. The research co
 ## Try it in one minute
 
 ```bash
+python3 mdemon.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
 python3 example.py            # one complete conversation on one machine
-python3 tests/test_attacks.py # 21 attack, robustness and memory checks (about 2.5 minutes)
+python3 tests/test_attacks.py # attack, robustness and memory checks (a few minutes)
 python3 tests/test_tags.py    # tags against an independent implementation (about 20 seconds)
 python3 tests/test_assess.py  # the randomness assessment and its gate (about 30 seconds)
 python3 tests/memscan.py      # search the process memory for leftover secrets
@@ -105,7 +106,8 @@ When the conversations run out, meet again and run `setup` with fresh folders.
 ## Using it as a library
 
 ```python
-import maxwells_demon as md
+import entropy, maxwells_demon as md
+entropy.use_profile("profile")              # this machine's calibration (mdemon.py assess); without it, no secrets are made
 psk = md.PreShared("psk.bin", "journal.txt")
 A = md.load_public_matrix("public_A.npy", "public_A.tag", psk)
 maxwell = md.MaxwellsDemon(A, psk)          # receiver: new_key(j), open(envelope)
@@ -119,12 +121,12 @@ Messages go in and come out as numpy views on locked memory (`securemem.SecureBu
 | | |
 | --- | --- |
 | Lattice | n = 768, q = 3329, noise in −2…2 |
-| Estimated attack cost (core-SVP, cheaper of primal and dual) | 2^180 classical, 2^163.5 quantum (dual); primal 2^182, 2^165 |
+| Estimated attack cost | about 2^182 classical and 2^165 quantum in the conservative core-SVP model; cheapest estimated attack (dual hybrid) about 2^196 ([PARAMETERS.md](PARAMETERS.md)) |
 | Security proofs | IND-CPA from decision-LWE with an explicit bound; active attacker reduced to it via one-time tags (textbook, Section 7) |
-| Forging a tag | at most 2^-131 per attempt (public matrix), 2^-138 (public key), any computer |
-| Decryption failure | at most 2^-62.5 per envelope, and detected |
+| Forging a tag | at most 2^-130.9 per attempt (public matrix), 2^-139.9 (public key), 2^-142.2 (largest envelope), any computer; at most 2^-125.2 over a key's life |
+| Decryption failure | at most 2^-296.5 per envelope, computed exactly, and detected |
 | Randomness | measured per machine by `mdemon.py assess`; test machine 0.82–0.85 bits per raw bit, about what a perfect coin scores on these estimators; fold 32 gives δ ≤ 2^-73 per conversation; 188/188 NIST SP 800-22 sub-tests |
-| Test suites | 21/21 attack checks, 12/12 tag cross-checks, 17/17 assessment checks; 0 copies of secrets found in memory |
+| Test suites | 24/24 attack checks, 12/12 tag cross-checks, 24/24 assessment checks; 0 copies of secrets found in memory |
 | Sizes | public key 147,493 bytes; envelope 6.8–87 kB (messages up to 952 bytes); public matrix 1.2 MB |
 
 ## How to verify

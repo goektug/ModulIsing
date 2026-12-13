@@ -6,7 +6,7 @@ looks random passes every statistical test, so no assessment can stand in for ph
 
 Run: python3 tests/test_assess.py   (about two minutes)
 """
-import copy, os, sys
+import copy, json, os, shutil, sys, tempfile
 from math import log2
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -41,6 +41,23 @@ def periodic(period=37, noise=0.02):       # a hidden period of 37 plus a little
     return source_from_bits(make)
 def stuck(d):
     d[:] = 4242
+
+# ---------------------------------------------------------------- 0. no secrets before a calibration
+print("0. Before any calibration")
+import maxwells_demon as md
+tmp = tempfile.mkdtemp()
+def raises(fn, exc):
+    try:
+        fn(); return False
+    except exc:
+        return True
+check("the secret generator refuses until a calibration is applied",
+      not jitter.CONFIGURED and raises(lambda: jitter.fill_bits(np.zeros(64, np.uint8)), jitter.NotCalibrated))
+check("the library refuses to make a pre-shared secret or a public matrix uncalibrated",
+      raises(lambda: md.make_preshared(os.path.join(tmp, "psk.bin"), 1), jitter.NotCalibrated)
+      and raises(lambda: md.public_matrix(os.path.join(tmp, "A.npy")), jitter.NotCalibrated)
+      and not os.path.exists(os.path.join(tmp, "A.npy")))
+check("public draws for experiments still work uncalibrated", jitter.bits(1000).size == 1000)
 
 # ---------------------------------------------------------------- 1. estimators on known sources
 print("1. Estimators on sources with known min-entropy")
@@ -89,9 +106,29 @@ r, why = refused(cal, stuck); check("a stuck source is refused", r, why)
 r, why = refused(cal, biased(0.75)); check("a source degraded to 75/25 is refused", r, why)
 r, why = refused(cal, sticky(0.8)); check("a correlated source is refused", r, why)
 r, why = refused(cal, periodic()); check("a periodic source is refused", r, why)
+check("after a refused check, no secrets are made", raises(lambda: jitter.fill_bits(np.zeros(64, np.uint8)), jitter.NotCalibrated))
+
+check("assess refuses a target weaker than 2^-64", raises(lambda: entropy.assess(runs=1, n=1000, target_log2=32, report=lambda s: None), ValueError))
+c = copy.deepcopy(cal); c["target_log2"] = 16
+r, why = refused(c)
+check("a weaker target stored in the file is ignored: the fold still meets 2^-64",
+      not r and jitter.FOLD == entropy.choose_fold(cal["assessed_h"], 64)
+      and entropy.delta_log2(jitter.ASSESSED_H, jitter.FOLD) <= -64, why or f"fold {jitter.FOLD}")
+bad = []
+for edit_ in (lambda c: c.pop("assessed_h"), lambda c: c.update(assessed_h="abc"), lambda c: c.update(assessed_h=1.5),
+              lambda c: c.update(machine="x"), lambda c: c.update(quick_reference=None)):
+    c = copy.deepcopy(cal); edit_(c); bad.append(refused(c)[0])
+prof = os.path.join(tmp, "prof"); os.makedirs(prof)
+open(os.path.join(prof, entropy.CAL_FILE), "w").write("{not json")
+bad.append(raises(lambda: entropy.load(prof), entropy.CalibrationError))
+open(os.path.join(prof, entropy.CAL_FILE), "w").write("[1, 2]")
+bad.append(raises(lambda: entropy.load(prof), entropy.CalibrationError))
+check("malformed calibration files are refused with a clear message, not a crash", all(bad), f"{sum(bad)} of {len(bad)}")
+shutil.rmtree(tmp, ignore_errors=True)
 
 # ---------------------------------------------------------------- 3. continuous health tests fail closed
 print("3. Continuous health tests")
+entropy.check(cal)                                   # a good calibration again, so the generator may run
 orig = jitter._raw_into
 try:
     jitter._raw_into = stuck

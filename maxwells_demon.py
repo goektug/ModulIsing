@@ -138,24 +138,44 @@ def authenticate(key_u8, data_u8, out_u8):
         a.wipe()
 
 # ---------------------------------------------------------------- the public matrix
-def public_matrix(path="public_A.npy"):
-    """The public matrix A (N x N, uniform mod q). Generated once from physical noise, then loaded from disk.
-    A is public, so it needs no secure memory."""
+def _read_matrix(path):
+    """Read a public matrix file and apply the one validity rule both paths share: shape N x N, an integer
+    dtype, every value in 0..Q-1. Anything else, including an unreadable or pickled file, is Rejected."""
+    try:
+        A = np.load(path, allow_pickle=False)
+    except (OSError, ValueError, EOFError) as e:
+        raise Rejected(f"public matrix file unreadable ({e.__class__.__name__})")
+    if A.shape != (N, N) or A.dtype.kind not in "iu" or A.min() < 0 or A.max() >= Q:
+        raise Rejected("public matrix malformed")
+    return A.astype(np.int64)
+
+def public_matrix(path="public_A.npy", reuse=False):
+    """The public matrix A (N x N, uniform mod q), generated from physical noise and saved. A is public, so it
+    needs no secure memory, but it is made only after this machine's calibration has been applied.
+    An existing file is never overwritten: setup refuses it (reuse=False); demos and tests may reuse a valid
+    file (reuse=True), which gets the same checks as load_public_matrix."""
     if os.path.exists(path):
-        A = np.load(path)
-        if A.shape == (N, N) and A.max() < Q:
-            return A.astype(np.int64)
-    from jitter import bits
+        if not reuse:
+            raise Rejected(f"{path} already exists; setup makes a new public matrix: use a new, empty folder")
+        return _read_matrix(path)
+    import jitter
+    if not jitter.CONFIGURED:
+        raise jitter.NotCalibrated("no calibration has been applied on this machine, so the public matrix is not "
+                                   "made: run 'mdemon.py assess' and entropy.use_profile(<folder>) first")
     need, out = N * N, []
     while need > 0:
-        raw = bits(12 * (need + need // 4 + 64)).reshape(-1, 12).astype(np.int64) @ (1 << np.arange(12))
+        raw = jitter.bits(12 * (need + need // 4 + 64)).reshape(-1, 12).astype(np.int64) @ (1 << np.arange(12))
         x = raw[raw < Q][:need]; out.append(x); need -= x.size
     A = np.concatenate(out).reshape(N, N)
-    np.save(path, A.astype("<u2"))                          # 1.2 MB on disk
+    with open(path, "xb") as f:                              # "x": never replace a file that appeared meanwhile
+        np.save(f, A.astype("<u2"))                          # 1.2 MB on disk
     return A
 
 def tag_public_matrix(A, psk, tag_path):
     """At setup: tag A with the pre-shared setup key, so A can travel over any channel afterwards."""
+    A = np.asarray(A)
+    if A.shape != (N, N) or A.dtype.kind not in "iu" or A.min() < 0 or A.max() >= Q:
+        raise Rejected("public matrix malformed")
     tag = np.zeros(TAG, dtype=np.uint8)
     authenticate(psk.setup_key(), np.frombuffer(b"DBA3" + A.astype("<u2").tobytes(), dtype=np.uint8), tag)
     with open(tag_path, "wb") as f:
@@ -163,11 +183,12 @@ def tag_public_matrix(A, psk, tag_path):
 
 def load_public_matrix(path, tag_path, psk):
     """Load A and check its tag. A swapped A (for instance one with a hidden trapdoor) is refused."""
-    A = np.load(path)
-    if A.shape != (N, N) or A.dtype.kind not in "iu" or A.min() < 0 or A.max() >= Q:
-        raise Rejected("public matrix malformed")
-    with open(tag_path, "rb") as f:
-        tag = np.frombuffer(f.read(), dtype=np.uint8)
+    A = _read_matrix(path)
+    try:
+        with open(tag_path, "rb") as f:
+            tag = np.frombuffer(f.read(), dtype=np.uint8)
+    except OSError as e:
+        raise Rejected(f"public matrix tag unreadable ({e.__class__.__name__})")
     if tag.size != TAG:
         raise Rejected("public matrix tag malformed")
     calc, bc = secure_array(np.uint8, (TAG,))
@@ -177,7 +198,7 @@ def load_public_matrix(path, tag_path, psk):
             raise Rejected("public matrix failed authentication: it was changed or swapped")
     finally:
         bc.wipe()
-    return A.astype(np.int64)
+    return A
 
 # ---------------------------------------------------------------- pre-shared secret with a crash-safe journal
 class PreShared:

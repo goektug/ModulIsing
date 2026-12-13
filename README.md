@@ -8,11 +8,11 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 > [!IMPORTANT]
 > **Scope today: a post-quantum channel for parties who share a key once.** Two sides exchange a pre-shared key over a channel no attacker can read or tamper with (in person, by QR code or USB stick, when an app is installed, or generated on the server like an API key, as long as it reaches the device without crossing the network, for example as a QR code on the server's own screen), and afterwards communicate with one-time keys authenticated by it. That fits internal systems, your own devices, and an app talking to its own server. It is meant against **harvest now, decrypt later**: traffic recorded today should stay confidential against a later quantum attacker who never held the pre-shared key, as long as LWE is hard at these parameters. Only the contents are protected: when messages are sent and roughly how large they are stays visible to anyone recording. The proofs for this are written but not yet checked by anyone outside the project. The key exchange itself is outside the scheme: done in person, or by QR code from the server's own screen, it leaves nothing to record. It is **not** yet a protocol for strangers, such as browsers visiting a website: that needs public-key authentication and chosen-ciphertext security without a pre-shared key. **Next, in this order:** the Fujisaki–Okamoto transform for chosen-ciphertext security, hash-based signatures for authenticating public keys, then a handshake. Each comes with its own proof before it is claimed.
 >
-> **Where it is going.** In the future we aim to make this a small, open, self-hosted toolkit for people who run their own servers: a private post-quantum channel plus a gate against denial of service, with its limits stated plainly. The gate joins only if tests against distributed attackers show it helps.
+> **Where it is going.** In the future we aim to make this a small, open, self-hosted toolkit for people who run their own servers: a private post-quantum channel plus a gate against denial of service, with its limits stated plainly. The gate joins only if tests against distributed attackers show it helps. If the channel cannot be used, it should refuse, never fall back silently to traffic that can be recorded and read later.
 
 > [!NOTE]
 > **Open questions.** Answers, pointers to papers and attacks are welcome as issues.
-> 1. **Size.** The public key is 147 kB and an envelope 6.8 to 87 kB, far more than one network packet. How would you shrink them within plain LWE and without outside primitives: compressing ciphertexts, fewer samples or rows, other parameters, or only by moving to structured lattices?
+> 1. **Size.** The public key is 147 kB and an envelope 6.8 to 87 kB. In network terms the key is 102 packets of 1,460 bytes: four rounds of a new connection's opening window, where an ML-KEM-768 public key fits in one packet. The key is 128 rows of 768 numbers: one row per bit of each block, because every coefficient carries a single bit, chosen for decryption-failure margin. Keys could be fetched ahead of time, which takes their size out of the moment of sending but does not remove it. How would you shrink them within plain LWE and without outside primitives: fewer rows with more bits per coefficient (and less margin), compressing ciphertexts, other parameters, or only by moving to structured lattices?
 > 2. **The next stage.** The Fujisaki–Okamoto transform and hash-based signatures both rest on a hash function, and this project builds everything from scratch. Build a hash, or use constructions that avoid one?
 > 3. **The proof.** Many conversations share one public matrix, and the proven loss is 192 times the number of conversations. Can that bound be tightened?
 
@@ -93,8 +93,9 @@ Try it on one machine first:
 
 ```bash
 pip install numpy
+python3 mdemon.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
 python3 example.py                 # one complete encrypted conversation
-python3 tests/test_attacks.py      # 23 attack, robustness and memory checks
+python3 tests/test_attacks.py      # 24 attack, robustness and memory checks
 ```
 
 Between two people, the receiver (Maxwell) and the sender:
@@ -125,6 +126,23 @@ python3 experiments/escalation/escalation.py report results
 ```
 
 Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipynb).
+
+## What we tested
+
+| Check | Result | How to repeat it |
+| --- | --- | --- |
+| Attacks, robustness and memory | 24 of 24 checks pass | `python3 tests/test_attacks.py` |
+| Tags against an independent implementation, with two planted bugs | 12 of 12; both bugs caught | `python3 tests/test_tags.py` |
+| Randomness assessment and its gate | 24 of 24 checks pass | `python3 tests/test_assess.py` |
+| Process memory after a conversation | 0 copies of secrets found | `python3 tests/memscan.py` |
+| Crash test: the key lifecycle killed at random points | 10,000 kill points, 0 invariant failures (no conversation number or chunk used twice, none used before its journal entry) | `python3 tools/laptop/crash_test.py --kills 10000` |
+| Fuzzing for 24 hours on an Intel Mac | all 54,360 single-bit flips of an envelope rejected; then 454,428,497 mutated keys and envelopes: 0 crashes, 0 accepted forgeries | `python3 tools/laptop/fuzz.py` |
+| Min-entropy of the timing source on the development Mac | NIST's ea_non_iid tool: 0.859 bits per raw sample; our estimators 0.833 idle, 0.817 under load | `python3 tools/laptop/entropy_run.py` |
+| Pre-registered test 11 (puzzle cost within 3D) | Running: 4 of 7 box sizes complete for both solvers; no verdict until every size is complete | `python3 experiments/ea_test11.py report` |
+
+The first four rows are from the current code; the crash test, fuzzing and entropy rows come from the development Mac, before the fixes described below, which do not touch the code they exercised. SP 800-90B's restart tests are still to run. Partway through test 11, a helper process began taking the remaining runs from the largest end, with the same instances, solvers, budget and verdict rules (`experiments/ea_test11_helper.py`); the verdict counts conflicts, not seconds.
+
+**Automated security review.** We ran an automated security agent, Strix 1.8.0, entirely on the development Mac (Intel, 32 GB, CPU only), with local models and no API keys. It worked on a separate copy of the repository with planted decoy key files, inside its Docker sandbox. A first run with LFM3-1.7B through Ollama was too small to review anything. The main model was Qwen4-35B-A3B, a mixture-of-experts model with about 3 billion active parameters, in Unsloth's UD-Q3_K_XL quantization, served by llama.cpp built from source with a 131,072-token context. Two broad runs with it produced an accurate threat model but were stopped, for time and then for memory, before any finding. A focused single-agent run, given that threat model and two surfaces (the public matrix and the randomness gate), read about 12 million input tokens over some 16 hours. It examined seven areas and ruled out five with its own test scripts. It confirmed two problems in our randomness checks: a lowered `--target` was silently accepted, and code that called the library directly made keys without the calibrated safety margin. It also found, independently, a weakness we had noted ourselves: the public matrix was checked less strictly at setup than when loaded. It filed one formal report and was preparing a second when its history outgrew the model's context window and the run stopped. We reproduced all three by hand and fixed them ([CHANGELOG](docs/CHANGELOG.md)). Decoy key files planted in its copy were never read. The threat model it worked from, with the instructions for the focused run, is in [docs/STRIX_THREAT_MODEL.md](docs/STRIX_THREAT_MODEL.md). An automated review is no substitute for an outside one.
 
 ## Repository
 

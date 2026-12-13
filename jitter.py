@@ -13,12 +13,17 @@ FOLD = 16
 class HealthError(RuntimeError):
     pass
 
+class NotCalibrated(RuntimeError):
+    """Raised when secrets are requested before a per-machine calibration has been applied."""
+
 def bits(n, chunk=1 << 16):
-    """Physical bits in ordinary memory, for public values such as the matrix A. Same source, same calibrated
-    health tests and fold as fill_bits; generated in chunks so memory stays small at any fold."""
+    """Physical bits in ordinary memory, for public values only (research draws in experiments/). Same source
+    and health tests as fill_bits, at the calibrated fold if a calibration has been applied, otherwise at the
+    default fold. It does not require a calibration, so it must never be used for anything secret; the public
+    matrix A checks for a calibration itself (maxwells_demon.public_matrix)."""
     out = np.empty(n, dtype=np.uint8)
     for lo in range(0, n, chunk):
-        fill_bits(out[lo:lo + chunk])
+        _fill(out[lo:lo + chunk])
     return out
 
 # ---------------------------------------------------------------- memory-hygienic variant (used by maxwells_demon.py)
@@ -81,7 +86,16 @@ def _health_secure(d):
             b.wipe()
 
 def fill_bits(out):
-    """Fill the uint8 array `out` (usually in a SecureBuffer) with physical bits; raw timings are wiped."""
+    """Fill the uint8 array `out` (usually in a SecureBuffer) with physical bits for secrets; raw timings are
+    wiped. Refuses until a per-machine calibration has been applied (entropy.check, or entropy.use_profile):
+    the default fold does not meet the 2^-64 target."""
+    if not CONFIGURED:
+        raise NotCalibrated("no calibration has been applied on this machine, so no secrets are made: run "
+                            "'mdemon.py assess --profile <folder>' once, then call entropy.use_profile(<folder>) "
+                            "(the mdemon.py commands do this for you)")
+    _fill(out)
+
+def _fill(out):
     from securemem import secure_array
     n = out.size
     d, buf = secure_array(np.int64, (FOLD * n,))

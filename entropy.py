@@ -217,6 +217,9 @@ class CalibrationError(RuntimeError):
     pass
 
 def assess(runs=4, n=1_000_000, target_log2=TARGET_LOG2, nist_h=None, source=None, report=print):
+    if target_log2 < TARGET_LOG2:
+        raise ValueError(f"target 2^-{target_log2} is weaker than the project's bound 2^-{TARGET_LOG2}; "
+                         "only stricter targets are allowed")
     t0 = time.perf_counter(); results = []
     for r in range(runs):
         x = raw_lsbs(n, source)
@@ -247,28 +250,51 @@ def load(profile):
     path = os.path.join(profile, CAL_FILE)
     if not os.path.exists(path):
         raise CalibrationError(f"{path} is missing: run 'mdemon.py assess --profile {profile}' on this machine first")
-    with open(path) as f:
-        return json.load(f)
+    try:
+        with open(path) as f:
+            cal = json.load(f)
+    except (OSError, ValueError) as e:
+        raise CalibrationError(f"{path} cannot be read ({e.__class__.__name__}); run 'mdemon.py assess' again")
+    if not isinstance(cal, dict):
+        raise CalibrationError(f"{path} is malformed; run 'mdemon.py assess' again")
+    return cal
 
 def check(cal, source=None):
     """Re-derive everything from the stored min-entropy, refuse a calibration from another machine or one
-    below the bar, configure the generator, then re-measure the source cheaply. Returns the fresh estimate."""
+    below the bar, re-measure the source cheaply, and only then configure the generator. The target is never
+    weaker than TARGET_LOG2, whatever the file says. Returns the fresh estimate."""
+    jitter.CONFIGURED = False                           # a failed check leaves no earlier calibration in force
     here, there = machine_id(), cal.get("machine", {})
+    if not isinstance(there, dict):
+        raise CalibrationError("calibration is malformed (machine); run 'mdemon.py assess' again")
     for k in ("machine-id", "cpu", "arch", "python"):
         if there.get(k) != here.get(k):
             raise CalibrationError(f"calibration was made on another machine or Python ({k}: "
                                    f"{there.get(k)!r} there, {here.get(k)!r} here); run 'mdemon.py assess' again")
-    h = float(cal["assessed_h"]); target = int(cal.get("target_log2", TARGET_LOG2))
+    try:
+        h = float(cal["assessed_h"]); ref = min(float(cal["quick_reference"]), 1.0)
+        stored_target = int(cal.get("target_log2", TARGET_LOG2))
+    except (KeyError, TypeError, ValueError) as e:
+        raise CalibrationError(f"calibration is malformed ({e.__class__.__name__}); run 'mdemon.py assess' again")
+    target = max(TARGET_LOG2, stored_target)          # a stored target may be stricter, never weaker
+    if not h <= 1.0:
+        raise CalibrationError(f"assessed min-entropy {h} is impossible for one bit; run 'mdemon.py assess' again")
     if h < H_FLOOR:
         raise CalibrationError(f"assessed min-entropy {h:.3f} is below the floor {H_FLOOR}")
     fold = choose_fold(h, target)                       # never trust a stored fold or cutoff: recompute
     if fold is None:
         raise CalibrationError(f"no fold up to {FOLDS[-1]} reaches delta <= 2^-{target} at {h:.3f} bits per sample")
-    jitter.configure(h, fold)
-    ref = min(float(cal["quick_reference"]), 1.0)
+    if not delta_log2(h, fold) <= -TARGET_LOG2:         # belt and braces: never configure below the bound
+        raise CalibrationError(f"fold {fold} gives delta 2^{delta_log2(h, fold):.1f}, above 2^-{TARGET_LOG2}")
     for attempt in range(QUICK_TRIES):
         now = min(fn(raw_lsbs(QUICK_N, source)) for fn in QUICK.values())
         if now >= min(ref, h) - QUICK_TOLERANCE and now >= H_FLOOR:
+            jitter.configure(h, fold)                   # only a source that passes the re-check makes secrets
             return now
     raise CalibrationError(f"the source measures {now:.3f} bits per sample now, below the calibrated "
                            f"{min(ref, h):.3f} - {QUICK_TOLERANCE}; refusing to make secrets (tried {QUICK_TRIES} times)")
+
+def use_profile(profile, source=None):
+    """For library use: load this machine's calibration from a profile folder, check it and apply it, exactly as
+    the mdemon.py commands do. Until this (or check) succeeds, jitter.fill_bits refuses to make secrets."""
+    return check(load(profile), source)

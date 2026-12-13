@@ -16,3 +16,7 @@ note.txt
 # profile folders made by mdemon.py setup (keep them outside the repo anyway)
 maxwell/
 sender/
+# per-machine calibrations made by the tests and the example (they belong to one machine)
+tests/.calibration/
+demo/
+calibration.json

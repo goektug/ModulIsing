@@ -16,6 +16,7 @@ import numpy as np
 sys.path.insert(0, os.getcwd())
 import maxwells_demon as d
 from securemem import secure_array
+sys.path.insert(0, os.path.join(os.getcwd(), "tests")); import calibrate_here; calibrate_here.ensure()
 
 ap = argparse.ArgumentParser(); ap.add_argument("--hours", type=float, default=24.0)
 ap.add_argument("--skip-exhaustive", action="store_true"); a = ap.parse_args()
@@ -24,7 +25,7 @@ FILES = ("psk_fm.bin", "psk_fs.bin", "journal_fm.txt", "journal_fs.txt", "public
 for f in FILES:
     if os.path.exists(f): os.remove(f)
 np.save("public_A.npy", np.random.default_rng().integers(0, d.Q, (d.N, d.N)).astype("<u2"))
-A = d.public_matrix()
+A = d.public_matrix(reuse=True)
 d.make_preshared("psk_fm.bin", 64); shutil.copy("psk_fm.bin", "psk_fs.bin")
 maxwell = d.MaxwellsDemon(A, d.PreShared("psk_fm.bin", "journal_fm.txt"))
 sender = d.Sender(A, d.PreShared("psk_fs.bin", "journal_fs.txt"))

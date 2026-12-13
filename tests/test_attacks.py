@@ -3,11 +3,12 @@ import os, gc, re, shutil, sys, time, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); os.chdir(ROOT)
 import maxwells_demon as d
 from securemem import secure_array, SecureBuffer
+sys.path.insert(0, os.path.join(ROOT, "tests")); import calibrate_here; calibrate_here.ensure()
 
 for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt"):
     if os.path.exists(f): os.remove(f)
 d.make_preshared("psk_maxwell.bin", 200); shutil.copy("psk_maxwell.bin", "psk_sender.bin")
-A = d.public_matrix()
+A = d.public_matrix(reuse=True)
 maxwell = d.MaxwellsDemon(A, d.PreShared("psk_maxwell.bin", "journal_maxwell.txt"))
 sender = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
 results = []
@@ -130,6 +131,28 @@ try: d.load_public_matrix("t_A_bad.npy", "t_A.tag", maxwell.psk); swapped_ok = T
 except d.Rejected: swapped_ok = False
 for f in ("t_A.tag", "t_A.npy", "t_A_bad.npy"): os.remove(f)
 report("a swapped public matrix A is refused; the genuine one loads", good and not swapped_ok)
+
+# the matrix file at setup: one validity rule on both paths, no silent rebuild, no overwrite
+bad_files = {"negative value": A.astype("<i8"), "float dtype": A.astype("<f8"), "wrong shape": A[:, :-1].astype("<u2"),
+             "value >= q": np.full((d.N, d.N), d.Q, "<u2")}
+bad_files["negative value"][0, 0] = -5
+outcomes = []
+for name, arr in bad_files.items():
+    np.save("t_A_bad.npy", arr); before = open("t_A_bad.npy", "rb").read()
+    try: d.public_matrix("t_A_bad.npy", reuse=True); outcomes.append(False)
+    except d.Rejected: outcomes.append(open("t_A_bad.npy", "rb").read() == before)    # refused and left as it was
+for raw in (b"", b"\x93NUMPY truncated", open("t_A_bad.npy", "rb").read()[:200]):
+    open("t_A_bad.npy", "wb").write(raw)
+    for loader in (lambda: d.public_matrix("t_A_bad.npy", reuse=True), lambda: d.load_public_matrix("t_A_bad.npy", "x.tag", maxwell.psk)):
+        try: loader(); outcomes.append(False)
+        except d.Rejected: outcomes.append(True)
+        except Exception: outcomes.append(False)
+np.save("t_A_bad.npy", A.astype("<u2"))
+try: d.public_matrix("t_A_bad.npy"); outcomes.append(False)                           # setup never reuses a file
+except d.Rejected: outcomes.append(True)
+os.remove("t_A_bad.npy")
+report("malformed or existing public matrix files are refused, never rebuilt or overwritten", all(outcomes),
+       f"{sum(outcomes)} of {len(outcomes)} cases")
 
 old = d.KEY_TTL; d.KEY_TTL = 0.01; jj, kw = conv(); time.sleep(0.05); maxwell.open(b"x"); d.KEY_TTL = old
 report("unused key expires after its time-to-live", jj not in maxwell.keys)
