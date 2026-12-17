@@ -15,7 +15,7 @@ The Fujisaki–Okamoto transform protects a reused key against an attacker who s
 
 ## Numbers (computed, not yet in the spec)
 
-- **Decryption failure**, computed exactly from the noise distributions with the rounding error added, assuming rounded values are uniform (the assumption of Kyber's own analysis), worst bit value, union over 128 × 64 coefficients: at most 2^-182.2 per envelope, so at most 2^-172.2 over a key's 1,000 envelopes. Version 5 without rounding: 2^-296.3 on the same method (SPEC.md gives 2^-296.5, averaged over bit values). All 252 rounding combinations: [v6_compression_tradeoff.csv](v6_compression_tradeoff.csv).
+- **Decryption failure**, computed exactly from the noise distributions with the rounding error added, assuming rounded values are uniform (the assumption of Kyber's own analysis), worst bit value, union over 128 × 64 coefficients: at most 2^-182.2 per envelope, so at most 2^-172.2 over a key's 1,000 envelopes. Version 5 without rounding: 2^-296.3 on the same method (SPEC.md gives 2^-296.5, averaged over bit values). All 252 rounding combinations: [v6_compression_tradeoff.csv](v6_compression_tradeoff.csv), produced by `python3 tools/failure_bound.py docs/v6_compression_tradeoff.csv` (numpy, about 10 seconds), which also reproduces version 5's 2^-309.5 per coefficient.
 - **Security of rounding.** Rounding is a public function of public values; an attacker can apply it themselves, so it cannot make the scheme easier to break. It costs only failure margin.
 - **Proof loss (to be redone).** Version 5's two-stage hybrid loses 192 · C (128 key rows plus 64 ciphertext blocks per key). With one key for M envelopes, the expectation is 128 rows once per key plus 64 blocks per envelope: C · (128 + 64 · M), about 2^16 · C at M = 1,000, against core-SVP 2^165.4 quantum. The Lean hybrid lemma needs the new count.
 - **Tags.** Each envelope has its own one-time tag key, so the per-attempt bound 2^-142.2 is unchanged. At one failure token per second, a 24-hour key admits at most about 86,408 failed tags, below MAX_FAIL = 2^17, so forgery over a key's life stays at most 2^-125.2.
@@ -33,7 +33,7 @@ The Fujisaki–Okamoto transform protects a reused key against an attacker who s
 
 ## Order of work
 
-1. SPEC.md: the changes above, with the failure computation's script in tools/.
+1. SPEC.md: the changes above (the failure computation is in tools/failure_bound.py).
 2. Proof sketch: the hybrid with C · (128 + 64 · M); the argument that the outer tag removes the decryption oracle; Lean count updated.
 3. Code: counter and limits, per-envelope chunks in the journal, Compress and Decompress, format rules.
 4. Tests: test vectors, the attack suite, crash test over the new journal entries, fuzzing of the new format, and a measured failure rate with a deliberately tightened decoding threshold (a bug near the threshold can pass every test vector).
