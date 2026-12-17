@@ -5,7 +5,7 @@ import maxwells_demon as d
 from securemem import secure_array, SecureBuffer
 sys.path.insert(0, os.path.join(ROOT, "tests")); import calibrate_here; calibrate_here.ensure()
 
-for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "journal_sender.txt.keyfail"):
+for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "journal_sender.txt.keyfail", "journal_maxwell.txt.lock", "journal_sender.txt.lock"):
     if os.path.exists(f): os.remove(f)
 d.make_preshared("psk_maxwell.bin", 200); shutil.copy("psk_maxwell.bin", "psk_sender.bin")
 A = d.public_matrix(reuse=True)
@@ -108,6 +108,7 @@ try: sender.seal(fake, m); swapped = True
 except d.Rejected: swapped = False
 b.wipe(); report("man in the middle swaps the public key", not swapped)
 
+sender.psk.release_lock()                                  # the first sender process pauses: it lets go of the journal
 sender2 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))          # fresh sender process
 m, b = secret_message(text)
 try: env = sender2.seal(kw_mitm, m); still = opened_ok(maxwell.open(env), text)
@@ -119,6 +120,7 @@ try:
 except d.Rejected as e:
     report("a conversation number used once is never reused", True, str(e))
 sender2.psk.close()                                        # that simulated process ends: wipe its copy
+sender.psk.acquire_lock()
 jj, kw = conv(); m, b = secret_message(text); tag_fails, limited = 0, False
 fake_key = kw[:13] + d.pack12((St_att @ A.T) % d.Q) + kw[-d.TAG:]    # built once: the loop measures the sender only
 # On a slow machine one forged-key check can take longer than the refill interval (1 s), so the bucket
@@ -135,6 +137,7 @@ d.FAIL_RATE = rate_saved
 b.wipe()
 report("forged keys are rate-limited per number (then refused before the tag check)",
        limited and d.FAIL_BURST <= tag_fails <= allowed, f"{tag_fails} tag checks, at most {allowed} for this run's duration")
+sender.psk.release_lock()
 sender3 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
 report("failed key tags are counted on disk and survive a restart", sender3.fails.get(jj, 0) == tag_fails,
        f"{sender3.fails.get(jj, 0)} counted, {tag_fails} failed")
@@ -147,10 +150,11 @@ sender3.bucket.clear(); m2, b2 = secret_message(text)
 try: sender3.seal(fake_key, m2)
 except RuntimeError: pass
 d.authenticate = auth_saved; b2.wipe()
+sender3.psk.close()
 sender4 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
 report("a try cut off by a crash is still counted (written before the tag check)", sender4.fails.get(jj, 0) == before + 1,
        f"{before} before, {sender4.fails.get(jj, 0)} after restart")
-sender3.psk.close(); sender4.psk.close()
+sender4.psk.close(); sender.psk.acquire_lock()
 
 jj, kw = conv()                                             # impersonation: right key, no pre-shared secret
 fake_psk = "psk_fake.bin"; d.make_preshared(fake_psk, 200)
@@ -213,12 +217,26 @@ report("malformed or existing public matrix files are refused, never rebuilt or 
 old = d.KEY_TTL; d.KEY_TTL = 0.01; jj, kw = conv(); time.sleep(0.05); maxwell.open(b"x"); d.KEY_TTL = old
 report("unused key expires after its time-to-live", jj not in maxwell.keys)
 
+maxwell.psk.release_lock()
 maxwell2 = d.MaxwellsDemon(A, d.PreShared("psk_maxwell.bin", "journal_maxwell.txt"))                # maxwell restarts
 try: maxwell2.new_key(1); reused = True
 except d.Rejected: reused = False
 with open("psk_maxwell.bin", "rb", buffering=0) as f: f.seek(d.LANE_KEY + 2 * 1 * d.LANE_KEY); retired = f.read(2 * d.LANE_KEY)   # unbuffered: no stray copy of the file
 report("after a restart, used conversation numbers stay used; their chunks are zero on disk", not reused and not any(retired))
 maxwell2.psk.close()                                         # the simulated restarted process ends
+maxwell.psk.acquire_lock()
+
+# One process per journal (PROOF.md A3): while the sender runs, a second process on its journal is refused.
+import subprocess
+probe = ("import maxwells_demon as d\ntry:\n    d.PreShared('psk_sender.bin', 'journal_sender.txt'); print('opened')\n"
+         "except d.Rejected:\n    print('refused')")
+r = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, capture_output=True, text=True)
+try:
+    extra = d.PreShared("psk_sender.bin", "journal_sender.txt"); extra.close(); same = "opened"
+except d.Rejected:
+    same = "refused"
+report("one process per journal: a second process is refused while the first runs",
+       r.stdout.strip() == "refused" and same == "refused", f"other process: {r.stdout.strip() or r.stderr.strip()[-80:]}")
 
 print("memory")
 jj, kw = conv()
@@ -263,7 +281,7 @@ d.make_preshared("psk_jt.bin", 4)
 def journal_case(content):
     with open("journal_jt.txt", "wb") as f: f.write(content)
     try:
-        return d.PreShared("psk_jt.bin", "journal_jt.txt").used
+        ps = d.PreShared("psk_jt.bin", "journal_jt.txt"); used = ps.used; ps.close(); return used
     except d.Rejected:
         return "refused"
 report("a cut-off last line is refused, not merged with the next entry", journal_case(b"1\n12") == "refused")
@@ -272,5 +290,5 @@ report("a complete journal loads every number", journal_case(b"1\n123\n") == {1,
 for f in ("psk_jt.bin", "journal_jt.txt"):
     if os.path.exists(f): os.remove(f)
 print(f"\n{sum(results)} of {len(results)} checks passed")
-for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt", "journal_sender.txt.keyfail", "journal_fake.txt.keyfail"):
+for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt", "journal_sender.txt.keyfail", "journal_fake.txt.keyfail", "journal_maxwell.txt.lock", "journal_sender.txt.lock", "journal_fake.txt.lock", "journal_jt.txt.lock"):
     if os.path.exists(f): os.remove(f)

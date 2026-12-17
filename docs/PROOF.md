@@ -21,7 +21,7 @@ q = 3329, n = 768, ℓ = 128, χ = centred binomial with η = 2 on Z_q. One inst
 - **A2, ideal randomness.** Every value above is sampled exactly from its stated distribution, independently.
 - **A3, one-time use.** Each key j encrypts at most one envelope (version 5), and each pre-shared-key chunk tags at most one genuine object. Enforced by the write-ahead journal. This relies on:
   - an fsync that returns only after the entry is on stable storage;
-  - one process writing the journal;
+  - one process writing the journal, enforced since 17 Dec: an exclusive lock on `<journal>.lock`, held until the program ends, refuses a second process (tested);
   - entries appended, never rewritten or removed;
   - a write cut off by a crash never merges with the next entry. Without a check, a cut-off line such as `12` (from `123`) followed by the next entry `124` would read as `12124`, so 124 would be used but not recorded. **Fixed (17 Dec):** if the last line has no newline, or a line is not a number, the program refuses until a person has checked the journal; three tests cover it;
   - the journal never restored from an older backup.

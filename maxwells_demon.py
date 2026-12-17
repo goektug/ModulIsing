@@ -18,7 +18,7 @@ Changes from version 2:
 Post-quantum: lattice encryption (n = 768) + information-theoretic authentication and pad.
 Research prototype; the security argument and its limits are in docs/PROOF_SKETCH.md.
 """
-import os, struct, time
+import fcntl, os, struct, time
 import numpy as np
 from securemem import SecureBuffer, secure_array, harden_process
 from jitter import fill_bits
@@ -206,6 +206,30 @@ class PreShared:
     each conversation j owns two 48-byte chunks (2j and 2j + 1)."""
     def __init__(self, path, journal):
         self.path, self.journal = path, journal
+        self._lock = None
+        self.acquire_lock()                                 # one process per journal (PROOF.md, assumption A3)
+        try:
+            self._load(path, journal)
+        except BaseException:
+            self.release_lock()
+            raise
+
+    def acquire_lock(self):
+        """Hold an exclusive lock on <journal>.lock until close(): a second process using the same journal is
+        refused, so two processes can never hand out the same conversation number."""
+        f = open(self.journal + ".lock", "a")
+        try:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            f.close()
+            raise Rejected("another process is using this journal: only one process per journal")
+        self._lock = f
+
+    def release_lock(self):
+        if self._lock is not None:
+            fcntl.flock(self._lock.fileno(), fcntl.LOCK_UN); self._lock.close(); self._lock = None
+
+    def _load(self, path, journal):
         size = os.path.getsize(path)
         self.buf = SecureBuffer(size); self.mem = self.buf.view(np.uint8, (size,))
         with open(path, "rb", buffering=0) as f:
@@ -247,7 +271,9 @@ class PreShared:
             f.seek(o); f.write(bytes(2 * LANE_KEY)); os.fsync(f.fileno())
 
     def close(self):
-        return self.buf.wipe()
+        ok = self.buf.wipe()
+        self.release_lock()
+        return ok
 
 def make_preshared(path, conversations):
     """Create the in-person secret straight from physical noise into locked memory, then to disk (mode 0600)."""
