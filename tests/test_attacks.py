@@ -5,7 +5,7 @@ import maxwells_demon as d
 from securemem import secure_array, SecureBuffer
 sys.path.insert(0, os.path.join(ROOT, "tests")); import calibrate_here; calibrate_here.ensure()
 
-for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt"):
+for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "journal_sender.txt.keyfail"):
     if os.path.exists(f): os.remove(f)
 d.make_preshared("psk_maxwell.bin", 200); shutil.copy("psk_maxwell.bin", "psk_sender.bin")
 A = d.public_matrix(reuse=True)
@@ -37,15 +37,16 @@ for _ in range(3):
 report("3 conversations delivered", oks == 3)
 
 print("active attacks")
-jj, kw = conv(); answered = 0
+jj, kw = conv(); answered = 0; t_start = time.monotonic()
 for i in range(1024):                                      # the version-1 attack, now with well-formed junk
     u = np.zeros(d.N, dtype=np.int64); u[i % d.N] = d.Q // 5
     nbj = -(-(1 + d.TAG + d.LANE_KEY) // d.BLOCK_BYTES)       # smallest well-formed block count for a 1-byte payload
     body = d._env_header(jj, nbj, 1) + d.pack12(np.concatenate([np.tile(u, (nbj, 1)), np.zeros((nbj, d.ELL), int)], 1)) + bytes(1 + d.TAG)
     answered += maxwell.open(body + os.urandom(d.TAG))[0]
 checked = maxwell.keys[jj]["fails"] if jj in maxwell.keys else -1
-report("chosen-ciphertext key recovery (1,024 crafted envelopes)", answered == 0 and 0 < checked <= d.FAIL_BURST + 2,
-       f"{answered} decrypted; {checked} tag checks, the rest dropped by the per-key rate limit")
+allowed = d.FAIL_BURST + int((time.monotonic() - t_start) * d.FAIL_RATE) + 1   # the bucket refills while the loop runs
+report("chosen-ciphertext key recovery (1,024 crafted envelopes)", answered == 0 and 0 < checked <= allowed,
+       f"{answered} decrypted; {checked} tag checks (at most {allowed} for this run's duration), the rest dropped by the per-key rate limit")
 time.sleep(1.2 / d.FAIL_RATE)                              # one token refills: the genuine envelope gets through
 m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
 report("rate limit does not lock out the genuine envelope (after the flood)", opened_ok(maxwell.open(env), text))
@@ -88,13 +89,37 @@ try: sender.seal(fake, m); swapped = True
 except d.Rejected: swapped = False
 b.wipe(); report("man in the middle swaps the public key", not swapped)
 
+sender2 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))          # fresh sender process
+m, b = secret_message(text)
+try: env = sender2.seal(kw_mitm, m); still = opened_ok(maxwell.open(env), text)
+except d.Rejected: still = False
+b.wipe(); report("a forged key does not use up the number: the genuine key still works after restart", still)
 try:
-    sender2 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))      # fresh sender process
     m, b = secret_message(text); b.wipe(); sender2.seal(kw_mitm, m)
-    report("conversation number reuse after a man-in-the-middle attempt", False)
+    report("conversation number reuse", False)
 except d.Rejected as e:
-    report("a conversation number touched once is never reused, even after restart", True, str(e))
+    report("a conversation number used once is never reused", True, str(e))
 sender2.psk.close()                                        # that simulated process ends: wipe its copy
+jj, kw = conv(); m, b = secret_message(text); tag_fails, limited = 0, False
+fake_key = kw[:13] + d.pack12((St_att @ A.T) % d.Q) + kw[-d.TAG:]    # built once: the loop measures the sender only
+# On a slow machine one forged-key check can take longer than the refill interval (1 s), so the bucket
+# never empties; for this check the refill is slowed to 1 per 1,000 s, then restored.
+rate_saved, d.FAIL_RATE = d.FAIL_RATE, 1e-3
+t_start = time.monotonic()
+for i in range(4 * d.FAIL_BURST):
+    try: sender.seal(fake_key, m)
+    except d.Rejected as e:
+        if "try again later" in str(e): limited = True; break
+        tag_fails += 1
+allowed = d.FAIL_BURST + int((time.monotonic() - t_start) * d.FAIL_RATE) + 1   # the bucket refills while the loop runs
+d.FAIL_RATE = rate_saved
+b.wipe()
+report("forged keys are rate-limited per number (then refused before the tag check)",
+       limited and d.FAIL_BURST <= tag_fails <= allowed, f"{tag_fails} tag checks, at most {allowed} for this run's duration")
+sender3 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
+report("failed key tags are counted on disk and survive a restart", sender3.fails.get(jj, 0) == tag_fails,
+       f"{sender3.fails.get(jj, 0)} counted, {tag_fails} failed")
+sender3.psk.close()
 
 jj, kw = conv()                                             # impersonation: right key, no pre-shared secret
 fake_psk = "psk_fake.bin"; d.make_preshared(fake_psk, 200)
@@ -216,5 +241,5 @@ report("a complete journal loads every number", journal_case(b"1\n123\n") == {1,
 for f in ("psk_jt.bin", "journal_jt.txt"):
     if os.path.exists(f): os.remove(f)
 print(f"\n{sum(results)} of {len(results)} checks passed")
-for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt"):
+for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt", "journal_sender.txt.keyfail", "journal_fake.txt.keyfail"):
     if os.path.exists(f): os.remove(f)

@@ -424,19 +424,52 @@ class MaxwellsDemon:
         return True, msg_buf
 
 class Sender:
+    """Forged public keys do not use up conversation numbers: the key's tag is checked first, with the receiver's
+    rule (FAIL_BURST at once, then FAIL_RATE per second, at most MAX_FAIL failed tags per number, counted in a
+    file next to the journal so the cap survives restarts). The number is journalled only once the tag passes,
+    before chunk (j, 1) is used. Forgery per number stays at most MAX_FAIL x 2^-139.9 = 2^-122.9."""
     def __init__(self, A, psk: PreShared):
         self.A, self.psk = A, psk
+        self.fail_path = psk.journal + ".keyfail"
+        self.fails, self.bucket = {}, {}
+        if os.path.exists(self.fail_path):
+            with open(self.fail_path, "rb") as f:
+                raw = f.read()
+            if raw and not raw.endswith(b"\n"):            # a cut-off count line: drop it (undercounts one try)
+                with open(self.fail_path, "ab") as f:
+                    f.write(b"\n"); f.flush(); os.fsync(f.fileno())
+            for line in raw.decode("ascii", "replace").split("\n")[:-1]:
+                if line.isdigit():
+                    self.fails[int(line)] = self.fails.get(int(line), 0) + 1
 
-    def seal(self, key_wire, message_u8):
-        j, Bt, tag, signed = parse_key(key_wire)
-        self.psk.reserve(j)                                 # never reuse a conversation number
+    def _check_key(self, j, tag, signed):
+        if j in self.psk.used:
+            raise Rejected("conversation number already used")
+        if self.fails.get(j, 0) >= MAX_FAIL:
+            raise Rejected("conversation number retired after too many forged keys")
+        now = time.monotonic()
+        tokens, tt = self.bucket.get(j, (float(FAIL_BURST), now))
+        tokens = min(float(FAIL_BURST), tokens + (now - tt) * FAIL_RATE)
+        if tokens < 1.0:                                    # over the limit: refused before the tag check
+            self.bucket[j] = (tokens, now)
+            raise Rejected("too many forged keys for this conversation number: try again later")
         calc, bc = secure_array(np.uint8, (TAG,))
         try:
             authenticate(self.psk.chunk(j, 0), signed, calc)
-            if not tags_equal(calc, tag):
-                raise Rejected("public key failed authentication: possible man in the middle")
+            ok = tags_equal(calc, tag)
         finally:
             bc.wipe()
+        if not ok:
+            self.bucket[j] = (tokens - 1.0, now)
+            with open(self.fail_path, "a") as f:            # counted on disk before the refusal is returned
+                f.write(f"{j}\n"); f.flush(); os.fsync(f.fileno())
+            self.fails[j] = self.fails.get(j, 0) + 1
+            raise Rejected("public key failed authentication: possible man in the middle")
+
+    def seal(self, key_wire, message_u8):
+        j, Bt, tag, signed = parse_key(key_wire)
+        self._check_key(j, tag, signed)
+        self.psk.reserve(j)                                 # never reuse a conversation number
         paylen = message_u8.size
         nb = -(-(paylen + TAG + LANE_KEY) // BLOCK_BYTES)
         if nb > MAX_BLOCKS:

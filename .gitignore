@@ -20,3 +20,6 @@ sender/
 tests/.calibration/
 demo/
 calibration.json
+
+# failed public-key tag counts (next to the journal)
+*.keyfail

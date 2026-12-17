@@ -55,10 +55,10 @@ G1 is G0 with two changes. The receiver rejects every delivered envelope that En
 Bounding Forge:
 
 - **Envelopes.** The rate limit and MAX_FAIL allow at most 2^17 counted tries per key. Each try succeeds with probability at most ε(L_max) ≤ 2^-142.2, even after one genuine tag on that chunk, because each chunk is used once (A3, A4). So at most C · 2^17 · 2^-142.2 = C · 2^-125.2.
-- **Public keys at the sender.** Each try succeeds with probability at most 2^-139.9. **Open:** SPEC.md sets no cap on failed key tags at the sender. With Q_key tries the term is Q_key · 2^-139.9. A cap, or a statement of Q_key, is needed.
+- **Public keys at the sender.** The sender checks a key's tag before journalling its number, with the receiver's rate limit and at most MAX_FAIL = 2^17 counted failures per number, kept on disk so the cap survives restarts (decided 17 Dec). Each try succeeds with probability at most 2^-139.9, so at most 2^-122.9 per number and C · 2^-122.9 in total. A forged key no longer uses up a conversation number.
 - **A.** Checked at installation: Q_A · 2^-130.9 for Q_A tries.
 
-So ε_forge ≤ C · 2^-125.2 + Q_key · 2^-139.9 + Q_A · 2^-130.9.
+So ε_forge ≤ C · 2^-125.2 + C · 2^-122.9 + Q_A · 2^-130.9.
 
 **Lemma 4.1 (rejections reveal nothing about the secret keys).** In G0, the receiver's reaction to a non-genuine envelope is fixed before any lattice work, by:
 - the format rules on public bytes;
