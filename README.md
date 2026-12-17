@@ -157,7 +157,7 @@ The first four rows are from the current code; the crash test, fuzzing and entro
 - Take the shape of the handshake from a Noise Protocol Framework pattern, with our own LWE key exchange where Noise uses elliptic-curve Diffie–Hellman. No elliptic curves and no RSA.
 - Mix the pre-shared key in so that an attacker must break every part, never just one; refuse rather than fall back.
 - Sign only the handshake; keep messages under one-time tags, which stay deniable between the two parties.
-- Hash: SHA-3/SHAKE, implemented ourselves from its specification and checked against published test vectors; no new design. Never build a keyed check as hash(secret ‖ message) with SHA-2 (length extension); include the public key in every hash, and encode every input unambiguously, with lengths and a label per purpose.
+- Hash: SHA-3/SHAKE, no new design. The production path uses a well-maintained, independently audited implementation (the one exception to building every part ourselves). Our own implementation from the specification stays a research track, off the production path, checked against published test vectors, by differential testing and against independent implementations. Never build a keyed check as hash(secret ‖ message) with SHA-2 (length extension); include the public key in every hash, and encode every input unambiguously, with lengths and a label per purpose; domain separation, unambiguous encoding and transcript binding are protocol requirements, not implementation details.
 - Signatures: weigh stateful schemes (LMS/XMSS-style, whose one-time keys fit our write-ahead journal) against stateless ones (SLH-DSA-style). State plain versus strong unforgeability explicitly, and never treat a signature as a unique fingerprint of a transcript.
 - Anchor trust in a short fingerprint compared in person, such as a hash of the public matrix.
 - Every device gets its own pre-shared key, never one key copied to many; the server that holds them all is the place to protect most.
@@ -287,6 +287,9 @@ Notes on each in [docs/study/](docs/study/README.md).
 ## Feedbacks
 
 - Raymond Chang, Codebat Technologies: technical feedback on an earlier version and on the current version of this project, on the NIST PQC Forum. Named with his permission.
+- Mayckon Giovani: independent technical feedback and review comments on an earlier version and on the current version of this project, on the NIST PQC Forum. Named with his permission.
+
+Feedback is not an endorsement or a formal security validation of the construction.
 
 ---
 

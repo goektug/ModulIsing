@@ -4,6 +4,8 @@
 
 Raymond Chang (Codebat Technologies) gave technical feedback on an earlier version on the NIST PQC Forum, and further feedback on the current one. I have tried to improve on it. The design and any remaining errors are mine.
 
+Mayckon Giovani gave independent technical feedback and review comments on an earlier version on the NIST PQC Forum, and on the current one. I have tried to improve on it. His comments are not an endorsement or a formal security validation of the construction.
+
 ## Tools and earlier work
 
 Code, experiments and documentation were developed with Claude Opus 5.5 (Anthropic), working with the author.

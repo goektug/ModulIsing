@@ -11,7 +11,9 @@ Status: design only. No code, no claim. Each change below needs its proof step b
 3. **Rounding.** Each block's u is sent with 10 bits per value and v with 5 bits, rounded the way ML-KEM rounds (Compress and Decompress). A block shrinks from 1,344 to 1,040 bytes; envelopes from 6,795–87,035 to 5,275–67,579 bytes. The public key stays at 12 bits per value (rounding it saves at most 17% and costs most of the failure margin).
 4. **Limits enforced on both sides.** The sender refuses envelope i ≥ M or after T; the receiver rejects them on format rules, before the tag, without counting a failure.
 
-## Why the Fujisaki–Okamoto transform should not be needed here
+## Whether the Fujisaki–Okamoto transform is needed here (open)
+
+Outside feedback cautions against concluding that the outer tag replaces what the Fujisaki–Okamoto transform provides. What is needed is a precise interface model of the whole construction in the pre-shared-key model, and a reduction for the complete composition, including compromise of the tag keys and everything the attacker can observe of the receiver's responses. Until then, the reasoning below is a hypothesis.
 
 The Fujisaki–Okamoto transform protects a reused key against an attacker who sends crafted ciphertexts and learns from the receiver's reactions. In this scheme the outer tag, keyed by a one-time chunk of the pre-shared key, is checked before any lattice work, so an outsider's crafted envelope never reaches decryption. What the reused key then needs is security for many ciphertexts under one key, which plain LWE gives. This is the expectation, to be confirmed by the proof (below), not a claim. The Fujisaki–Okamoto transform, and the hash it needs, stay in stage B, where no pre-shared key exists.
 

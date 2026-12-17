@@ -19,6 +19,8 @@ If decision-LWE is hard at n = 768, q = 3329 with binomial noise (η = 2), and t
 
 ## Confidentiality: a two-stage hybrid
 
+*The step-by-step version, with the simulations written out and the gap they close, is in [PROOF.md](PROOF.md).*
+
 An attacker's advantage in telling envelopes of two chosen messages apart is at most 192 × C times the advantage against one LWE instance, where C is the number of conversations (one-time keys) under one installation's A. The argument replaces real values with uniform ones in two stages, each step bounded by one LWE instance.
 
 **Game 0, the real world.** The attacker sees A, every key Bt₁ … Bt\_C, and every envelope. It may choose the messages.
