@@ -284,6 +284,10 @@ Notes on each in [docs/study/](docs/study/README.md).
 - ggml-org. llama.cpp (llama-server, built from source). https://github.com/ggml-org/llama.cpp
 - Ollama. https://ollama.com
 
+## Feedbacks
+
+- Raymond Chang, Codebat Technologies: technical feedback on an earlier version and on the current version of this project, on the NIST PQC Forum. Named with his permission.
+
 ---
 
 **Equation Automata:** [2D](https://github.com/goektug/Equation-Automata) · [3D](https://github.com/goektug/Equation-Automata-3D) · [paper](https://arxiv.org/abs/2607.23167)

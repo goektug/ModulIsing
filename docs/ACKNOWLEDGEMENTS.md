@@ -1,10 +1,14 @@
 # Acknowledgements
 
+## Feedbacks
+
+Raymond Chang (Codebat Technologies) gave technical feedback on an earlier version on the NIST PQC Forum, and further feedback on the current one. I have tried to improve on it. The design and any remaining errors are mine.
+
+## Tools and earlier work
+
 Code, experiments and documentation were developed with Claude Opus 5.5 (Anthropic), working with the author.
 
 The Ising automaton behind the planned puzzle gate is human work: the author designed the escalating frustrated Ising automaton and its Garden of Eden puzzle himself, before this project, and published it as [arXiv:2607.23167](https://arxiv.org/abs/2607.23167). The experiment scripts in this repository that test it were written with Claude.
-
-Raymond Chang (Codebat Technologies) gave technical feedback on an earlier version on the NIST PQC Forum, and further feedback on the current one. I have tried to improve on it. The design and any remaining errors are mine.
 
 Mistral AI's assistant Le Chat gave feedback on this project twice. Both rounds of feedback shaped what is in this repository. This is feedback from an AI assistant, not a review:
 
