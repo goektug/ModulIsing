@@ -11,6 +11,7 @@ arithmetic-only check and is built separately.
 | `MaxwellsDemon/Stage1.lean` | section 6: the `C · 128` secret rows of `C` keys, all sharing one matrix `A`, become uniform one at a time; each reduction embeds the challenge in one row, and its output has exactly the law of hybrid `k` (real challenge) or `k + 1` (uniform challenge): `sim_real`, `sim_unif`, `stage1` | builds, no `sorry` |
 | `MaxwellsDemon/Stage2.lean` | section 7: with uniform keys, the ciphertext blocks become uniform one at a time; each reduction embeds the 896-sample challenge into the shared pair `(A, B*)` and simulates every other key and block: `sim2_real`, `sim2_unif`, `stage2` | builds, no `sorry` |
 | `MaxwellsDemon/Games.lean` | the game against the lattice layer, the joins between the stages, the last hybrid (uniform blocks hide the message) and the assembled bound: `main_bound` | builds, no `sorry` |
+| `MaxwellsDemon/Adaptive.lean` | the same for an attacker that chooses each block's two messages after seeing every earlier block: `run_uniform` (by induction over the blocks: a uniform block shifted by a message chosen before it was drawn is uniform) and `main_bound_adaptive` | builds, no `sorry` |
 
 **What `main_bound` states.** An attacker sees the shared matrix and `C` real public keys, then chooses two
 messages for every block, sees `K` blocks encrypted under their keys with fresh randomness and carrying one of
@@ -19,8 +20,10 @@ advantages of the `C · 128` row reductions and the `K` block reductions, in bot
 PROOF.md sections 6 to 8 for the lattice layer: the game definitions, each transition's distributional
 equivalence and the final bound are all checked by Lean.
 
-**What it does not cover yet.** The attacker chooses all messages at once after seeing the keys, not after
-seeing earlier blocks. The pre-shared-key tags, the one-time pad on the payload and the inner tag, and the
+`main_bound_adaptive` states the same bound for an attacker that picks each block's messages after seeing the
+earlier blocks.
+
+**What it does not cover yet.** The pre-shared-key tags, the one-time pad on the payload and the inner tag, and the
 authentication and correctness hops of PROOF.md sections 4 and 5, are argued on paper. LWE hardness, the tag
 bound and the decryption-failure probability stay assumptions. The block problem draws the key part of its
 matrix as independent uniform rows; with the uniform `A` this is a uniform matrix, a fact stated here and not
