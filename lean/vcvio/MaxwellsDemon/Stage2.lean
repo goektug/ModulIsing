@@ -41,6 +41,11 @@ abbrev BlocksView :=
   Matrix (Fin n) (Fin n) (ZMod q) × (Fin C → Matrix (Fin ℓ) (Fin n) (ZMod q)) ×
     (Fin K → Blk q n ℓ)
 
+/-- A uniform key: `ℓ` independent uniform rows, as the keys come out of stage 1. -/
+def keySamp : ProbComp (Matrix (Fin ℓ) (Fin n) (ZMod q)) := do
+  let rows ← Fin.mOfFn ℓ (fun _ => ($ᵗ (Fin n → ZMod q) : ProbComp (Fin n → ZMod q)))
+  return Matrix.of rows
+
 /-- The fresh randomness of one block: `(r, e₁, e₂)`. -/
 abbrev Noise := (Fin n → ZMod q) × (Fin n → ZMod q) × (Fin ℓ → ZMod q)
 
@@ -69,8 +74,7 @@ def selectB (k : ℕ) (r u : Fin K → Blk q n ℓ) : Fin K → Blk q n ℓ :=
 computed from its own randomness, drawn independently of everything else. -/
 def hyb2 (k : ℕ) : ProbComp (BlocksView q n ℓ C K) := do
   let A ← $ᵗ Matrix (Fin n) (Fin n) (ZMod q)
-  let Bs ← Fin.mOfFn C (fun _ =>
-    ($ᵗ Matrix (Fin ℓ) (Fin n) (ZMod q) : ProbComp (Matrix (Fin ℓ) (Fin n) (ZMod q))))
+  let Bs ← Fin.mOfFn C (fun _ => keySamp q n ℓ)
   let w ← Fin.mOfFn K (fun _ => noise q n ℓ η)
   let u ← Fin.mOfFn K (fun _ => ($ᵗ Blk q n ℓ : ProbComp (Blk q n ℓ)))
   return (A, Bs, selectB q n ℓ K k (blocks q n ℓ C K κ A Bs w) u)
@@ -79,8 +83,7 @@ def hyb2 (k : ℕ) : ProbComp (BlocksView q n ℓ C K) := do
 block `k`, and block `k`. -/
 def red2 (k : Fin K) (adv : BlocksView q n ℓ C K → ProbComp Bool) :
     NoisyLearning.Adversary (blockProblem q n ℓ η) := fun p => do
-  let Bs0 ← Fin.mOfFn C (fun _ =>
-    ($ᵗ Matrix (Fin ℓ) (Fin n) (ZMod q) : ProbComp (Matrix (Fin ℓ) (Fin n) (ZMod q))))
+  let Bs0 ← Fin.mOfFn C (fun _ => keySamp q n ℓ)
   let w ← Fin.mOfFn K (fun _ => noise q n ℓ η)
   let u ← Fin.mOfFn K (fun _ => ($ᵗ Blk q n ℓ : ProbComp (Blk q n ℓ)))
   adv (p.1.1, Function.update Bs0 (κ k) p.1.2, selectB q n ℓ K k
@@ -119,14 +122,10 @@ theorem sim2_real (k : Fin K) (adv : BlocksView q n ℓ C K → ProbComp Bool) :
       (hyb2 q n ℓ η C K κ k >>= adv) := by
   simp only [NoisyLearning.realExperiment, NoisyLearning.distr, blockProblem, red2, hyb2,
     bind_assoc, pure_bind, Prod.mk_add_mk]
-  rw [SampleableType.uniformSample_prod_eq_bind (Matrix (Fin n) (Fin n) (ZMod q))
-    (Matrix (Fin ℓ) (Fin n) (ZMod q))]
-  simp only [bind_assoc, pure_bind]
   refine EvalDistEq.bind_right _ fun A => ?_
   refine EvalDistEq.symm ?_
   -- the key of block `k` drawn afresh after the other keys ...
-  refine (EvalDistEq.bind_left (Fin.mOfFn_resample (fun _ : Fin C =>
-    ($ᵗ Matrix (Fin ℓ) (Fin n) (ZMod q) : ProbComp (Matrix (Fin ℓ) (Fin n) (ZMod q))))
+  refine (EvalDistEq.bind_left (Fin.mOfFn_resample (fun _ : Fin C => keySamp q n ℓ)
       (κ k)).symm _).trans ?_
   simp only [bind_assoc, pure_bind]
   -- ... and the randomness of block `k` drawn afresh after that of the other blocks
@@ -139,7 +138,7 @@ theorem sim2_real (k : Fin K) (adv : BlocksView q n ℓ C K → ProbComp Bool) :
   refine (EvalDistEq.of_evalDist_eq (OracleComp.evalDist_bind_bind_swap _ _ _)).trans ?_
   refine (EvalDistEq.bind_right _ fun Bst =>
     EvalDistEq.of_evalDist_eq (OracleComp.evalDist_bind_bind_swap _ _ _)).trans ?_
-  simp only [noise, mkBlock, bind_assoc, pure_bind]
+  simp only [noise, keySamp, mkBlock, bind_assoc, pure_bind]
   exact EvalDistEq.refl _
 
 /-- **Simulation, uniform challenge.** The reduction's output has the law of `hyb2 (k + 1)`. -/
@@ -148,14 +147,10 @@ theorem sim2_unif (k : Fin K) (adv : BlocksView q n ℓ C K → ProbComp Bool) :
       (hyb2 q n ℓ η C K κ (k + 1) >>= adv) := by
   simp only [NoisyLearning.randomExperiment, NoisyLearning.uniformDistr, blockProblem, red2,
     hyb2, bind_assoc, pure_bind, selectB_update]
-  rw [SampleableType.uniformSample_prod_eq_bind (Matrix (Fin n) (Fin n) (ZMod q))
-    (Matrix (Fin ℓ) (Fin n) (ZMod q))]
-  simp only [bind_assoc, pure_bind]
   refine EvalDistEq.bind_right _ fun A => ?_
   refine EvalDistEq.symm ?_
   -- the key of block `k` drawn afresh after the other keys ...
-  refine (EvalDistEq.bind_left (Fin.mOfFn_resample (fun _ : Fin C =>
-    ($ᵗ Matrix (Fin ℓ) (Fin n) (ZMod q) : ProbComp (Matrix (Fin ℓ) (Fin n) (ZMod q))))
+  refine (EvalDistEq.bind_left (Fin.mOfFn_resample (fun _ : Fin C => keySamp q n ℓ)
       (κ k)).symm _).trans ?_
   simp only [bind_assoc, pure_bind]
   -- ... and uniform block `k` drawn afresh after the other uniform blocks
@@ -173,6 +168,7 @@ theorem sim2_unif (k : Fin K) (adv : BlocksView q n ℓ C K → ProbComp Bool) :
     EvalDistEq.of_evalDist_eq (OracleComp.evalDist_bind_bind_swap _ _ _)).trans ?_
   refine (EvalDistEq.bind_right _ fun Bst =>
     EvalDistEq.of_evalDist_eq (OracleComp.evalDist_bind_bind_swap _ _ _)).trans ?_
+  simp only [keySamp, bind_assoc, pure_bind]
   exact EvalDistEq.refl _
 
 /-- **Stage 2.** All-real and all-uniform ciphertext blocks, under uniform keys sharing one `A`,

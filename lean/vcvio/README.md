@@ -7,15 +7,24 @@ arithmetic-only check and is built separately.
 
 | File | Checks | Status |
 | --- | --- | --- |
-| `MaxwellsDemon/LWE.lean` | the two LWE problems as VCVio `NoisyLearning.Problem` instances: one public-key row (768 samples) and one ciphertext block (896 samples), both with secrets from the centred binomial distribution | builds |
-| `MaxwellsDemon/Stage1.lean` | section 6: `N` secret rows sharing one matrix `A` become uniform row by row; the reduction embeds the challenge in one row, and its output has exactly the law of hybrid `k` (real challenge) or `k + 1` (uniform challenge): `sim_real`, `sim_unif`, `stage1` | builds, no `sorry` |
-| `MaxwellsDemon/Stage2.lean` | section 7: with uniform keys, `K` ciphertext blocks become uniform block by block; the reduction embeds the 896-sample challenge into the shared pair `(A, B*)` and simulates every other key and block: `sim2_real`, `sim2_unif`, `stage2` | builds, no `sorry` |
-| `Games.lean`, `Main.lean` | sections 4, 5 and 7.2 (the authentication and correctness hops, the last hybrid) and the assembled bound | to do |
+| `MaxwellsDemon/LWE.lean` | the two LWE problems as VCVio `NoisyLearning.Problem` instances: one public-key row (768 samples) and one ciphertext block (896 samples, the key part drawn as independent uniform rows), both with secrets from the centred binomial distribution | builds |
+| `MaxwellsDemon/Stage1.lean` | section 6: the `C · 128` secret rows of `C` keys, all sharing one matrix `A`, become uniform one at a time; each reduction embeds the challenge in one row, and its output has exactly the law of hybrid `k` (real challenge) or `k + 1` (uniform challenge): `sim_real`, `sim_unif`, `stage1` | builds, no `sorry` |
+| `MaxwellsDemon/Stage2.lean` | section 7: with uniform keys, the ciphertext blocks become uniform one at a time; each reduction embeds the 896-sample challenge into the shared pair `(A, B*)` and simulates every other key and block: `sim2_real`, `sim2_unif`, `stage2` | builds, no `sorry` |
+| `MaxwellsDemon/Games.lean` | the game against the lattice layer, the joins between the stages, the last hybrid (uniform blocks hide the message) and the assembled bound: `main_bound` | builds, no `sorry` |
 
-What is machine-checked so far: both hybrid stages, for any attacker that sees the shared matrix, the keys and the
-blocks, and computes the rest of its view from them and fresh randomness. That the scheme's view after the
-authentication and correctness hops has this form is argued in PROOF.md and will be checked in `Games.lean`. LWE
-hardness, the tag bound and the decryption-failure probability stay assumptions.
+**What `main_bound` states.** An attacker sees the shared matrix and `C` real public keys, then chooses two
+messages for every block, sees `K` blocks encrypted under their keys with fresh randomness and carrying one of
+the two, and guesses which. The difference between its outputs in the two worlds is at most the sum of the LWE
+advantages of the `C · 128` row reductions and the `K` block reductions, in both worlds. This is the bound of
+PROOF.md sections 6 to 8 for the lattice layer: the game definitions, each transition's distributional
+equivalence and the final bound are all checked by Lean.
+
+**What it does not cover yet.** The attacker chooses all messages at once after seeing the keys, not after
+seeing earlier blocks. The pre-shared-key tags, the one-time pad on the payload and the inner tag, and the
+authentication and correctness hops of PROOF.md sections 4 and 5, are argued on paper. LWE hardness, the tag
+bound and the decryption-failure probability stay assumptions. The block problem draws the key part of its
+matrix as independent uniform rows; with the uniform `A` this is a uniform matrix, a fact stated here and not
+checked in Lean.
 
 ## Build
 

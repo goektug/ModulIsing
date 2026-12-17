@@ -19,7 +19,9 @@ It fixes the two decision problems that docs/PROOF.md reduces to, as instances o
   and the decision target is `sᵀA + eᵀ` (768 samples, the columns of `A`) against a uniform row.
 * `blockProblem`: one ciphertext block (stage 2, section 7). The public challenge is the pair
   `(A, Bt)`, the secret is the block's `r`, and the target is the pair `u = Aᵀr + e₁`,
-  `v = Bt·r + e₂` (768 + 128 = 896 samples) against a uniform pair.
+  `v = Bt·r + e₂` (768 + 128 = 896 samples) against a uniform pair. `Bt` is drawn as `ℓ`
+  independent uniform rows, which is how the public keys arise in the proof; together with the
+  uniform `A` this is a uniform 896 × 768 matrix.
 
 Both use the normal form of LWE: the secret comes from the noise distribution, not uniformly.
 Nothing here says either problem is hard; that stays an assumption of the main theorem.
@@ -57,7 +59,10 @@ def rowProblem (n η : ℕ) :
 def blockProblem (n ℓ η : ℕ) :
     NoisyLearning.Problem (Matrix (Fin n) (Fin n) (ZMod q) × Matrix (Fin ℓ) (Fin n) (ZMod q))
       (Fin n → ZMod q) ((Fin n → ZMod q) × (Fin ℓ → ZMod q)) where
-  sampleChallenge := $ᵗ (Matrix (Fin n) (Fin n) (ZMod q) × Matrix (Fin ℓ) (Fin n) (ZMod q))
+  sampleChallenge := do
+    let A ← $ᵗ Matrix (Fin n) (Fin n) (ZMod q)
+    let rows ← Fin.mOfFn ℓ (fun _ => ($ᵗ (Fin n → ZMod q) : ProbComp (Fin n → ZMod q)))
+    return (A, Matrix.of rows)
   sampleSecret := ProbComp.sampleIID n (cbd q η)
   sampleError := do
     let e₁ ← ProbComp.sampleIID n (cbd q η)
