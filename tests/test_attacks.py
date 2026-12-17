@@ -78,6 +78,25 @@ for name, f in mutations.items():
     rejected = not maxwell.open(f(env))[0]
     report(f"tamper: {name}", rejected and opened_ok(maxwell.open(env), text), "rejected; genuine envelope still delivered")
 
+# Lemma 4.1 (PROOF.md): a rejection is decided before any lattice work and never reads the secret key.
+# The key's S is replaced by a guard that raises if anything touches it; every tampered envelope must
+# still be rejected, and the genuine one must open once S is back.
+class _Guard:
+    def __array__(self, *a, **k): raise RuntimeError("secret key read")
+    def __getattr__(self, name): raise RuntimeError("secret key read")
+untouched = 0
+for name, f in mutations.items():
+    jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
+    real = maxwell.keys[jj]["St"]; maxwell.keys[jj]["St"] = _Guard()
+    try:
+        ok = not maxwell.open(f(env))[0]
+    except RuntimeError:
+        ok = False
+    maxwell.keys[jj]["St"] = real
+    untouched += ok and opened_ok(maxwell.open(env), text)
+report("tampered envelopes are rejected without reading the secret key (Lemma 4.1)",
+       untouched == len(mutations), f"{untouched} of {len(mutations)}")
+
 jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe(); maxwell.open(env)[1].wipe()
 report("replay a delivered envelope", not maxwell.open(env)[0])
 
