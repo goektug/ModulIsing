@@ -50,7 +50,7 @@ where ε_forge (section 4) and ε_fail = C · 2^-296.5 (section 5) need no compu
 
 ## 4. Hop G0 → G1: authentication
 
-G1 is G0 with two changes. The receiver rejects every delivered envelope that Encrypt did not produce, without looking at its tag or decrypting it. The sender rejects every offered key that NewKey did not produce. G0 and G1 are identical unless some object not produced by the honest party passes its tag (event Forge). So |Pr_G0 − Pr_G1| ≤ Pr[Forge].
+G1 is G0 with two changes. The receiver rejects every delivered envelope that Encrypt did not produce, without looking at its tag or decrypting it. The sender rejects every offered key that NewKey did not produce. Everything else stays as in G0: each such rejection is counted exactly as a failed tag is counted in G0, in the receiver's rate limit and MAX_FAIL count and in the sender's on-disk key-failure count, so refusals for rate and the retirement of a number happen at the same moments. Only the tag computation is skipped. G0 and G1 are therefore identical, in every output the attacker sees, unless some object not produced by the honest party passes its tag (event Forge). So |Pr_G0 − Pr_G1| ≤ Pr[Forge], with no conditioning on Forge anywhere: the bound is the fundamental lemma of game playing, applied to the joint distribution.
 
 Bounding Forge:
 
@@ -71,7 +71,9 @@ None of these reads S_j or E_j. This is what "observable rejection behaviour" am
 
 In G1, the only remaining outputs that depend on S_j are the outcomes of decrypting genuine envelopes: delivered, or failure followed by a new key. G2 replaces decryption of a genuine envelope with "delivered", without decrypting. G1 and G2 are identical unless some genuine envelope fails to decrypt.
 
-The probability is taken over all of the game's randomness, keys included. A key is fresh for each envelope and is used once (A3), so the per-envelope bound applies to each of the C envelopes: |Pr_G1 − Pr_G2| ≤ C · 2^-296.5. The 2^-296.5 is computed exactly from the noise distributions by tools/failure_bound.py. Averaging over keys is valid here only because of one-time use. Version 6 with key reuse needs a bound for a fixed key instead (section 9).
+The probability is taken over all of the game's randomness, keys included. A key is fresh for each envelope and is used once (A3), so the per-envelope bound applies to each of the C envelopes: |Pr_G1 − Pr_G2| ≤ C · 2^-296.5.
+
+**The attacker chooses which keys to use (no conditioning).** The attacker sees Bt_j, which depends on S_j and E_j, before it decides whether to call Encrypt under key j. It could try to pick keys whose secrets fail more often. This does not help it: sample, when key j is made, the randomness its envelope would use (r, e1, e2 and the lattice-encrypted key K, which is fresh and uniform and never chosen by the attacker), and let Fail_j be the event that this envelope would fail to decrypt. Fail_j is fixed before the attacker acts, and Pr[Fail_j] ≤ 2^-296.5 over all the randomness, whatever the attacker does. Every failure in the game is some Fail_j of a used key, so Pr[some genuine envelope fails] ≤ Σ_j Pr[Fail_j] ≤ C · 2^-296.5, for every way of choosing keys. Because K is uniform and independent of the attacker, the average over bits in the figure is the right one; the worse-bit figure 2^-296.3 would also do. The 2^-296.5 is computed exactly from the noise distributions by tools/failure_bound.py. Averaging over keys is valid here only because of one-time use. Version 6 with key reuse needs a bound for a fixed key instead (section 9).
 
 What the failure figure is, and what it is not:
 - It is an average over the receiver's secret key, the block randomness and a uniformly random bit per coefficient (SPEC.md uses this average; the worse of the two bit values gives 2^-296.3). The per-envelope figure is a union bound over 128 × 64 coefficients.
