@@ -4,6 +4,8 @@ Code, experiments and documentation were developed with Claude Opus 5.5 (Anthrop
 
 The Ising automaton behind the planned puzzle gate is human work: the author designed the escalating frustrated Ising automaton and its Garden of Eden puzzle himself, before this project, and published it as [arXiv:2607.23167](https://arxiv.org/abs/2607.23167). The experiment scripts in this repository that test it were written with Claude.
 
+Raymond Chang (Codebat Technologies) gave technical feedback on an earlier version on the NIST PQC Forum, and further feedback on the current one. I have tried to improve on it. The design and any remaining errors are mine.
+
 Mistral AI's assistant Le Chat gave feedback on this project twice. Both rounds of feedback shaped what is in this repository. This is feedback from an AI assistant, not a review:
 
 > Mistral AI, Le Chat. *Analysis of Maxwell's Demon* (github.com/goektug/maxwells-demon), 4 December 2026. First round: physics framing, randomness, tags, pre-shared secrets. Second round: per-machine randomness guarantees, tag cross-check, lattice-estimator check. Unpublished correspondence with the author.

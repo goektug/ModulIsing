@@ -2,6 +2,8 @@
 
 Status: design only. No code, no claim. Each change below needs its proof step before the README states it as a property.
 
+**Order (decided after outside feedback):** the version 5 proof comes first: the joint distribution of the secret rows across keys that share A, step by step, and the persistence and atomicity assumptions behind the journal. Then the changes go in one at a time: **6a**, rounding alone (a public operation on public values; it changes only correctness); **6b**, key reuse, only with a security argument that covers how reuse, the missing Fujisaki–Okamoto transform and rounding interact: adaptive queries, compromise of the tag key, observable rejections, repeated use of one key, and a failure bound that holds for a fixed reused key rather than on average over keys. Exposure after a key compromise is part of the threat model.
+
 ## What changes from version 5
 
 1. **Key reuse.** The receiver's public key (128 × 768 values, tagged with a pre-shared-key chunk as in version 5) serves up to M = 1,000 envelopes or T = 24 hours, whichever comes first. Then the receiver sends a new key under a new key number. M = 1 is version 5's behaviour and stays available as a setting.
@@ -31,7 +33,7 @@ The Fujisaki–Okamoto transform protects a reused key against an attacker who s
 - The pre-shared pad layer (an independent second layer for message contents, from earlier notes) is not part of this design; it would consume up to 952 bytes of pre-shared material per message and is a separate decision.
 - Wire format: a new magic and version, key number j and envelope number i in the authenticated header.
 
-## Order of work
+## Order of work (within each of 6a and 6b)
 
 1. SPEC.md: the changes above (the failure computation is in tools/failure_bound.py).
 2. Proof sketch: the hybrid with C · (128 + 64 · M); the argument that the outer tag removes the decryption oracle; Lean count updated.
