@@ -196,9 +196,25 @@ def scan(patterns):
     return hits
 
 print("    pattern sanity: nonzero", any(S_pat), any(psk_pat), any(msg_pat))
-hits = scan({"secret key S": S_pat, "authenticator key chunk": psk_pat, "plaintext": msg_pat})
-for k, v in hits.items():
-    report(f"no copy of the {k} left anywhere in process memory", v == 0, f"{v} copies found")
+if os.path.exists("/proc/self/maps"):
+    hits = scan({"secret key S": S_pat, "authenticator key chunk": psk_pat, "plaintext": msg_pat})
+    for k, v in hits.items():
+        report(f"no copy of the {k} left anywhere in process memory", v == 0, f"{v} copies found")
+else:
+    print("  skip  memory scan: needs /proc (Linux only)")
+print("journal read after a crash (PROOF.md, assumption A3)")
+d.make_preshared("psk_jt.bin", 4)
+def journal_case(content):
+    with open("journal_jt.txt", "wb") as f: f.write(content)
+    try:
+        return d.PreShared("psk_jt.bin", "journal_jt.txt").used
+    except d.Rejected:
+        return "refused"
+report("a cut-off last line is refused, not merged with the next entry", journal_case(b"1\n12") == "refused")
+report("a line that is not a number is refused", journal_case(b"1\nx\n") == "refused")
+report("a complete journal loads every number", journal_case(b"1\n123\n") == {1, 123})
+for f in ("psk_jt.bin", "journal_jt.txt"):
+    if os.path.exists(f): os.remove(f)
 print(f"\n{sum(results)} of {len(results)} checks passed")
 for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt"):
     if os.path.exists(f): os.remove(f)

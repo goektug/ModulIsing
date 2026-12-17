@@ -23,7 +23,7 @@ q = 3329, n = 768, ℓ = 128, χ = centred binomial with η = 2 on Z_q. One inst
   - an fsync that returns only after the entry is on stable storage;
   - one process writing the journal;
   - entries appended, never rewritten or removed;
-  - a write cut off by a crash never merges with the next entry. **Open:** the code reads each line as a number. A cut-off line such as `12` (from `123`) followed by the next entry `124` would read as `12124`, so 124 would be used but not recorded. Fix: begin each append on a new line, or treat a last line without a newline as damaged and refuse until checked. The crash test never saw a torn line, but that is not a guarantee;
+  - a write cut off by a crash never merges with the next entry. Without a check, a cut-off line such as `12` (from `123`) followed by the next entry `124` would read as `12124`, so 124 would be used but not recorded. **Fixed (17 Dec):** if the last line has no newline, or a line is not a number, the program refuses until a person has checked the journal; three tests cover it;
   - the journal never restored from an older backup.
 
   If one of these fails, so does A3, and with it the bound.

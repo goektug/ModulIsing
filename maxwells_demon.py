@@ -212,8 +212,16 @@ class PreShared:
             f.readinto(memoryview(self.buf.mm)[:size])
         self.used = set()
         if os.path.exists(journal):
-            with open(journal) as f:
-                self.used = {int(line) for line in f if line.strip()}
+            with open(journal, "rb") as f:
+                raw = f.read()
+            # A crash can cut the last entry short; the next append would then merge with it and record a wrong
+            # number. Refuse until a person has checked the journal (PROOF.md, assumption A3).
+            if raw and not raw.endswith(b"\n"):
+                raise Rejected("journal's last line is incomplete (interrupted write): check it before continuing")
+            lines = raw.decode("ascii", "replace").split("\n")[:-1] if raw else []
+            if any(not line.isdigit() for line in lines):
+                raise Rejected("journal holds a line that is not a conversation number: check it before continuing")
+            self.used = {int(line) for line in lines}
         self.capacity = (size - LANE_KEY) // (2 * LANE_KEY)
 
     def reserve(self, j):

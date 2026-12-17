@@ -69,6 +69,7 @@ Forgery bound per try: ε_WC ≤ ((L + 2) / (2^61 − 1))^3 with L = ⌈bytes / 
 
 ## 9. Conversation lifecycle
 
+- Reading the journal: if its last line has no newline (a write cut short by a crash), or any line is not a conversation number, the program refuses to start until a person has checked the file. A cut-off line is never merged with the next entry.
 - Conversation numbers only move forward. A number is written to the journal (fsync) before its first chunk is used, and is never handed out again.
 - After a decryption failure, or when an envelope is lost, the sender does not reuse anything: the receiver issues a new public key under a new conversation number j′, with its own chunks (j′, 0) and (j′, 1). The failed j stays retired.
 - An unused key expires after KEY_TTL; its number stays retired.
