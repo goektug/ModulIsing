@@ -80,5 +80,5 @@ Readings:
 
 1. Decided: 6b with the Fujisaki–Okamoto transform.
 2. The fixed-key computation.
-3. The proof text for hops 1 and 2 with reuse, and for the transform (which variant, and its random-oracle step).
+3. The proof text for hops 1 and 2 with reuse, and for the transform. Variant and fit drafted in [V6B_FO.md](V6B_FO.md): implicit rejection as in ML-KEM; three points decided 17 Dec: the hash derivation of the randomness is allowed as an exception, 6b rounds 11 / 5, the re-encryption cost is accepted.
 4. Code, tests and the threat-model row, after the proof.

@@ -2,6 +2,8 @@
 
 Status: design only. No code, no claim. Each change below needs its proof step before the README states it as a property.
 
+**6b's parameters (decided 17 Dec):** rounding 11 / 5 (failure at most 2^-223.2 per envelope), the Fujisaki–Okamoto transform with implicit rejection ([V6B_FO.md](V6B_FO.md)). 6a alone, with one-time keys, keeps 10 / 5.
+
 **Order (decided after outside feedback):** the version 5 proof comes first: the joint distribution of the secret rows across keys that share A, step by step, and the persistence and atomicity assumptions behind the journal. Then the changes go in one at a time: **6a**, rounding alone (a public operation on public values; it changes only correctness); **6b**, key reuse, only with a security argument that covers how reuse, the missing Fujisaki–Okamoto transform and rounding interact: adaptive queries, compromise of the tag key, observable rejections, repeated use of one key, and a failure bound that holds for a fixed reused key rather than on average over keys. Exposure after a key compromise is part of the threat model.
 
 ## What changes from version 5
