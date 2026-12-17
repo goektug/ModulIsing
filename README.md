@@ -1,7 +1,7 @@
 # Maxwell's Demon
 
 > [!WARNING]
-> **Research software.** A post-quantum encryption scheme built from scratch, with written proofs that **no outside cryptographer has checked yet**. Do not use it to protect real secrets. Attacks, reviews and questions are welcome as issues.
+> **Research software.** A post-quantum encryption scheme built from scratch, with written proofs, the lattice part machine-checked in Lean, that **no outside cryptographer has checked yet**. Do not use it to protect real secrets. Attacks, reviews and questions are welcome as issues.
 
 Public-key encryption written from scratch in Python: plain **LWE** with n = 768 and q = 3329 (our own lattice-estimator run: about 2^182 classical and 2^165 quantum in the conservative core-SVP model, cheapest estimated attack about 2^196; [docs/PARAMETERS.md](docs/PARAMETERS.md)), one-time keys, one-time Wegman–Carter tags, and randomness measured from the machine's own timing noise. Each bit of the message key is placed at q/8 or 5q/8, the plain 1-bit encoding that lattice schemes use. Alongside it, an experiment: can the author's cellular automaton make attacks harder still?
 
@@ -13,7 +13,7 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 > [!NOTE]
 > **Open questions.** Answers, pointers to papers and attacks are welcome as issues.
 > 1. **Size.** The public key is 147 kB and an envelope 6.8 to 87 kB. In network terms the key is 102 packets of 1,460 bytes: four rounds of a new connection's opening window, where an ML-KEM-768 public key fits in one packet. The key is 128 rows of 768 numbers: one row per bit of each block, because every coefficient carries a single bit, chosen for decryption-failure margin. Keys could be fetched ahead of time, which takes their size out of the moment of sending but does not remove it. Planned ([docs/V6_DESIGN.md](docs/V6_DESIGN.md)), after the proof's open point is closed and one change at a time: first, envelopes rounded to fewer bits, about 24% smaller (5.3 to 67.6 kB) with decryption failure at most 2^-182 per envelope on average over keys; later, only with a security argument for how the changes interact, one public key serving up to 1,000 envelopes or one day. The price of reuse is that messages sent under a key depend on that key staying secret until it is replaced, which one-time keys avoid. How would you shrink them within plain LWE and without outside primitives: fewer rows with more bits per coefficient (and less margin), compressing ciphertexts, other parameters, or only by moving to structured lattices?
-> 2. **The next stage.** The Fujisaki–Okamoto transform and hash-based signatures both rest on a hash function, and this project builds everything from scratch. Build a hash, or use constructions that avoid one?
+> 2. **Key reuse.** The outer one-time tag is checked before any lattice work, so an outsider's crafted ciphertext never reaches decryption. Can a key reused for many envelopes then do without the Fujisaki–Okamoto transform, inside the pre-shared-key model? ([docs/V6_DESIGN.md](docs/V6_DESIGN.md))
 > 3. **The proof.** Many conversations share one public matrix, and the proven loss is 192 times the number of conversations. Can that bound be tightened?
 
 ![How a message travels in Maxwell's Demon version 5: setup once in person, the receiver's tagged one-time public key, the sender sealing and tagging, the receiver checking the outer tag before any lattice work, then decrypting, checking and erasing; below, why it holds and the puzzle experiment kept apart.](docs/system-model.png)
@@ -39,7 +39,7 @@ The second law says sorting is never free: someone pays. Escalation is the exper
 | | **Maxwell's Demon** (the encryption) | **Escalation** (the experiment) |
 | :--- | :--- | :--- |
 | **What it is** | A finished tool: encrypt a message to someone you met once | A research lab: can the author's cellular automaton make attacks exhaust themselves? |
-| **Security** | Rests on LWE and the one-time tags alone, with written proofs | **None yet.** It is a measured hypothesis, not part of the encryption |
+| **Security** | Rests on LWE and the one-time tags alone, with written proofs; the lattice part is machine-checked in Lean | **None yet.** It is a measured hypothesis, not part of the encryption |
 | **Physics** | None: plain 1-bit encoding (q/8 or 5q/8); the physics lives in the puzzle | A frustrated Ising automaton whose coupling comes from K_d |
 | **Run it** | `mdemon.py` (assess, setup, receive, send) | `experiments/escalation/escalation.py` |
 
@@ -135,7 +135,9 @@ Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipy
 | Tags against an independent implementation, with two planted bugs | 12 of 12; both bugs caught | `python3 tests/test_tags.py` |
 | Randomness assessment and its gate | 24 of 24 checks pass | `python3 tests/test_assess.py` |
 | Process memory after a conversation | 0 copies of secrets found | `python3 tests/memscan.py` |
-| Crash test: the key lifecycle killed at random points | 10,000 kill points, 0 invariant failures (no conversation number or chunk used twice, none used before its journal entry) | `python3 tools/laptop/crash_test.py --kills 10000` |
+| Machine-checked proof of the lattice layer (Lean 4 on VCVio) | Builds with no `sorry`: both hybrid stages, with every reduction's exact distributional equivalence, and the bound `main_bound`: an attacker who sees the keys, then chooses its messages and sees the encrypted blocks, gains at most the summed LWE advantages of the row and block reductions. On paper only, so far: the authentication and correctness steps, the payload pad and inner tag, and messages chosen after earlier blocks ([scope](lean/vcvio/README.md)) | `lake build MaxwellsDemon` in a VCVio clone ([steps](lean/vcvio/README.md#build)) |
+| Hybrid-argument arithmetic (Lean 4 with Mathlib) | `lean/Hybrid.lean` builds with no `sorry` | `lake env lean lean/Hybrid.lean` in a Mathlib project |
+| Crash test: the key lifecycle killed at random points | 10,000 kill points, 0 invariant failures (no conversation number or chunk used twice, none used before its journal entry). The guarantee assumes that fsync reaches stable storage, one process writes the journal, entries are only appended, and the journal is never restored from an older backup ([PROOF.md, A3](docs/PROOF.md#2-assumptions)) | `python3 tools/laptop/crash_test.py --kills 10000` |
 | Fuzzing for 24 hours on an Intel Mac | all 54,360 single-bit flips of an envelope rejected; then 454,428,497 mutated keys and envelopes: 0 crashes, 0 accepted forgeries | `python3 tools/laptop/fuzz.py` |
 | Min-entropy of the timing source on the development Mac | NIST's ea_non_iid tool: 0.859 bits per raw sample; our estimators 0.833 idle, 0.817 under load | `python3 tools/laptop/entropy_run.py` |
 | Pre-registered test 11 (puzzle cost within 3D, 64 to 216 cells) | Complete, 126 runs. CaDiCaL: EXPONENTIAL. Glucose: UNDECIDED (medians above the 50-million-conflict budget from 150 cells on). | `python3 experiments/ea_test11.py report` |
@@ -150,7 +152,7 @@ The first four rows are from the current code; the crash test, fuzzing and entro
 
 **Encryption, next version (after outside feedback).**
 - A second, independent layer: mask each message also with one-time pad bytes from the pre-shared material, so that recorded contents survive an LWE break as long as the pre-shared material stays secret, and survive a later leak of that material as long as LWE holds. An attacker must break both. It adds no new assumption, but uses more pre-shared material (up to 952 bytes per message).
-- First the proof: the joint distribution of the secret rows across keys that share A, step by step, and the assumptions the journal relies on (disk writes, a single writer, append-only).
+- First the proof: the joint distribution of the secret rows across keys that share A, step by step, and the assumptions the journal relies on. Done for the lattice layer and machine-checked in Lean ([lean/vcvio](lean/vcvio/README.md)). Next: messages chosen after earlier blocks, then the authentication and correctness steps in Lean.
 - Size, one change at a time ([docs/V6_DESIGN.md](docs/V6_DESIGN.md)): rounded envelopes first; key reuse later, only with an argument that covers adaptive queries, compromise of the tag key, observable rejections, repeated use of one key and a failure bound for a fixed key.
 
 **A handshake for parties who share no key (stage B).** In order, each step with its own proof before any claim: the Fujisaki–Okamoto transform, hash-based signatures built from scratch, the handshake itself, the puzzle as a gate in front of it, then app integration and outside review. Design rules we have set:
@@ -174,6 +176,7 @@ maxwells-demon/
 ├── tools/          security estimates, lattice attacks on small instances
 ├── experiments/    Equation Automata: escalation runner, inversion attacks, pre-registered tests
 ├── physics/        the Equation Automata port and the physics experiments
+├── lean/           machine-checked proofs: Hybrid.lean (arithmetic), vcvio/ (the lattice layer on VCVio)
 └── docs/           textbook, usage, escalation, experiments, randomness, changelog, acknowledgements
 ```
 

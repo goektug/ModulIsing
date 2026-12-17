@@ -84,6 +84,7 @@ The scheme claims to stop an attacker who records traffic now and has a quantum 
 | Measures timing or power on the device | No | The Python reference is not constant-time (Phase 3) |
 | Exploits weak randomness | No | The proof assumes ideal randomness; Phase 1's entropy work backs it |
 | Benefits from a bug that reuses a key or tag slice | No | One-time use is assumed by the proof. The write-ahead journal and a crash test (10,000 kill points, 0 invariant failures) back it, but tests are not proof |
+| Learns a receiver's secret key (S) | Limited | Version 5: one key decrypts one envelope and is wiped after it, so a leak exposes at most that envelope. A key reused for many envelopes (planned version 6b) would expose every envelope sent under it until it is replaced; that exposure belongs to the threat model of 6b ([V6_DESIGN.md](V6_DESIGN.md)) |
 | Holds the pre-shared key, or the device | No | Out of scope |
 | Learns the pre-shared key later and reads past recorded traffic | Not claimed | The key only authenticates and the one-time keys are wiped, so past traffic should still rest on LWE. This is outside the model, and Python cannot guarantee that every copy is erased |
 | Recorded the exchange of the pre-shared key | No | The setup channel is outside the scheme. In person, or by QR code from the server's own screen, there is nothing to record |

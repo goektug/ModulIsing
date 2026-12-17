@@ -73,6 +73,11 @@ In G1, the only remaining outputs that depend on S_j are the outcomes of decrypt
 
 The probability is taken over all of the game's randomness, keys included. A key is fresh for each envelope and is used once (A3), so the per-envelope bound applies to each of the C envelopes: |Pr_G1 − Pr_G2| ≤ C · 2^-296.5. The 2^-296.5 is computed exactly from the noise distributions by tools/failure_bound.py. Averaging over keys is valid here only because of one-time use. Version 6 with key reuse needs a bound for a fixed key instead (section 9).
 
+What the failure figure is, and what it is not:
+- It is an average over the receiver's secret key, the block randomness and a uniformly random bit per coefficient (SPEC.md uses this average; the worse of the two bit values gives 2^-296.3). The per-envelope figure is a union bound over 128 × 64 coefficients.
+- It is not a bound under adversarial conditions: it assumes honestly generated ciphertexts. In the pre-shared-key model that is the only case, because an outsider's crafted envelope never reaches decryption (Lemma 4.1). If the tag keys leak, crafted ciphertexts can reach decryption, and this figure says nothing about them (section 9).
+- For version 6's rounded envelopes (2^-182.2), it also assumes that the rounded values are uniform, the assumption of Kyber's own analysis.
+
 **Consequence.** In G2, S_j and E_j are used only to form Bt_j. The attacker's view is a function of:
 - A and the Bt_j;
 - the (u, v) blocks, the payloads and the tags;
