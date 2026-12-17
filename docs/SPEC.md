@@ -40,7 +40,7 @@ Wire: `"DBK5"` ‖ version (1 byte, 5) ‖ j (8 bytes, little-endian) ‖ pack12
 
 ## 6. Envelope (sender)
 
-1. Refuse if j is already in the journal, or if MAX_FAIL failed tags were counted for j. Rate limit per j as at the receiver: FAIL_BURST at once, then FAIL_RATE per second; over the limit, refuse before the tag check. Check the public key's tag with chunk (j, 0). On failure, append j to the failure file next to the journal (fsync) and refuse; a forged key does not use up the number. On success, reserve j in the journal before chunk (j, 1) is used. Forgery per number is at most MAX_FAIL × 2^-139.9 = 2^-122.9.
+1. Refuse if j is already in the journal, or if MAX_FAIL tag checks were counted for j. Rate limit per j as at the receiver: FAIL_BURST at once, then FAIL_RATE per second; over the limit, refuse before the tag check. Append j to the count file next to the journal (fsync), then check the public key's tag with chunk (j, 0). On failure, refuse; a forged key does not use up the number. On success, reserve j in the journal before chunk (j, 1) is used. Forgery per number is at most MAX_FAIL × 2^-139.9 = 2^-122.9.
 2. paylen = message length. nb = ⌈(paylen + TAG + LANE_KEY) / BLOCK_BYTES⌉; refuse if nb > MAX_BLOCKS (so messages are at most 952 bytes).
 3. Draw K: BLOCK_BYTES × nb random bytes.
 4. Inner tag: authenticate the message with key K[paylen + TAG : paylen + TAG + 48]. Payload = (message ‖ inner tag) XOR K[0 : paylen + TAG]. The rest of K is unused padding.

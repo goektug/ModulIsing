@@ -425,8 +425,8 @@ class MaxwellsDemon:
 
 class Sender:
     """Forged public keys do not use up conversation numbers: the key's tag is checked first, with the receiver's
-    rule (FAIL_BURST at once, then FAIL_RATE per second, at most MAX_FAIL failed tags per number, counted in a
-    file next to the journal so the cap survives restarts). The number is journalled only once the tag passes,
+    rule (FAIL_BURST at once, then FAIL_RATE per second, at most MAX_FAIL tag checks per number, each written to a
+    file next to the journal before the tag is checked, so the cap survives restarts and crashes). The number is journalled only once the tag passes,
     before chunk (j, 1) is used. Forgery per number stays at most MAX_FAIL x 2^-139.9 = 2^-122.9."""
     def __init__(self, A, psk: PreShared):
         self.A, self.psk = A, psk
@@ -435,7 +435,7 @@ class Sender:
         if os.path.exists(self.fail_path):
             with open(self.fail_path, "rb") as f:
                 raw = f.read()
-            if raw and not raw.endswith(b"\n"):            # a cut-off count line: drop it (undercounts one try)
+            if raw and not raw.endswith(b"\n"):            # a cut-off count line: its tag was never checked, drop it
                 with open(self.fail_path, "ab") as f:
                     f.write(b"\n"); f.flush(); os.fsync(f.fileno())
             for line in raw.decode("ascii", "replace").split("\n")[:-1]:
@@ -453,6 +453,9 @@ class Sender:
         if tokens < 1.0:                                    # over the limit: refused before the tag check
             self.bucket[j] = (tokens, now)
             raise Rejected("too many forged keys for this conversation number: try again later")
+        with open(self.fail_path, "a") as f:                # write-ahead: the try is counted on disk before its tag
+            f.write(f"{j}\n"); f.flush(); os.fsync(f.fileno())   # is checked, so a crash cannot hide a try
+        self.fails[j] = self.fails.get(j, 0) + 1
         calc, bc = secure_array(np.uint8, (TAG,))
         try:
             authenticate(self.psk.chunk(j, 0), signed, calc)
@@ -461,9 +464,6 @@ class Sender:
             bc.wipe()
         if not ok:
             self.bucket[j] = (tokens - 1.0, now)
-            with open(self.fail_path, "a") as f:            # counted on disk before the refusal is returned
-                f.write(f"{j}\n"); f.flush(); os.fsync(f.fileno())
-            self.fails[j] = self.fails.get(j, 0) + 1
             raise Rejected("public key failed authentication: possible man in the middle")
 
     def seal(self, key_wire, message_u8):

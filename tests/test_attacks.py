@@ -119,7 +119,19 @@ report("forged keys are rate-limited per number (then refused before the tag che
 sender3 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
 report("failed key tags are counted on disk and survive a restart", sender3.fails.get(jj, 0) == tag_fails,
        f"{sender3.fails.get(jj, 0)} counted, {tag_fails} failed")
-sender3.psk.close()
+# A crash during the tag check must not hide the try: the count is on disk before the tag is computed.
+before = sender3.fails.get(jj, 0)
+auth_saved = d.authenticate
+def crash(*a, **k): raise RuntimeError("simulated crash during the tag check")
+d.authenticate = crash
+sender3.bucket.clear(); m2, b2 = secret_message(text)
+try: sender3.seal(fake_key, m2)
+except RuntimeError: pass
+d.authenticate = auth_saved; b2.wipe()
+sender4 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
+report("a try cut off by a crash is still counted (written before the tag check)", sender4.fails.get(jj, 0) == before + 1,
+       f"{before} before, {sender4.fails.get(jj, 0)} after restart")
+sender3.psk.close(); sender4.psk.close()
 
 jj, kw = conv()                                             # impersonation: right key, no pre-shared secret
 fake_psk = "psk_fake.bin"; d.make_preshared(fake_psk, 200)
