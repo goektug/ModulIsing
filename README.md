@@ -1,7 +1,7 @@
 # Maxwell's Demon
 
 > [!WARNING]
-> **Research software.** A post-quantum encryption scheme built from scratch, with written proofs, the lattice part machine-checked in Lean, that **no outside cryptographer has checked yet**. Do not use it to protect real secrets. Attacks, reviews and questions are welcome as issues.
+> **Research software.** A post-quantum encryption scheme built from scratch, with written proofs, the lattice layer and the authentication and correctness steps machine-checked in Lean, that **no outside cryptographer has checked yet**. Do not use it to protect real secrets. Attacks, reviews and questions are welcome as issues.
 
 Public-key encryption written from scratch in Python: plain **LWE** with n = 768 and q = 3329 (our own lattice-estimator run: about 2^182 classical and 2^165 quantum in the conservative core-SVP model, cheapest estimated attack about 2^196; [docs/PARAMETERS.md](docs/PARAMETERS.md)), one-time keys, one-time Wegman–Carter tags, and randomness measured from the machine's own timing noise. Each bit of the message key is placed at q/8 or 5q/8, the plain 1-bit encoding that lattice schemes use. Alongside it, an experiment: can the author's cellular automaton make attacks harder still?
 
@@ -39,7 +39,7 @@ The second law says sorting is never free: someone pays. Escalation is the exper
 | | **Maxwell's Demon** (the encryption) | **Escalation** (the experiment) |
 | :--- | :--- | :--- |
 | **What it is** | A finished tool: encrypt a message to someone you met once | A research lab: can the author's cellular automaton make attacks exhaust themselves? |
-| **Security** | Rests on LWE and the one-time tags alone, with written proofs; the lattice part is machine-checked in Lean | **None yet.** It is a measured hypothesis, not part of the encryption |
+| **Security** | Rests on LWE and the one-time tags alone, with written proofs; the lattice layer and the authentication and correctness steps are machine-checked in Lean | **None yet.** It is a measured hypothesis, not part of the encryption |
 | **Physics** | None: plain 1-bit encoding (q/8 or 5q/8); the physics lives in the puzzle | A frustrated Ising automaton whose coupling comes from K_d |
 | **Run it** | `mdemon.py` (assess, setup, receive, send) | `experiments/escalation/escalation.py` |
 
@@ -135,7 +135,7 @@ Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipy
 | Tags against an independent implementation, with two planted bugs | 12 of 12; both bugs caught | `python3 tests/test_tags.py` |
 | Randomness assessment and its gate | 24 of 24 checks pass | `python3 tests/test_assess.py` |
 | Process memory after a conversation | 0 copies of secrets found | `python3 tests/memscan.py` |
-| Machine-checked proof of the lattice layer (Lean 4 on VCVio) | Builds with no `sorry`: both hybrid stages, with every reduction's exact distributional equivalence, and the bound `main_bound`: an attacker who sees the keys and then chooses each block's messages after seeing the earlier blocks gains at most the summed LWE advantages of the row and block reductions (`main_bound_adaptive`). On paper only, so far: the authentication and correctness steps, and the payload pad and inner tag ([scope](lean/vcvio/README.md)) | `lake build MaxwellsDemon` in a VCVio clone ([steps](lean/vcvio/README.md#build)) |
+| Machine-checked proof of the lattice layer (Lean 4 on VCVio) | Builds with no `sorry`: both hybrid stages, with every reduction's exact distributional equivalence, and the bound `main_bound`: an attacker who sees the keys and then chooses each block's messages after seeing the earlier blocks gains at most the summed LWE advantages of the row and block reductions (`main_bound_adaptive`). Also machine-checked, in a model of the interactive game: the authentication and correctness steps (identical until a forgery or a failure, with rejections counted the same way in both games; adaptive choice of keys bounded by a union bound over pre-drawn failures) and the tag bound by counting keys. On paper only, so far: that the code implements the model ([trace](docs/PROOF_TO_CODE.md)), and the payload pad and inner tag ([scope](lean/vcvio/README.md)) | `lake build MaxwellsDemon` in a VCVio clone ([steps](lean/vcvio/README.md#build)) |
 | Hybrid-argument arithmetic (Lean 4 with Mathlib) | `lean/Hybrid.lean` builds with no `sorry` | `lake env lean lean/Hybrid.lean` in a Mathlib project |
 | Crash test: the key lifecycle killed at random points | 10,000 kill points, 0 invariant failures (no conversation number or chunk used twice, none used before its journal entry). The guarantee assumes that fsync reaches stable storage, one process writes the journal, entries are only appended, and the journal is never restored from an older backup ([PROOF.md, A3](docs/PROOF.md#2-assumptions)) | `python3 tools/laptop/crash_test.py --kills 10000` |
 | Fuzzing for 24 hours on an Intel Mac | all 54,360 single-bit flips of an envelope rejected; then 454,428,497 mutated keys and envelopes: 0 crashes, 0 accepted forgeries | `python3 tools/laptop/fuzz.py` |

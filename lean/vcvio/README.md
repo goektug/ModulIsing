@@ -12,6 +12,8 @@ arithmetic-only check and is built separately.
 | `MaxwellsDemon/Stage2.lean` | section 7: with uniform keys, the ciphertext blocks become uniform one at a time; each reduction embeds the 896-sample challenge into the shared pair `(A, B*)` and simulates every other key and block: `sim2_real`, `sim2_unif`, `stage2` | builds, no `sorry` |
 | `MaxwellsDemon/Games.lean` | the game against the lattice layer, the joins between the stages, the last hybrid (uniform blocks hide the message) and the assembled bound: `main_bound` | builds, no `sorry` |
 | `MaxwellsDemon/Adaptive.lean` | the same for an attacker that chooses each block's two messages after seeing every earlier block: `run_uniform` (by induction over the blocks: a uniform block shifted by a message chosen before it was drawn is uniform) and `main_bound_adaptive` | builds, no `sorry` |
+| `MaxwellsDemon/Tag.lean` | the tag bound of A4 by counting: of the `p³` keys that agree with one genuine object and its three tags, at most `Q · d³` accept one of `Q` tries fixed before the key (`card_view3`, `card_tries3_le`) | builds, no `sorry`, no warnings |
+| `MaxwellsDemon/Hops.lean` | PROOF.md sections 4 and 5 in a model of the interactive game: an adaptive attacker with its own coins asks for honest objects and hands any object to the honest party; G0 (real), G1 (non-genuine objects rejected and counted as failed tags) and G2 (failing honest objects delivered) agree until a ghost flag goes up (`hop4`, `forged_eq`, `hop5`); honest randomness and failure flags are drawn in advance, so a failure needs a set flag whatever keys the attacker uses (`failed_le`), bounded by the union bound (`some_fail_le`); together `hops`: `Pr_G0[E] ≤ Pr_G2[E] + Pr[forged] + N · δ` | builds, no `sorry`, no warnings |
 
 **What `main_bound` states.** An attacker sees the shared matrix and `C` real public keys, then chooses two
 messages for every block, sees `K` blocks encrypted under their keys with fresh randomness and carrying one of
@@ -23,9 +25,10 @@ equivalence and the final bound are all checked by Lean.
 `main_bound_adaptive` states the same bound for an attacker that picks each block's messages after seeing the
 earlier blocks.
 
-**What it does not cover yet.** The pre-shared-key tags, the one-time pad on the payload and the inner tag, and the
-authentication and correctness hops of PROOF.md sections 4 and 5, are argued on paper. LWE hardness, the tag
-bound and the decryption-failure probability stay assumptions. The block problem draws the key part of its
+**What it does not cover yet.** That `maxwells_demon.py` implements the model of `Hops.lean` (traced in
+docs/PROOF_TO_CODE.md); that the attacker's view leaves the tag key uniform, which links `Tag.lean` to the forgery
+probability in `Hops.lean`; the encoding of objects as tag polynomials; the one-time pad on the payload and the inner
+tag. LWE hardness, the primality of 2^61 − 1 and the decryption-failure probability stay assumptions. The block problem draws the key part of its
 matrix as independent uniform rows; with the uniform `A` this is a uniform matrix, a fact stated here and not
 checked in Lean.
 
