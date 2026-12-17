@@ -1,0 +1,39 @@
+# Version 6 design: one key for many envelopes, rounded envelopes
+
+Status: design only. No code, no claim. Each change below needs its proof step before the README states it as a property.
+
+## What changes from version 5
+
+1. **Key reuse.** The receiver's public key (128 × 768 values, tagged with a pre-shared-key chunk as in version 5) serves up to M = 1,000 envelopes or T = 24 hours, whichever comes first. Then the receiver sends a new key under a new key number. M = 1 is version 5's behaviour and stays available as a setting.
+2. **One chunk per envelope.** Envelope i under key j has its own pre-shared-key chunk for its outer tag and inner-tag key, reserved in the write-ahead journal before use, never reused. Fresh randomness (r, e1, e2) for every block, as now.
+3. **Rounding.** Each block's u is sent with 10 bits per value and v with 5 bits, rounded the way ML-KEM rounds (Compress and Decompress). A block shrinks from 1,344 to 1,040 bytes; envelopes from 6,795–87,035 to 5,275–67,579 bytes. The public key stays at 12 bits per value (rounding it saves at most 17% and costs most of the failure margin).
+4. **Limits enforced on both sides.** The sender refuses envelope i ≥ M or after T; the receiver rejects them on format rules, before the tag, without counting a failure.
+
+## Why the Fujisaki–Okamoto transform should not be needed here
+
+The Fujisaki–Okamoto transform protects a reused key against an attacker who sends crafted ciphertexts and learns from the receiver's reactions. In this scheme the outer tag, keyed by a one-time chunk of the pre-shared key, is checked before any lattice work, so an outsider's crafted envelope never reaches decryption. What the reused key then needs is security for many ciphertexts under one key, which plain LWE gives. This is the expectation, to be confirmed by the proof (below), not a claim. The Fujisaki–Okamoto transform, and the hash it needs, stay in stage B, where no pre-shared key exists.
+
+## Numbers (computed, not yet in the spec)
+
+- **Decryption failure**, computed exactly from the noise distributions with the rounding error added, assuming rounded values are uniform (the assumption of Kyber's own analysis), worst bit value, union over 128 × 64 coefficients: at most 2^-182.2 per envelope, so at most 2^-172.2 over a key's 1,000 envelopes. Version 5 without rounding: 2^-296.3 on the same method (SPEC.md gives 2^-296.5, averaged over bit values). All 252 rounding combinations: [v6_compression_tradeoff.csv](v6_compression_tradeoff.csv).
+- **Security of rounding.** Rounding is a public function of public values; an attacker can apply it themselves, so it cannot make the scheme easier to break. It costs only failure margin.
+- **Proof loss (to be redone).** Version 5's two-stage hybrid loses 192 · C (128 key rows plus 64 ciphertext blocks per key). With one key for M envelopes, the expectation is 128 rows once per key plus 64 blocks per envelope: C · (128 + 64 · M), about 2^16 · C at M = 1,000, against core-SVP 2^165.4 quantum. The Lean hybrid lemma needs the new count.
+- **Tags.** Each envelope has its own one-time tag key, so the per-attempt bound 2^-142.2 is unchanged. At one failure token per second, a 24-hour key admits at most about 86,408 failed tags, below MAX_FAIL = 2^17, so forgery over a key's life stays at most 2^-125.2.
+
+## What it costs
+
+- **Past messages under a key.** If a key's secret leaks before it is replaced, every envelope sent under it can be read. With version 5 a leak exposes at most one envelope. The window is set by M and T; M = 1 removes it.
+- **Observable failures.** Honest decryption failures across a key's envelopes could in principle tell an observer something about that key. At 2^-172 per key lifetime none is expected; the target is set with this in mind.
+- **State.** The sender stores the receiver's 147 kB key and an envelope counter per key.
+
+## Open, decided separately
+
+- The pre-shared pad layer (an independent second layer for message contents, from earlier notes) is not part of this design; it would consume up to 952 bytes of pre-shared material per message and is a separate decision.
+- Wire format: a new magic and version, key number j and envelope number i in the authenticated header.
+
+## Order of work
+
+1. SPEC.md: the changes above, with the failure computation's script in tools/.
+2. Proof sketch: the hybrid with C · (128 + 64 · M); the argument that the outer tag removes the decryption oracle; Lean count updated.
+3. Code: counter and limits, per-envelope chunks in the journal, Compress and Decompress, format rules.
+4. Tests: test vectors, the attack suite, crash test over the new journal entries, fuzzing of the new format, and a measured failure rate with a deliberately tightened decoding threshold (a bug near the threshold can pass every test vector).
