@@ -11,7 +11,9 @@ Status: design only. No code, no claim. Each change below needs its proof step b
 3. **Rounding.** Each block's u is sent with 10 bits per value and v with 5 bits, rounded the way ML-KEM rounds (Compress and Decompress). A block shrinks from 1,344 to 1,040 bytes; envelopes from 6,795–87,035 to 5,275–67,579 bytes. The public key stays at 12 bits per value (rounding it saves at most 17% and costs most of the failure margin).
 4. **Limits enforced on both sides.** The sender refuses envelope i ≥ M or after T; the receiver rejects them on format rules, before the tag, without counting a failure.
 
-## Whether the Fujisaki–Okamoto transform is needed here (open)
+## Whether the Fujisaki–Okamoto transform is needed here (decided: yes, for 6b)
+
+Worked out in [V6B_ARGUMENT.md](V6B_ARGUMENT.md): inside the pre-shared-key model the hops go through without it, but an attacker who has the pre-shared key could send crafted envelopes that reach decryption and, under a reused key, recover the secret key. 6b therefore uses the transform, with SHA-3/SHAKE. The earlier reasoning below is kept for the record.
 
 Outside feedback cautions against concluding that the outer tag replaces what the Fujisaki–Okamoto transform provides. What is needed is a precise interface model of the whole construction in the pre-shared-key model, and a reduction for the complete composition, including compromise of the tag keys and everything the attacker can observe of the receiver's responses. Until then, the reasoning below is a hypothesis.
 
