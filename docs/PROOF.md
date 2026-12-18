@@ -27,7 +27,7 @@ q = 3329, n = 768, ℓ = 128, χ = centred binomial with η = 2 on Z_q. One inst
   - the journal never restored from an older backup.
 
   If one of these fails, so does A3, and with it the bound.
-- **A4, tags.** Pre-shared-key chunks are uniform and secret. A tag over L blocks of 7 bytes is forged in one try with probability at most ε(L) = ((L + 2)/(2^61 − 1))^3.
+- **A4, tags.** Pre-shared-key chunks are uniform and secret. A tag over L blocks of 7 bytes is forged in one try with probability at most ε(L) = 8 · ((L + 2)/(2^61 − 1))^3. The factor 8 covers the tag keys' 61-bit values, which make 0 twice as likely as any other value mod p (docs/TAG_ENCODING.md); Tag.lean proves the bound without it, for uniform keys.
 
 **Lemma 2.1 (fewer samples).** Adv_768 ≤ Adv_896. Proof: a distinguisher on 768 samples becomes one on 896 by ignoring the last 128 columns. Dropping columns maps both the real and the random 896-sample distributions exactly onto the 768-sample ones.
 
@@ -54,11 +54,11 @@ G1 is G0 with two changes. The receiver rejects every delivered envelope that En
 
 Bounding Forge:
 
-- **Envelopes.** The rate limit and MAX_FAIL allow at most 2^17 counted tries per key. Each try succeeds with probability at most ε(L_max) ≤ 2^-142.2, even after one genuine tag on that chunk, because each chunk is used once (A3, A4). So at most C · 2^17 · 2^-142.2 = C · 2^-125.2.
-- **Public keys at the sender.** The sender checks a key's tag before journalling its number, with the receiver's rate limit and at most MAX_FAIL = 2^17 tag checks per number. Each check is written to disk before the tag is computed, so the cap survives restarts and crashes: a try cut off by a crash is still counted (decided 17 Dec; docs/PROOF_TO_CODE.md). Each try succeeds with probability at most 2^-139.9, so at most 2^-122.9 per number and C · 2^-122.9 in total. A forged key no longer uses up a conversation number.
-- **A.** Checked at installation: Q_A · 2^-130.9 for Q_A tries.
+- **Envelopes.** The rate limit and MAX_FAIL allow at most 2^17 counted tries per key. Each try succeeds with probability at most ε(L_max) ≤ 2^-139.2, even after one genuine tag on that chunk, because each chunk is used once (A3, A4). So at most C · 2^17 · 2^-139.2 = C · 2^-122.2.
+- **Public keys at the sender.** The sender checks a key's tag before journalling its number, with the receiver's rate limit and at most MAX_FAIL = 2^17 tag checks per number. Each check is written to disk before the tag is computed, so the cap survives restarts and crashes: a try cut off by a crash is still counted (decided 17 Dec; docs/PROOF_TO_CODE.md). Each try succeeds with probability at most 2^-136.9, so at most 2^-119.9 per number and C · 2^-119.9 in total. A forged key no longer uses up a conversation number.
+- **A.** Checked at installation: Q_A · 2^-127.9 for Q_A tries.
 
-So ε_forge ≤ C · 2^-125.2 + C · 2^-122.9 + Q_A · 2^-130.9.
+So ε_forge ≤ C · 2^-122.2 + C · 2^-119.9 + Q_A · 2^-127.9.
 
 **Lemma 4.1 (rejections reveal nothing about the secret keys).** In G0, the receiver's reaction to a non-genuine envelope is fixed before any lattice work, by:
 - the format rules on public bytes;

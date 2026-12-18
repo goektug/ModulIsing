@@ -6,13 +6,13 @@ Changes from version 2:
     is erased after the first genuine envelope, after MAX_FAIL rejected ones, or after KEY_TTL seconds.
     (Version 5, 10 Dec 2026: failed tags are rate-limited per key, FAIL_BURST at once and FAIL_RATE per second after
     that; envelopes over the limit are dropped before the tag check, cost almost nothing and do not touch the key.
-    MAX_FAIL is now 2^17, so forgery over a key's life stays below 2^17 x 2^-142.2 = 2^-125.2.)
+    MAX_FAIL is now 2^17, so forgery over a key's life stays below 2^17 x 2^-139.2 = 2^-122.2.)
   * Inner check: the sender authenticates message + pad with a key carried inside the lattice encryption, so a
     rare decryption failure is detected instead of returning a corrupted message.
   * Pre-shared secret kept in locked memory; conversation numbers journalled to disk (fsync) BEFORE use, so a
     crash or restart can never reuse a chunk; used chunks are zeroed in memory and in the file.
   * Authenticator: three independent Wegman-Carter lanes over GF(2^61 - 1), computed entirely inside locked
-    buffers (no Python integers hold key material). Forgery probability per attempt <= ((L + 2) / (2^61 - 1))^3, as in docs/SPEC.md section 8 (the tag polynomial has degree at most L + 1, so this bound is cautious by one).
+    buffers (no Python integers hold key material). Forgery probability per attempt <= 8 ((L + 2) / (2^61 - 1))^3, as in docs/SPEC.md section 8 (the factor 8 covers the 61-bit key values, which make 0 twice as likely as any other value mod p: docs/TAG_ENCODING.md).
   * Every secret (S, E, r, e1, e2, pad, symbols, authenticator keys and states, plaintext) lives in a SecureBuffer
     and is wiped with memset when no longer needed; wiping is verified.
 Post-quantum: lattice encryption (n = 768) + information-theoretic authentication and pad.
@@ -453,7 +453,7 @@ class Sender:
     """Forged public keys do not use up conversation numbers: the key's tag is checked first, with the receiver's
     rule (FAIL_BURST at once, then FAIL_RATE per second, at most MAX_FAIL tag checks per number, each written to a
     file next to the journal before the tag is checked, so the cap survives restarts and crashes). The number is journalled only once the tag passes,
-    before chunk (j, 1) is used. Forgery per number stays at most MAX_FAIL x 2^-139.9 = 2^-122.9."""
+    before chunk (j, 1) is used. Forgery per number stays at most MAX_FAIL x 2^-136.9 = 2^-119.9."""
     def __init__(self, A, psk: PreShared):
         self.A, self.psk = A, psk
         self.fail_path = psk.journal + ".keyfail"

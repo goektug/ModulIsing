@@ -47,10 +47,10 @@ One A shared by every key and ciphertext does not break the argument: the reduct
 
 ## Integrity: one-time Wegman–Carter tags
 
-Forging an envelope succeeds with probability at most 8 × C × ε\_WC, with no computational assumption. Here ε\_WC is the forging probability of one attempt against the tag's hash family (to be stated in SPEC.md from the family's parameters).
+Forging an envelope succeeds with probability at most 2^17 × C × ε\_WC, with no computational assumption. Here ε\_WC is the forging probability of one attempt against the tag's hash family, stated in SPEC.md section 8: 8 · ((L + 2)/(2^61 − 1))^3.
 
 - **One genuine tag per key slice.** Each outer tag uses a fresh slice of the pre-shared key, used once. A Wegman–Carter tag is then information-theoretically secure: seeing one tag does not help forge another beyond ε\_WC per try.
-- **MAX\_FAIL caps the tries.** Failed tags on well-formed envelopes are rate-limited per key (8 at once, then 1 per second; over the limit, envelopes are dropped before the tag check) and a key is erased after 2^17 of them, so an attacker gets at most 2^17 counted attempts per key. A union bound gives 2^17 × ε\_WC ≤ 2^-125.2 per key and 2^17 × C × ε\_WC overall. Malformed envelopes are rejected on public format rules before the tag and teach the attacker nothing.
+- **MAX\_FAIL caps the tries.** Failed tags on well-formed envelopes are rate-limited per key (8 at once, then 1 per second; over the limit, envelopes are dropped before the tag check) and a key is erased after 2^17 of them, so an attacker gets at most 2^17 counted attempts per key. A union bound gives 2^17 × ε\_WC ≤ 2^-122.2 per key and 2^17 × C × ε\_WC overall. Malformed envelopes are rejected on public format rules before the tag and teach the attacker nothing.
 - **Tag before lattice.** The outer tag is checked before any LWE work, so without the pre-shared key no attacker-made envelope reaches decryption. That is what lets Stage 1 and 2 above treat the attacker as passive.
 - **A is covered too.** A swapped (trapdoored) A fails the setup-key tag and is refused, so the proof's uniform A is the one in use.
 - **Inner tag.** It adds a check on the payload under K. Its exact keying goes into SPEC.md; the bound above does not depend on it.
@@ -78,7 +78,7 @@ The scheme claims to stop an attacker who records traffic now and has a quantum 
 | Attacker | Covered | Why |
 | --- | --- | --- |
 | Records everything, attacks later with a quantum computer, never holds the pre-shared key | Yes | Stages 1 and 2 reduce to LWE, believed hard for quantum attackers; core-SVP about 2^165.4 quantum ([PARAMETERS.md](PARAMETERS.md)) |
-| Modifies, replays or forges envelopes without the pre-shared key | Yes | One-time Wegman–Carter tags; per-key rate limit (8 at once, then 1 per second) and at most 2^17 failed tags per key, so forgery stays below 2^-125.2 per key |
+| Modifies, replays or forges envelopes without the pre-shared key | Yes | One-time Wegman–Carter tags; per-key rate limit (8 at once, then 1 per second) and at most 2^17 failed tags per key, so forgery stays below 2^-122.2 per key |
 | Swaps the public matrix A for a trapdoored one | Yes | A carries the setup-key tag |
 | Floods a key with junk | No | Availability only. The rate limit drops junk before the tag check and the key survives, but a sustained flood can hold back genuine envelopes. A puzzle gate is planned; it must be measured against distributed attackers before any claim |
 | Measures timing or power on the device | No | The Python reference is not constant-time (Phase 3) |

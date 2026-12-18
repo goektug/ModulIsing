@@ -26,7 +26,8 @@ by `p`:
 * `card_tries_le`: `Q` tries on one lane, together, by at most `Q · d` keys.
 * `card_view3`, `card_tries3_le`: with three independent lanes, the keys that agree with the view
   number `p³`, and those that accept any of `Q` tries at most `Q · d³`. This is the bound
-  `Q · ((L + 2)/p)³` of A4 for `d = L + 2`.
+  `Q · ((L + 2)/p)³` for `d = L + 2`, for uniform keys. The code's keys are 61-bit values, so 0 is twice as
+  likely as any other value; docs/TAG_ENCODING.md shows this costs a factor of at most 8, the 8 in A4.
 
 The tries of `card_tries_le` and `card_tries3_le` are fixed before the key: the attacker's `i`-th
 try depends only on what it has seen, and while no try has been accepted it has seen the genuine

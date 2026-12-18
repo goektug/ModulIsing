@@ -1,5 +1,13 @@
 # Changelog
 
+### 2026-12-18: forgery figures corrected by a factor of 8 (3 bits)
+
+Found while checking the hypotheses of the machine-checked tag bound against the code (docs/TAG_ENCODING.md). The wire format and the code are unchanged (version 5 stays frozen); only the stated figures change.
+
+- **The tag keys are not exactly uniform mod p.** Each lane's k and s is 8 key bytes masked to 61 bits, a value from 0 to 2^61 − 1 = p, and p acts as 0, so 0 is twice as likely as any other value. The earlier figures assumed uniform keys. The corrected bound per try is 8 · ((L + 2)/(2^61 − 1))^3: 2^-139.2 for the largest envelope (was 2^-142.2), 2^-136.9 for a public key (was 2^-139.9), 2^-127.9 for the public matrix (was 2^-130.9); over a key's life 2^-122.2 (was 2^-125.2) and 2^-119.9 per number at the sender (was 2^-122.9). Version 6 can remove the factor by reading each value from 16 bytes reduced mod p.
+- **The encoding meets the theorem's hypotheses.** Distinct objects give distinct tag polynomials without constant term, every coefficient below p, degree L + 1: argued in docs/TAG_ENCODING.md and checked by six new tests in `tests/test_tags.py` on 635 chosen messages.
+- **PROOF_SKETCH.md** said "8 × C × ε_WC" where the cap allows 2^17 tries per key; it now says 2^17 × C × ε_WC.
+
 ### 2026-12-13: randomness gate and public matrix, after an automated review
 
 Found by a focused run of the Strix security agent with a local model, then reproduced and fixed by hand. The wire format is unchanged (version 5).

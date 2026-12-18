@@ -14,7 +14,7 @@ unchanged, except that `Encrypt(j, m₀, m₁)` may be called up to `M` times pe
 
 1. **Authentication (PROOF.md section 4).** Unchanged in form. Each envelope has its own one-time chunk, and the
    rate limit and the lifetime cap of `2^17` failed tags apply per key, over all its envelopes. Forgery stays at most
-   `2^17 · 2^-142.2 = 2^-125.2` per key. Lemma 4.1 holds as before: the receiver's reaction to a non-genuine envelope is
+   `2^17 · 2^-139.2 = 2^-122.2` per key. Lemma 4.1 holds as before: the receiver's reaction to a non-genuine envelope is
    fixed before any lattice work and never reads the secret key. **Observable rejections therefore reveal nothing
    about the key**, however many envelopes share it, as long as the tag keys are secret.
 2. **Correctness (section 5).** The hop is "identical until a genuine envelope fails to decrypt". Its probability is

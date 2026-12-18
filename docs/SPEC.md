@@ -40,7 +40,7 @@ Wire: `"DBK5"` ‖ version (1 byte, 5) ‖ j (8 bytes, little-endian) ‖ pack12
 
 ## 6. Envelope (sender)
 
-1. Refuse if j is already in the journal, or if MAX_FAIL tag checks were counted for j. Rate limit per j as at the receiver: FAIL_BURST at once, then FAIL_RATE per second; over the limit, refuse before the tag check. Append j to the count file next to the journal (fsync), then check the public key's tag with chunk (j, 0). On failure, refuse; a forged key does not use up the number. On success, reserve j in the journal before chunk (j, 1) is used. Forgery per number is at most MAX_FAIL × 2^-139.9 = 2^-122.9.
+1. Refuse if j is already in the journal, or if MAX_FAIL tag checks were counted for j. Rate limit per j as at the receiver: FAIL_BURST at once, then FAIL_RATE per second; over the limit, refuse before the tag check. Append j to the count file next to the journal (fsync), then check the public key's tag with chunk (j, 0). On failure, refuse; a forged key does not use up the number. On success, reserve j in the journal before chunk (j, 1) is used. Forgery per number is at most MAX_FAIL × 2^-136.9 = 2^-119.9.
 2. paylen = message length. nb = ⌈(paylen + TAG + LANE_KEY) / BLOCK_BYTES⌉; refuse if nb > MAX_BLOCKS (so messages are at most 952 bytes).
 3. Draw K: BLOCK_BYTES × nb random bytes.
 4. Inner tag: authenticate the message with key K[paylen + TAG : paylen + TAG + 48]. Payload = (message ‖ inner tag) XOR K[0 : paylen + TAG]. The rest of K is unused padding.
@@ -52,7 +52,7 @@ Wire: `"DBK5"` ‖ version (1 byte, 5) ‖ j (8 bytes, little-endian) ‖ pack12
 
 1. **Format rules, before any key is touched:** magic and version; 1 ≤ nb ≤ MAX_BLOCKS; nb is the smallest block count for paylen (paylen + 72 > 16(nb − 1) and ≤ 16·nb); the exact length; every packed value < Q. A malformed envelope is rejected and does not count as a failure.
 2. **Rate limit.** A known, unexpired key j is needed. Key j holds a token bucket of capacity FAIL_BURST that refills at FAIL_RATE per second. With less than one token, the envelope is dropped here, before the tag check: it costs almost nothing, does not count as a failure and does not touch the key. A dropped genuine envelope can be sent again later.
-3. **Outer tag first.** Check the outer tag with chunk (j, 1), comparing all 24 bytes in constant time. On failure, spend one token and count one failure for j; at MAX_FAIL failures the key is erased. No lattice work happens before this check passes. With KEY_TTL = 3600 s, at most FAIL_BURST + 3,600 failures fit in a key's life, far below MAX_FAIL; the cap is a second line. Forgery over a key's life is at most MAX_FAIL × ε_WC ≤ 2^17 × 2^-142.2 = 2^-125.2.
+3. **Outer tag first.** Check the outer tag with chunk (j, 1), comparing all 24 bytes in constant time. On failure, spend one token and count one failure for j; at MAX_FAIL failures the key is erased. No lattice work happens before this check passes. With KEY_TTL = 3600 s, at most FAIL_BURST + 3,600 failures fit in a key's life, far below MAX_FAIL; the cap is a second line. Forgery over a key's life is at most MAX_FAIL × ε_WC ≤ 2^17 × 2^-139.2 = 2^-122.2.
 4. **Decode.** For each block, w = v − St·u mod Q, which equals Encode(bits) + E·r + e2 − St·e1. Bit = 1 exactly when 3Q/8 ≤ w < 7Q/8 (in the code, ((8w + Q) div 4Q) & 1). Bits are packed back into K, most significant bit first.
 5. Recover message ‖ inner tag = payload XOR K[0 : paylen + TAG], and check the inner tag with K[paylen + TAG : paylen + TAG + 48]. A mismatch means a decryption failure (probability at most 2^-296.5 per envelope; PROOF_SKETCH.md, Correctness) and the message is not delivered.
 6. After any envelope that passed the outer tag, delivered or not, the key and its chunks are wiped and the journal marks j used.
@@ -65,7 +65,7 @@ Key: 48 bytes. Lane i's evaluation point k_i is bytes 8i to 8i + 7 and its pad s
 
 by Horner's rule: h = 0; for each m in m_1, …, m_L, n: h = (h + m) · k_i mod p; then t_i = h + s_i mod p. The tag is t_0 ‖ t_1 ‖ t_2, each 8 bytes little-endian. The pure-Python reference `ref_tag` in `tests/test_tags.py` is normative; the implementation is tested against it, planted bugs included.
 
-Forgery bound per try: ε_WC ≤ ((L + 2) / (2^61 − 1))^3 with L = ⌈bytes / 7⌉: 2^-142.2 for the largest envelope, 2^-130.9 for A.
+Forgery bound per try: ε_WC ≤ 8 · ((L + 2) / (2^61 − 1))^3 with L = ⌈bytes / 7⌉: 2^-139.2 for the largest envelope, 2^-136.9 for a public key, 2^-127.9 for A. The factor 8 is there because each k_i and s_i is a 61-bit value and can equal p, which acts as 0, so 0 is twice as likely as any other value (docs/TAG_ENCODING.md).
 
 ## 9. Conversation lifecycle
 

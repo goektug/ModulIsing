@@ -163,6 +163,43 @@ check("a wrong carry from the high limbs is caught",
       planted("_mul_k", "np.left_shift(t[7], U(3), out=x)", "np.left_shift(t[7], U(2), out=x)"))
 check("the implementation agrees again after the bugs are removed", not disagrees())
 
+# ---------------------------------------------------------------- 6. the encoding meets Tag.lean's hypotheses
+# Tag.lean bounds forgeries for polynomials over GF(p). The code tags bytes. These checks connect the two
+# (docs/TAG_ENCODING.md): the tag is s + P(k) for the polynomial P whose coefficients, highest power first,
+# are the marked 7-byte blocks and then the length; P has no constant term; every coefficient is below p; a
+# non-empty message's first coefficient is at least 2^56, so P has degree exactly L + 1; and distinct
+# messages give distinct coefficient lists, so P_m' - P_m is a nonzero polynomial without constant term.
+print("encoding: distinct objects give distinct tag polynomials")
+
+def coeffs(data):
+    return [int.from_bytes(data[i:i + 7], "little") + (1 << 56) for i in range(0, len(data), 7)] + [len(data)]
+
+def poly_at(cs, k):
+    n = len(cs)
+    return sum(c * pow(k, n - i, P) for i, c in enumerate(cs)) % P
+
+msgs = {b"", b"\x00", b"\x00" * 6, b"\x00" * 7, b"\x00" * 8, b"\x00" * 14, b"\xff" * 7, b"\xff" * 14,
+        b"a", b"a\x00", b"\x00a", b"ab", b"ba", b"\x01" + b"\x00" * 6, b"\x00" * 6 + b"\x01"}
+for n in range(0, 40):
+    for _ in range(4):
+        m = rand_bytes(n); msgs.add(m)
+        if n:
+            msgs.add(m[:-1] + bytes([m[-1] ^ 1])); msgs.add(m + b"\x00"); msgs.add(m[:-1])
+msgs = sorted(msgs)
+lists = [tuple(coeffs(m)) for m in msgs]
+ks = [rng.randrange(P) for _ in range(20)]
+check("the tag is s + P(k) with these coefficients (P evaluated directly)",
+      all(ref_lane(k, 0, m) == poly_at(coeffs(m), k) for m in msgs[:200] for k in ks[:5]))
+check("P has no constant term: with k = 0 every tag equals s", all(ref_lane(0, 12345, m) == 12345 for m in msgs))
+check("every coefficient is below p", all(c < P for cs in lists for c in cs))
+check("a non-empty message's first coefficient is at least 2^56 (degree exactly L + 1)",
+      all(cs[0] >= 1 << 56 for m, cs in zip(msgs, lists) if m))
+check(f"{len(msgs)} distinct messages give {len(set(lists))} distinct coefficient lists", len(set(lists)) == len(msgs))
+# The evaluation point is a 61-bit value, so it can equal p, which acts as 0: k = 0 is twice as likely as any
+# other point (and the same for s). The bound in TAG_ENCODING.md accounts for this.
+check("a 61-bit key value of p acts exactly as 0",
+      all(impl_tag(key_from([P, 5, 6], [7, 8, 9]), m) == impl_tag(key_from([0, 5, 6], [7, 8, 9]), m) for m in msgs[:50]))
+
 print()
 print("All tag checks passed." if not failures else f"{len(failures)} FAILED: {failures}")
 sys.exit(1 if failures else 0)
