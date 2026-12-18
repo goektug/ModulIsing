@@ -141,6 +141,8 @@ Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipy
 | Fuzzing for 24 hours on an Intel Mac | all 54,360 single-bit flips of an envelope rejected; then 454,428,497 mutated keys and envelopes: 0 crashes, 0 accepted forgeries | `python3 tools/laptop/fuzz.py` |
 | Min-entropy of the timing source on the development Mac | NIST's ea_non_iid tool: 0.859 bits per raw sample; our estimators 0.833 idle, 0.817 under load | `python3 tools/laptop/entropy_run.py` |
 | Pre-registered test 11 (puzzle cost within 3D, 64 to 216 cells) | Complete, 126 runs. CaDiCaL: EXPONENTIAL. Glucose: UNDECIDED (medians above the 50-million-conflict budget from 150 cells on). | `python3 experiments/ea_test11.py report` |
+| Pre-registered test 12 (3D to 4D escalation against 2D to 3D) | Stopped after the 2D and 3D phases, no verdict: 2D was solved at almost no cost (CaDiCaL median 0 conflicts), so the 4D bars became unreachable ([report](experiments/ea_test12_stopped.md)). |
+| Pre-registered test 13 (puzzle cost within 4D, 81 to 192 cells) | Running; rules fixed and pushed before the first run ([ea_test13.py](experiments/ea_test13.py), [pilot](experiments/ea_test13_pilot.md)). |
 
 The first four rows are from the current code; the crash test, fuzzing and entropy rows come from the development Mac, before the fixes described below, which do not touch the code they exercised. SP 800-90B's restart tests are still to run. Partway through test 11, a helper process began taking the remaining runs from the largest end, with the same instances, solvers, budget and verdict rules (`experiments/ea_test11_helper.py`); the verdict counts conflicts, not seconds.
 
