@@ -179,4 +179,37 @@ theorem card_tries3_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X]) (t : Fin 3 → ZM
           _ = d ^ 3 := by simp
     _ = Q * d ^ 3 := by simp
 
+/-- **Tries that depend on what the attacker saw.** The attacker sees the three genuine tags `τ` of one chunk
+(`τ j = A_j(k_j) + s_j`) and, while no try has been accepted, only rejections; so its `i`-th try on lane `j`,
+`(B τ j i, t' τ j i)`, is a function of `τ`. Over all `p⁶` keys, at most `p³ · Q · d³` accept one of its tries.
+With the key uniform, the probability of a forgery on this chunk is therefore at most `Q · d³ / p³`, however the
+tries are chosen from the tags seen. -/
+theorem card_adaptive3_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X])
+    (B : (Fin 3 → ZMod p) → Fin 3 → Fin Q → (ZMod p)[X]) (t' : (Fin 3 → ZMod p) → Fin 3 → Fin Q → ZMod p)
+    (hB : ∀ τ j i, B τ j i - A j ≠ 0) (h0 : ∀ τ j i, (B τ j i - A j).coeff 0 = 0)
+    (hd : ∀ τ j i, (B τ j i - A j).natDegree ≤ d) :
+    (Finset.univ.filter fun K : Fin 3 → ZMod p × ZMod p =>
+      ∃ i, ∀ j, (B (fun j => (A j).eval (K j).1 + (K j).2) j i).eval (K j).1 + (K j).2 =
+        t' (fun j => (A j).eval (K j).1 + (K j).2) j i).card ≤ p ^ 3 * (Q * d ^ 3) := by
+  calc (Finset.univ.filter fun K : Fin 3 → ZMod p × ZMod p =>
+          ∃ i, ∀ j, (B (fun j => (A j).eval (K j).1 + (K j).2) j i).eval (K j).1 + (K j).2 =
+            t' (fun j => (A j).eval (K j).1 + (K j).2) j i).card
+      ≤ (Finset.univ.biUnion fun τ : Fin 3 → ZMod p =>
+          Finset.univ.filter fun K : Fin 3 → ZMod p × ZMod p =>
+            (∀ j, (A j).eval (K j).1 + (K j).2 = τ j) ∧
+              ∃ i, ∀ j, (B τ j i).eval (K j).1 + (K j).2 = t' τ j i).card := by
+        apply Finset.card_le_card
+        intro K hK
+        obtain ⟨i, hi⟩ := (Finset.mem_filter.1 hK).2
+        exact Finset.mem_biUnion.2 ⟨fun j => (A j).eval (K j).1 + (K j).2, Finset.mem_univ _,
+          Finset.mem_filter.2 ⟨Finset.mem_univ _, fun j => rfl, i, hi⟩⟩
+    _ ≤ ∑ τ : Fin 3 → ZMod p, (Finset.univ.filter fun K : Fin 3 → ZMod p × ZMod p =>
+          (∀ j, (A j).eval (K j).1 + (K j).2 = τ j) ∧
+            ∃ i, ∀ j, (B τ j i).eval (K j).1 + (K j).2 = t' τ j i).card :=
+        Finset.card_biUnion_le
+    _ ≤ ∑ _τ : Fin 3 → ZMod p, Q * d ^ 3 :=
+        Finset.sum_le_sum fun τ _ =>
+          card_tries3_le A τ (B τ) (t' τ) (hB τ) (h0 τ) (hd τ)
+    _ = p ^ 3 * (Q * d ^ 3) := by simp
+
 end MaxwellsDemon.Tag
