@@ -25,6 +25,28 @@ The sender used to write a failed try to disk only after the tag check. A crash 
 not count the try, so each crash could add one uncounted try beyond MAX_FAIL. The count is now written first, and a test
 simulates the crash.
 
+## Conformance test (18 Dec)
+
+`tests/test_conformance.py` runs the real code and checks, envelope by envelope, that it builds what the Lean model
+(Final.lean, Hops.lean, Encoding.lean) describes. It records the randomness the code draws (test keys only) and
+recomputes every byte with plain-Python code written from the model's definitions, not from maxwells_demon.py:
+
+| Check | Model | Code |
+| --- | --- | --- |
+| C1 public key: number j, rows B = A s + e with s, e in -2..2, tag under chunk (j, 0) | `kpkr`, `secRow`, `realRow_eq` | `new_key` |
+| C2 envelope header: j, nb = ceil((\|m\| + 72) / 16), \|m\| | `Env` | `seal`, `parse_envelope` |
+| C3 block b: u = Aᵀr + e1, v = Bᵀr + e2 + enc(K[16b : 16b + 16]), fresh r per block | `encF`, `Envelope.lean` | `seal`, `bytes_to_centers` |
+| C4 payload = (m ‖ inner tag) XOR K[0 : \|m\| + 24], inner key K[\|m\| + 24 : \|m\| + 72] | `pack m kr + kp` | `seal`, `open` |
+| C5 outer tag under chunk (j, 1) over everything before it; every tag is Encoding.lean's `poly`, evaluated term by term | `tag`, `poly` | `Authenticator.tag_into` |
+| C6 the receiver recovers K exactly and returns m | correctness (δ) | `open` |
+| C7 an object that passes the outer tag retires its number (also when the inner tag fails); replay refused; a bad outer tag keeps it; unknown numbers refused | `retire`, `gate` | `open`, `_erase`, `PreShared.retire` |
+| C8 the sender journals j before use, zeroes both chunks after sealing, refuses j again | each number once | `Sender.seal`, `reserve` |
+
+Messages of 0, 1, 6, 7, 8, 23, 24, 25, 40, 41, 100, 500 and 952 bytes (every block-count class, up to the largest
+envelope). C9 shows that the checks can fail: swapped blocks, a flipped payload bit (each re-tagged so the outer tag
+passes), a tag under the wrong chunk, a changed bit of K and a planted sender bug (bits written least significant
+first) are all caught. This is a test, not a proof: it covers the inputs it runs, and Lean still does not read Python.
+
 ## Open
 
 - Lemma 4.1 order: now tested (17 Dec): S is replaced by a guard that raises if anything reads it.

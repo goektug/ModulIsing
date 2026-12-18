@@ -257,6 +257,7 @@ python3 mdemon.py assess --profile demo   # once per machine: measure its random
 python3 example.py              # one conversation; the first run builds the public matrix
 python3 tests/test_attacks.py   # the attack, robustness and memory checks
 python3 tests/test_tags.py      # tags against an independent implementation
+python3 tests/test_conformance.py  # the code against the Lean model
 python3 tests/test_assess.py    # the randomness assessment and its gate
 python3 tests/memscan.py        # look for leftover secrets in memory</code></pre>
   <h3>Between two people</h3>
@@ -402,7 +403,7 @@ function eaStep(c, L, Q, out, g0, g1) {
     <li>Immune to nuisance. A flood of junk envelopes can hold back a key's genuine envelope while it lasts. The per-key rate limit drops the junk cheaply and the key survives.</li>
     <li>Impossible to fool. Every machine is assessed and re-checked before each key, but the bound assumes independent raw bits, and no test can catch a deterministic source that looks random.</li>
     <li>Hardened at the machine level. Python cannot promise constant time or wipe every short-lived value.</li>
-    <li>Machine-verified in full. One Lean theorem covers the real game, from an attacker that picks keys and messages as it goes down to the LWE reductions: the authentication and correctness steps, both hybrid stages, the key K and the payload pad, and every join between them; the tag bound is checked by counting keys (<a href="lean/vcvio/README.md">lean/vcvio</a>, <a href="docs/MODEL.md">the model</a>). Still by hand: that the code implements the model (<a href="docs/PROOF_TO_CODE.md">traced</a>), the link from the forgery term to the tag bound, and the encoding of bytes as tag polynomials (<a href="docs/TAG_ENCODING.md">argued and tested</a>).</li>
+    <li>Machine-verified in full. One Lean theorem covers the real game, from an attacker that picks keys and messages as it goes down to the LWE reductions: the authentication and correctness steps, both hybrid stages, the key K and the payload pad, and every join between them; the tag bound is checked by counting keys (<a href="lean/vcvio/README.md">lean/vcvio</a>, <a href="docs/MODEL.md">the model</a>). The encoding of bytes as tag polynomials is machine-checked too. Tested byte by byte, not proved: that the code builds what the model describes (<a href="docs/PROOF_TO_CODE.md">trace and test</a>). Still by hand: the link from the forgery term to the tag bound.</li>
     <li>Small. Keys are about 125 times larger than those of the ML-KEM standard.</li>
   </ul>
   <p class="column"><strong>Where it is going.</strong> In the future we aim to make this a small, open, self-hosted toolkit for people who run their own servers: a private post-quantum channel plus a gate against denial of service, with its limits stated plainly. The gate joins only if tests against distributed attackers show it helps. If the channel cannot be used, it should refuse, never fall back silently to traffic that can be recorded and read later.</p>

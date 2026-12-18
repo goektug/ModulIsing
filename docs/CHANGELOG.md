@@ -1,5 +1,9 @@
 # Changelog
 
+### 2026-12-18: code checked against the model
+
+New test, tests/test_conformance.py: it runs the real code and recomputes every byte of keys and envelopes from the Lean model's definitions (key rows, blocks carrying K, payload = (m and inner tag) XOR K, tags as Encoding.lean's polynomial, retire on delivery, the sender's journal). All checks pass on every block-count class, and planted deviations are caught. The code is unchanged; version 5 stays frozen.
+
 ### 2026-12-18: model brought closer to the code
 
 The Lean model now retires a key number when an object passes the tag check, as the code erases the key after the first envelope that passes, and carries the inner tag with the message under the pad, as the code does. The proof chain (`final`) builds again with both changes. New: MaxwellsDemon/Encoding.lean checks that the code's encoding of a chunk as a tag polynomial is injective and meets the hypotheses of the tag bound. The code is unchanged; version 5 stays frozen.

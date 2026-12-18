@@ -42,8 +42,8 @@ that the attacker outputs 1 in world `m₀` is at most that in world `m₁`, plu
 plus `2 · C · δ` (each failure flag set with probability at most `δ`), plus the summed LWE advantages of the row and
 block reductions in both worlds. Every step between is checked by Lean.
 
-**What it does not cover yet.** That `maxwells_demon.py` implements the model of `Final.lean` (traced in
-docs/PROOF_TO_CODE.md). The forgery terms of `final` are left as probabilities: `Tag.lean` bounds a forgery by counting,
+**What it does not cover yet.** That `maxwells_demon.py` implements the model of `Final.lean` is traced in
+docs/PROOF_TO_CODE.md and tested byte by byte by tests/test_conformance.py, not proved: Lean does not read Python. The forgery terms of `final` are left as probabilities: `Tag.lean` bounds a forgery by counting,
 and `Encoding.lean` shows real chunks meet its hypotheses, but the step from "the attacker's view of a chunk is only its
 genuine tags and rejections" to that count is on paper. `final` takes every envelope with the same number of blocks and messages of
 one length, as `|m₀| = |m₁|` requires. LWE hardness, the primality of 2^61 − 1 and the decryption-failure bound `δ` stay
