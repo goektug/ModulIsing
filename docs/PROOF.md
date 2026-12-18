@@ -17,7 +17,7 @@ q = 3329, n = 768, ℓ = 128, χ = centred binomial with η = 2 on Z_q. One inst
 
 ## 2. Assumptions
 
-- **A1, LWE.** Normal-form decision LWE. For a matrix M ← U(Z_q^{n×m}), secret s ← χ^n and error e ← χ^m, no efficient R distinguishes (M, sᵀM + eᵀ) from (M, U(Z_q^m)) with more than advantage Adv_m(R). It is used with m = 768 (section 6) and m = 896 (section 7).
+- **A1, LWE.** Normal-form decision LWE. For a matrix M ← U(Z_q^{m×n}), secret s ← χ^n and error e ← χ^m, no efficient R distinguishes (M, M s + e) from (M, U(Z_q^m)) with more than advantage Adv_m(R). It is used with m = 768 (section 6) and m = 896 (section 7).
 - **A2, ideal randomness.** Every value above is sampled exactly from its stated distribution, independently.
 - **A3, one-time use.** Each key j encrypts at most one envelope (version 5), and each pre-shared-key chunk tags at most one genuine object. Enforced by the write-ahead journal. This relies on:
   - an fsync that returns only after the entry is on stable storage;
@@ -97,20 +97,20 @@ Order the C · ℓ rows by (j, i) and number them 0, 1, …. In hybrid H1_k (k =
 4. Output 1 if the attacker's guess equals β.
 
 **Lemma 6.1 (simulation, stage 1).**
-- If y = sᵀM + eᵀ with s, e ← χ, the attacker's whole view under R1_k has exactly the distribution of H1_k.
+- If y = M s + e with s, e ← χ, the attacker's whole view under R1_k has exactly the distribution of H1_k.
 - If y is uniform, it has exactly the distribution of H1_{k+1}.
 
-Proof. In H1_k, A is uniform and row k is s_kᵀA + e_kᵀ, with (s_k, e_k) independent of everything else (independence in section 1). By section 5's consequence, no other part of the view uses s_k or e_k. The only link between rows, within a key or across keys, is A. Conditioned on A, the rows are independent, each a function of its own (s, e), or uniform. R1_k gets A from the challenge, uses the same A everywhere, and samples every other row from exactly its conditional distribution given A. Envelopes, tags and outcomes are then the same functions of the same inputs in both games. The uniform case is the same argument with row k uniform. ∎
+Proof. In H1_k, A is uniform and row k is (A s_k + e_k)ᵀ, with (s_k, e_k) independent of everything else (independence in section 1). By section 5's consequence, no other part of the view uses s_k or e_k. The only link between rows, within a key or across keys, is A. Conditioned on A, the rows are independent, each a function of its own (s, e), or uniform. R1_k gets A from the challenge, uses the same A everywhere, and samples every other row from exactly its conditional distribution given A. Envelopes, tags and outcomes are then the same functions of the same inputs in both games. The uniform case is the same argument with row k uniform. ∎
 
 So |Pr_{H1_k} − Pr_{H1_{k+1}}| ≤ Adv_768(R1_k). R1_k runs the attacker once plus polynomial sampling.
 
 ## 7. Stage 2: ciphertext blocks become uniform
 
-At the end of stage 1, every Bt_j is uniform and independent of A and of the other keys. Order all encrypted blocks (at most 64 per key, one envelope per key) as k = 0 … 64C − 1. In hybrid H2_k, the first k blocks have (u, v) replaced by independent uniform values. Then v no longer carries Enc(k_b).
+At the end of stage 1, every Bt_j is uniform and independent of A and of the other keys. Order all possible blocks by key and position: block k is position b = k mod 64 of the envelope under key j = ⌊k/64⌋, k = 0 … 64C − 1 (positions past an envelope's end, or keys never used, are skipped). The order is fixed before the run, not by time, so the reduction knows j* = ⌊k/64⌋ in advance, whenever the attacker calls Encrypt(j, …) and whichever keys it chooses: adaptive choice of keys costs nothing (A3: one envelope per key). In hybrid H2_k, the first k blocks have (u, v) replaced by independent uniform values. Then v no longer carries Enc(k_b).
 
 **Reduction R2_k**, on a challenge (P, y) with P ∈ Z_q^{(n+ℓ)×n} and y ∈ Z_q^{n+ℓ} (m = 896 samples of a secret r ∈ Z_q^n):
 
-1. Let j* be the key of block k. Set Aᵀ := the top n rows of P and Bt_{j*} := the bottom ℓ rows.
+1. Let j* = ⌊k/64⌋, the key of block k. Set Aᵀ := the top n rows of P and Bt_{j*} := the bottom ℓ rows.
 2. Sample every other key's Bt_j uniformly.
 3. Blocks before k: uniform. Block k: (y_top, y_bottom + Enc(k_b)). Blocks after k: honest, with fresh r, e1, e2, using the known A and Bt_j.
 4. Answer everything else as in H1_{Cℓ}.

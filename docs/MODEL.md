@@ -71,6 +71,11 @@ The matrix convention was also inconsistent until 18 Dec: PROOF.md and the Lean 
 while the code computes `St @ A.T`, that is A s. Only the code's form cancels against u = Aᵀr in decryption. The
 proof and the Lean files now use A s (Raymond Chang found it).
 
+The join from G2 to the lattice-and-payload game is written out in docs/G2_TO_LATTICE.md: delivery shows its status
+only, Deliver and SendKey are then simulatable from the transcript and drop out, the stage-2 hybrid is ordered by key
+and position so adaptive key choice costs nothing, and K is hidden by submitting Enc(K) against Enc(K') to the
+lattice layer. Its section 5 lists the Lean changes that would check it.
+
 The joins in steps 1 to 4 are on paper: `Hops.lean` keeps `enc`, `verify` and `read` abstract, and `Games.lean`
 models the lattice layer concretely; no Lean theorem states that the concrete lattice encryption is an instance of
 `enc` inside `game`. A reviewer should check that join, the treatment of replays in `deliver`, and the assumption
