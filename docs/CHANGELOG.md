@@ -1,5 +1,13 @@
 # Changelog
 
+### 2026-12-18: model brought closer to the code
+
+The Lean model now retires a key number when an object passes the tag check, as the code erases the key after the first envelope that passes, and carries the inner tag with the message under the pad, as the code does. The proof chain (`final`) builds again with both changes. New: MaxwellsDemon/Encoding.lean checks that the code's encoding of a chunk as a tag polynomial is injective and meets the hypotheses of the tag bound. The code is unchanged; version 5 stays frozen.
+
+### 2026-12-18: failure figure rounded the safe way
+
+The decryption-failure bound was quoted as 2^-296.5 per envelope. The exact value is 2^-296.468 averaged over the key bits and 2^-296.287 for the worse bit, so 2^-296.5 was slightly too small to be an upper bound. The documents now say 2^-296.46 (and 2^-296.28 for the worse bit). Nothing else changes; version 5 stays frozen.
+
 ### 2026-12-18: forgery figures corrected by a factor of 8 (3 bits)
 
 Found while checking the hypotheses of the machine-checked tag bound against the code (docs/TAG_ENCODING.md). The wire format and the code are unchanged (version 5 stays frozen); only the stated figures change.

@@ -46,15 +46,15 @@ before the tag check (`gate`: rate limits, failure caps, retired numbers). Then:
 * `hops`: G0 and G2 differ by at most `Pr[forged] + N · δ`; `hops_status` for the protocol's
   instance, where delivery shows its status only.
 
-**What is not checked here.** That `maxwells_demon.py` implements this model
-(docs/PROOF_TO_CODE.md traces it). The abstract `enc`, `verify`, `gate`, `count` and `read` stand
-for the code's functions: the results hold for every choice of them, so any accounting rule works
-as long as both games use it. The bound on `Pr[forged]` (`Tag.lean` counts it for one chunk; that
-the attacker's view leaves the tag key uniform is argued on paper) and the per-object failure
-probability `δ = 2^-296.5` (tools/failure_bound.py). The model delivers an honest object every
-time it is handed over, where the code erases the key after its first genuine envelope; both games
-treat a replay the same way, so this does not affect the hops. The sender's check of offered
-public keys has the same shape, with keys as the objects.
+**What is not checked here.** That `maxwells_demon.py` implements this model (docs/PROOF_TO_CODE.md
+traces it). The abstract `enc`, `verify`, `gate`, `count`, `read` and `retire` stand for the code's
+functions: the results hold for every choice of them, so any accounting rule works as long as both
+games use it. The bound on `Pr[forged]` (`Tag.lean` counts it for one chunk; that the attacker's
+view leaves the tag key uniform is argued on paper) and the per-object failure probability `δ =
+2^-296.46` (tools/failure_bound.py). An object that passes the tag check retires its conversation
+number (`retire`), as the code erases the key after the first envelope that passes, whether it then
+decrypts or not; `gate` refuses a retired number, so a replay is refused. The sender's check of
+offered public keys has the same shape, with keys as the objects.
 
 Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Hops.lean`.
 -/
@@ -130,6 +130,9 @@ structure Params (R Msg Obj Acc Key Out : Type) where
   gate : Acc → Obj → Bool
   /-- The accounting of one rejected object. -/
   count : Acc → Obj → Acc
+  /-- The accounting of an object that passed the tag check: its conversation number is retired,
+  as the code erases the key after the first envelope that passes (`gate` then refuses it). -/
+  retire : Acc → Obj → Acc
   /-- What a delivered object yields. -/
   read : Obj → Out
 
@@ -165,10 +168,11 @@ def deliver (g0 g2 : Bool) (x : Obj) (s : St R Obj Acc Key N) :
     Outcome Out × St R Obj Acc Key N :=
   if P.gate s.acc x then (.refused, s)
   else if (x, true) ∈ s.made then
-    ((if g2 then .delivered (P.read x) else .failure), { s with failed := true })
-  else if (x, false) ∈ s.made then (.delivered (P.read x), s)
+    ((if g2 then .delivered (P.read x) else .failure),
+      { s with acc := P.retire s.acc x, failed := true })
+  else if (x, false) ∈ s.made then (.delivered (P.read x), { s with acc := P.retire s.acc x })
   else if P.verify s.key x then
-    (if g0 then (.delivered (P.read x), { s with forged := true })
+    (if g0 then (.delivered (P.read x), { s with acc := P.retire s.acc x, forged := true })
       else (.rejected, { s with acc := P.count s.acc x, forged := true }))
   else (.rejected, { s with acc := P.count s.acc x })
 

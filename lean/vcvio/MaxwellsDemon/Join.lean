@@ -60,7 +60,7 @@ open Classical in
 /-- `deliver` of G2, showing the status only, on the slim state. -/
 def deliverP (x : Obj) (t : PSt R Obj Acc Key N) : Outcome Unit × PSt R Obj Acc Key N :=
   if P.gate t.acc x then (.refused, t)
-  else if x ∈ t.objs then (.delivered (), t)
+  else if x ∈ t.objs then (.delivered (), { t with acc := P.retire t.acc x })
   else (.rejected, { t with acc := P.count t.acc x })
 
 /-- The slim game. -/
@@ -165,7 +165,7 @@ open Classical in
 /-- `deliver` of G2, showing the status only, on the lazy state. -/
 def deliverL (x : Obj) (t : LSt Obj Acc Key N) : Outcome Unit × LSt Obj Acc Key N :=
   if P.gate t.acc x then (.refused, t)
-  else if x ∈ t.objs then (.delivered (), t)
+  else if x ∈ t.objs then (.delivered (), { t with acc := P.retire t.acc x })
   else (.rejected, { t with acc := P.count t.acc x })
 
 /-- The lazy game. -/
@@ -267,14 +267,14 @@ theorem slim_lazy (D : Fin N → ProbComp R) {α : Type} (A : OracleComp (Spec N
 differ only in how honest objects are made, where for every key, number and message the object
 has one law under both, give the attacker's output one law. -/
 theorem lazy_hide {Out' : Type} (P' : Params R Msg Obj Acc Key Out') (D : Fin N → ProbComp R)
-    (hg : P.gate = P'.gate) (hc : P.count = P'.count)
+    (hg : P.gate = P'.gate) (hc : P.count = P'.count) (hr : P.retire = P'.retire)
     (hide : ∀ (k : Key) (j : Fin N) (m : Msg),
       (D j >>= fun r => pure (P.enc k r m)) =ᵈ (D j >>= fun r => pure (P'.enc k r m)))
     {α : Type} (A : OracleComp (Spec N Msg Obj Unit) α) (t : LSt Obj Acc Key N) :
     (simulateQ (gameL P D) A).run t =ᵈ (simulateQ (gameL P' D) A).run t := by
   have hd : ∀ x (t : LSt Obj Acc Key N), deliverL P x t = deliverL P' x t := by
     intro x t
-    simp only [deliverL, hg, hc]
+    simp only [deliverL, hg, hc, hr]
   have step : ∀ (q : (Spec N Msg Obj Unit).Domain) (t : LSt Obj Acc Key N), True →
       ((gameL P D q).run t >>= fun z =>
           (pure z.2 : ProbComp (LSt Obj Acc Key N)) >>= fun u => pure (z.1, u)) =ᵈ

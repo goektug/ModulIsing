@@ -19,6 +19,7 @@ arithmetic-only check and is built separately.
 | `MaxwellsDemon/Envelope.lean` | whole envelopes: the attacker names a key (each once) and two messages; the game draws a fresh `K = (kp, kr)`, writes it into the envelope's blocks and pads the message with `kp`; in the last hybrid the blocks are uniform, so `K` reaches the attacker only through the pad (`mOfFn_read`, `vec_shift`, `pad_bind`, `runE_uniform`, `main_bound_env`) | builds, no `sorry`, no warnings |
 | `MaxwellsDemon/Join.lean` | G2 seen from outside: its view depends only on a slim state without ghost flags, failure flags or used randomness (`g2_proj`); drawing each conversation's randomness in advance or when it is used gives the same view (`slim_lazy`); if each honest object hides its message, so does the whole game (`lazy_hide`); all three by VCVio's `simulateQ_intertwine_of_invariant` | builds, no `sorry`, no warnings |
 | `MaxwellsDemon/Final.lean` | the protocol plugged into the hop model, and the whole chain in one theorem, `final`: G0 → G2 (`hops_dep`), G2 → the lattice stages with no secrets or failure flags left (`g2_out`), stages 1 and 2 and the last hybrid (`main_bound_F`, `lastF`, `env_canon`), G2 → G0 in the other world (`hops_dep_rev`) | builds, no `sorry`, no warnings |
+| `MaxwellsDemon/Encoding.lean` | the code's encoding of a chunk as a tag polynomial: 7-byte blocks, each plus 2^56, then the length; two different byte strings give different polynomials when `p > 2^57` (`poly_injective`), of degree at most one more than the number of blocks (`natDegree_poly_le`), so `Tag.lean`'s count applies to real chunks (`forge_hyps`) | builds, no `sorry`, no warnings |
 
 **What `main_bound` states.** An attacker sees the shared matrix and `C` real public keys, then chooses two
 messages for every block, sees `K` blocks encrypted under their keys with fresh randomness and carrying one of
@@ -35,15 +36,16 @@ every key's secret and error, the noise of every block, the pre-shared key and a
 envelope, and a failure flag for each envelope that may be any function of all of these. The attacker asks, adaptively
 and with its own coins, for honest envelopes under keys of its choice (each key once) carrying `m₀` or `m₁`, and hands
 any object to the honest party, which shows only the status. An honest envelope is its key number, its `NB` blocks with
-`K` written into them, the message padded with `kp`, and a tag computed from the pre-shared key. Then the probability
+`K` written into them, the message and its inner tag packed (`pack`) and padded with `kp`, and a tag computed from the
+pre-shared key. An object that passes the tag check retires its key number (`retire`), as the code erases the key. Then the probability
 that the attacker outputs 1 in world `m₀` is at most that in world `m₁`, plus the probability of a forgery in each world,
 plus `2 · C · δ` (each failure flag set with probability at most `δ`), plus the summed LWE advantages of the row and
 block reductions in both worlds. Every step between is checked by Lean.
 
 **What it does not cover yet.** That `maxwells_demon.py` implements the model of `Final.lean` (traced in
 docs/PROOF_TO_CODE.md). The forgery terms of `final` are left as probabilities: `Tag.lean` bounds a forgery by counting,
-but the step from "the attacker's view of a chunk is only its genuine tags and rejections" to that count, and the encoding
-of objects as tag polynomials, are on paper. `final` takes every envelope with the same number of blocks and messages of
+and `Encoding.lean` shows real chunks meet its hypotheses, but the step from "the attacker's view of a chunk is only its
+genuine tags and rejections" to that count is on paper. `final` takes every envelope with the same number of blocks and messages of
 one length, as `|m₀| = |m₁|` requires. LWE hardness, the primality of 2^61 − 1 and the decryption-failure bound `δ` stay
 assumptions. The block problem draws the key part of its matrix as independent uniform rows; with the uniform `A` this is
 a uniform matrix, a fact stated here and not checked in Lean.

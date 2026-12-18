@@ -15,8 +15,10 @@ step into one theorem about the real game G0 (`final`).
 The instance. A conversation number is a key `j` of the receiver (one envelope per key, A3). Its
 randomness is `(j, ys, kp, kr)`: the envelope's `NB` lattice blocks `ys` (block `b` sits in slot
 `slot j b` of the table of all blocks), and the key `K = (kp, kr)` of the envelope. The honest
-envelope for messages `(m₀, m₁)` in world `β` is `(j, ys + enc kp kr, m_β + kp, tag)`, the tag
-computed from the pre-shared key over the blocks and the payload. The real game draws `A`, every
+envelope for messages `(m₀, m₁)` in world `β` is `(j, ys + enc kp kr, pack(m_β, kr) + kp, tag)`:
+the message packed with its inner tag (keyed by part of `kr`) and padded with `kp`, the tag computed
+from the pre-shared key over the blocks and the payload. An envelope that passes the tag check
+retires its key number. The real game draws `A`, every
 key's secret and error, the noise of every block, the pre-shared key and every `K`; the failure
 flag of each number is any function `fl` of these, set with probability at most `δ`. The attacker
 gets `A` and the public keys and then talks to the honest parties as in `Hops.lean`.
@@ -26,8 +28,8 @@ The chain, for world `false` against world `true`:
 1. `Hops.hops_dep`: G0 → G2, at most the probability of a forgery plus `C · δ`;
 2. `g2_out`: G2's output is a run of stage 1's `adv`, with no failure flags and no secrets left;
 3. `main_bound_F`: stages 1 and 2 (LWE) and the last hybrid, where `lazy_hide` shows that both
-   worlds agree: uniform blocks hide `K` (`vec_shift`), the pad hides the message (`pad_bind`),
-   and the tag is a function of what the attacker already sees;
+   worlds agree: uniform blocks hide `K` (`vec_shift`), with `kr` fixed the pad hides the packed
+   message and inner tag (`pad_bind`), and the tag is a function of what the attacker already sees;
 4. `Hops.hops_dep_rev`: G2 → G0 in world `true`, again at most a forgery plus `C · δ`.
 
 What stays outside: `δ` (the decryption-failure bound, PROOF.md section 5), the tag bound (A4, the
@@ -212,10 +214,15 @@ abbrev Env (G T : Type) := Fin C × (Fin NB → Blk q n ℓ) × G × T
 /-- The randomness of one envelope: its key number, its blocks and its key `K = (kp, kr)`. -/
 abbrev Rnd (G H : Type) := Fin C × (Fin NB → Blk q n ℓ) × G × H
 
-/-- The protocol's parts that the proof does not look inside. -/
-structure Proto (G H T PSK Acc : Type) where
+/-- The protocol's parts that the proof does not look inside. Messages have type `Msg`: all the
+messages of one game have one length, as `|m₀| = |m₁|` requires, and the pad `kp` has the length
+of a packed message. -/
+structure Proto (G H T PSK Acc Msg : Type) where
   /-- How `K = (kp, kr)` is written into the blocks. -/
   encK : G → H → Fin NB → Fin ℓ → ZMod q
+  /-- The message packed with its inner tag, whose key is part of `kr` (the bytes of `K` after the
+  pad), as bytes of the pad's length: `m ‖ inner tag`. -/
+  pack : Msg → H → G
   /-- Block `b` of key `j`'s envelope sits in slot `slot j b`. -/
   slot : Fin C → Fin NB → Fin K
   /-- The tag of an envelope, from the pre-shared key. -/
@@ -223,6 +230,7 @@ structure Proto (G H T PSK Acc : Type) where
   verify : Pub q n ℓ C × PSK → Env q n ℓ C NB G T → Bool
   gate : Acc → Env q n ℓ C NB G T → Bool
   count : Acc → Env q n ℓ C NB G T → Acc
+  retire : Acc → Env q n ℓ C NB G T → Acc
 
 /-- A fresh key `K = (kp, kr)`. -/
 def kpkr (G H : Type) [SampleableType G] [SampleableType H] : ProbComp (G × H) := do
@@ -246,25 +254,29 @@ theorem realRow_eq (A : Matrix (Fin n) (Fin n) (ZMod q)) :
     realRow q n η A = secRow q n η >>= fun se => pure (rowOf q n A se) := by
   simp only [realRow, secRow, rowOf, bind_assoc, pure_bind]
 
-variable {G H T PSK Acc : Type} [AddGroup G] [SampleableType G] [SampleableType H]
-  (pr : Proto q n ℓ C K NB G H T PSK Acc)
+variable {G H T PSK Acc Msg : Type} [AddGroup G] [SampleableType G] [SampleableType H]
+  (pr : Proto q n ℓ C K NB G H T PSK Acc Msg)
 
 /-- The message of world `β`. -/
-def pickM (β : Bool) (m : G × G) : G := if β then m.2 else m.1
+def pickM (β : Bool) (m : Msg × Msg) : Msg := if β then m.2 else m.1
 
-/-- The honest envelope. -/
-def encF (β : Bool) (k : Pub q n ℓ C × PSK) (r : Rnd q n ℓ C NB G H) (m : G × G) :
+/-- The honest envelope: the message packed with its inner tag, then padded with `kp`. -/
+def encF (β : Bool) (k : Pub q n ℓ C × PSK) (r : Rnd q n ℓ C NB G H) (m : Msg × Msg) :
     Env q n ℓ C NB G T :=
-  (r.1, fun b => add1 q n ℓ (r.2.1 b) (pr.encK r.2.2.1 r.2.2.2 b), pickM β m + r.2.2.1,
-    pr.tag k.2 r.1 (fun b => add1 q n ℓ (r.2.1 b) (pr.encK r.2.2.1 r.2.2.2 b), pickM β m + r.2.2.1))
+  (r.1, fun b => add1 q n ℓ (r.2.1 b) (pr.encK r.2.2.1 r.2.2.2 b),
+    pr.pack (pickM β m) r.2.2.2 + r.2.2.1,
+    pr.tag k.2 r.1 (fun b => add1 q n ℓ (r.2.1 b) (pr.encK r.2.2.1 r.2.2.2 b),
+      pr.pack (pickM β m) r.2.2.2 + r.2.2.1))
 
 /-- The protocol as a parameter set of `Hops.lean`; delivery shows its status only. -/
 def paramsF (β : Bool) :
-    Hops.Params (Rnd q n ℓ C NB G H) (G × G) (Env q n ℓ C NB G T) Acc (Pub q n ℓ C × PSK) Unit where
+    Hops.Params (Rnd q n ℓ C NB G H) (Msg × Msg) (Env q n ℓ C NB G T) Acc (Pub q n ℓ C × PSK)
+      Unit where
   enc := encF q n ℓ C K NB pr β
   verify := pr.verify
   gate := pr.gate
   count := pr.count
+  retire := pr.retire
   read := fun _ => ()
 
 /-- The randomness of key `j`'s envelope when its blocks are uniform. -/
@@ -275,7 +287,7 @@ def Dr (j : Fin C) : ProbComp (Rnd q n ℓ C NB G H) := do
 
 /-- **Each honest envelope hides its message once its blocks are uniform**: its law is that of
 uniform blocks, a uniform payload and their tag. -/
-theorem env_canon (β : Bool) (k : Pub q n ℓ C × PSK) (j : Fin C) (m : G × G) :
+theorem env_canon (β : Bool) (k : Pub q n ℓ C × PSK) (j : Fin C) (m : Msg × Msg) :
     (Dr q n ℓ C NB j >>= fun r => pure (encF q n ℓ C K NB pr β k r m)) =ᵈ
       (Fin.mOfFn NB (fun _ => ($ᵗ Blk q n ℓ : ProbComp (Blk q n ℓ))) >>= fun ys =>
         ($ᵗ G : ProbComp G) >>= fun g =>
@@ -287,14 +299,18 @@ theorem env_canon (β : Bool) (k : Pub q n ℓ C × PSK) (j : Fin C) (m : G × G
   -- uniform blocks shifted by the encoding of `K` are uniform
   refine (EvalDistEq.bind_right _ fun kp => EvalDistEq.bind_right _ fun kr =>
     vec_shift q n ℓ (pr.encK kp kr) (fun ys =>
-      (pure (j, ys, pickM β m + kp, pr.tag k.2 j (ys, pickM β m + kp)) :
+      (pure (j, ys, pr.pack (pickM β m) kr + kp,
+        pr.tag k.2 j (ys, pr.pack (pickM β m) kr + kp)) :
         ProbComp (Env q n ℓ C NB G T)))).trans ?_
-  -- `kr` is not used
-  refine (EvalDistEq.bind_right _ fun kp => EvalDistEq.bind_const _ _).trans ?_
-  -- kp; ys  →  ys; kp, and the pad hides the message
+  -- kp; kr  →  kr; kp, then kp; ys  →  ys; kp
   refine (OracleComp.EvalDistEq.bind_bind_swap _ _ _).trans ?_
-  exact EvalDistEq.bind_right _ fun ys => pad_bind (pickM β m) (fun g =>
-    (pure (j, ys, g, pr.tag k.2 j (ys, g)) : ProbComp (Env q n ℓ C NB G T)))
+  refine (EvalDistEq.bind_right _ fun kr => OracleComp.EvalDistEq.bind_bind_swap _ _ _).trans ?_
+  -- with `kr` fixed, the pad hides the packed message and its inner tag
+  refine (EvalDistEq.bind_right _ fun kr => EvalDistEq.bind_right _ fun ys =>
+    pad_bind (pr.pack (pickM β m) kr) (fun g =>
+      (pure (j, ys, g, pr.tag k.2 j (ys, g)) : ProbComp (Env q n ℓ C NB G T)))).trans ?_
+  -- then `kr` is not used
+  exact EvalDistEq.bind_const _ _
 
 /-- The failure flag of each key's envelope, from everything the real game draws. -/
 abbrev Fl (G H : Type) :=
@@ -315,7 +331,7 @@ def sampleF (DK : ProbComp PSK) (fl : Fl q n ℓ C K G H) :
       (pr.slot j b), kk j), fl A SE w kk j))
 
 /-- **The real game** G0 (`g0 = true, g2 = false`) and its variants, in world `β`. -/
-def exptF (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ C NB G T) Unit) Bool)
+def exptF (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (Msg × Msg) (Env q n ℓ C NB G T) Unit) Bool)
     (acc0 : Acc) (DK : ProbComp PSK) (fl : Fl q n ℓ C K G H) (g0 g2 β : Bool) :
     ProbComp (Bool × Hops.St (Rnd q n ℓ C NB G H) (Env q n ℓ C NB G T) Acc
       (Pub q n ℓ C × PSK) C) :=
@@ -325,7 +341,7 @@ def exptF (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ
 /-! ## G2 as a run of the lattice stages -/
 
 /-- Everything after the blocks: the pre-shared key, every `K`, and the slim game. -/
-def cont0F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ C NB G T) Unit) Bool)
+def cont0F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (Msg × Msg) (Env q n ℓ C NB G T) Unit) Bool)
     (acc0 : Acc) (DK : ProbComp PSK) (β : Bool) (A : Matrix (Fin n) (Fin n) (ZMod q))
     (Bs : Fin C → Matrix (Fin ℓ) (Fin n) (ZMod q)) (tbl : Fin K → Blk q n ℓ) : ProbComp Bool := do
   let psk ← DK
@@ -335,23 +351,23 @@ def cont0F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n �
       objs := [], acc := acc0 }
 
 /-- Everything after the keys. -/
-def contKF (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ C NB G T) Unit) Bool)
+def contKF (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (Msg × Msg) (Env q n ℓ C NB G T) Unit) Bool)
     (acc0 : Acc) (DK : ProbComp PSK) (β : Bool) (A : Matrix (Fin n) (Fin n) (ZMod q))
     (Bs : Fin C → Matrix (Fin ℓ) (Fin n) (ZMod q)) : ProbComp Bool := do
   let w ← Fin.mOfFn K (fun _ => noise q n ℓ η)
   cont0F q n ℓ C K NB pr atk acc0 DK β A Bs (blocks q n ℓ C K κ A Bs w)
 
 /-- G2 as stage 1's `adv`. -/
-def cont1F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ C NB G T) Unit) Bool)
+def cont1F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (Msg × Msg) (Env q n ℓ C NB G T) Unit) Bool)
     (acc0 : Acc) (DK : ProbComp PSK) (β : Bool) (v : RowsView q n C ℓ) : ProbComp Bool :=
   contKF q n ℓ η C K κ NB pr atk acc0 DK β v.1 (keysOf q n ℓ C v.2)
 
 /-- G2 as stage 2's `adv`. -/
-def cont2F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ C NB G T) Unit) Bool)
+def cont2F (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (Msg × Msg) (Env q n ℓ C NB G T) Unit) Bool)
     (acc0 : Acc) (DK : ProbComp PSK) (β : Bool) (v : BlocksView q n ℓ C K) : ProbComp Bool :=
   cont0F q n ℓ C K NB pr atk acc0 DK β v.1 v.2.1 v.2.2
 
-variable (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (G × G) (Env q n ℓ C NB G T) Unit) Bool)
+variable (atk : Pub q n ℓ C → OracleComp (Hops.Spec C (Msg × Msg) (Env q n ℓ C NB G T) Unit) Bool)
   (acc0 : Acc) (DK : ProbComp PSK) (fl : Fl q n ℓ C K G H)
 
 /-- **G2's output is a run of stage 1's `adv`**: no failure flags and no secrets are left. -/
@@ -425,7 +441,7 @@ theorem lastF (hκ : ∀ j b, κ (pr.slot j b) = j) (hinj : ∀ j, Function.Inje
       rwa [hκ, hκ] at this
     subst hjj
     exact ⟨rfl, hinj j h⟩
-  have hide : ∀ (k : Pub q n ℓ C × PSK) (j : Fin C) (m : G × G),
+  have hide : ∀ (k : Pub q n ℓ C × PSK) (j : Fin C) (m : Msg × Msg),
       (Dr q n ℓ C NB j >>= fun r => pure ((paramsF q n ℓ C K NB pr β).enc k r m)) =ᵈ
         (Dr q n ℓ C NB j >>= fun r => pure ((paramsF q n ℓ C K NB pr false).enc k r m)) :=
     fun k j m => (env_canon q n ℓ C K NB pr β k j m).trans
@@ -451,7 +467,7 @@ theorem lastF (hκ : ∀ j b, κ (pr.slot j b) = j) (hinj : ∀ j, Function.Inje
     ({ key := ((A, Bs), psk), used := [], objs := [], acc := acc0 } :
       Hops.LSt (Env q n ℓ C NB G T) Acc (Pub q n ℓ C × PSK) C)
   have hh := EvalDistEq.map_congr Prod.fst (Hops.lazy_hide (paramsF q n ℓ C K NB pr β)
-    (paramsF q n ℓ C K NB pr false) (Dr q n ℓ C NB) rfl rfl hide (atk (A, Bs))
+    (paramsF q n ℓ C K NB pr false) (Dr q n ℓ C NB) rfl rfl rfl hide (atk (A, Bs))
     ({ key := ((A, Bs), psk), used := [], objs := [], acc := acc0 } :
       Hops.LSt (Env q n ℓ C NB G T) Acc (Pub q n ℓ C × PSK) C))
   refine EvalDistEq.trans ?_ (hsl.trans hh)

@@ -20,7 +20,7 @@ unchanged, except that `Encrypt(j, m₀, m₁)` may be called up to `M` times pe
 2. **Correctness (section 5).** The hop is "identical until a genuine envelope fails to decrypt". Its probability is
    taken over the whole game's randomness, keys included, and a union bound over all genuine envelopes needs no
    independence between them. So the bound is `(number of genuine envelopes) × (per-envelope failure averaged over
-   keys)`: at most `C · M · 2^-182.2` with rounding (6a), or `C · M · 2^-296.5` without. **For the hop, the average
+   keys)`: at most `C · M · 2^-182.2` with rounding (6a), or `C · M · 2^-296.46` without. **For the hop, the average
    over keys is the right quantity**, even with reuse. A failure-rate bound for a fixed key answers a different
    question, covered under point 5.
 3. **Stage 1** (public keys uniform): unchanged, `128 · C` steps.
@@ -65,7 +65,7 @@ style of `tools/failure_bound.py`.
 | Version 6a, rounding 10 / 5 | 2^-207.7 | ≤ 2^-127.7 | ≤ 2^-115.2 |
 
 Readings:
-- The average over keys (2^-296.5 and 2^-182.2 per envelope) is far worse than the typical key, because rare keys
+- The average over keys (2^-296.46 and 2^-182.2 per envelope) is far worse than the typical key, because rare keys
   with many large entries carry most of the failure mass. The tail bounds are conservative: they put all four counts
   at their extreme together.
 - With rounding and reuse, a rare key is much weaker than the average suggests: for all but 2^-55 of keys, at most

@@ -54,7 +54,7 @@ uniform (section 3); that the pad and the inner tag key are disjoint bytes of K 
 1. `hops` takes the real game G0 to G2 at the cost of Pr[forged] + N·δ.
 2. Pr[forged] is bounded by the tag argument (section 2, with ATTACKER_VIEW.md): 8·ε(L) per try, at most 2^17
    counted tries per key, a union bound over keys (PROOF.md, section 4).
-3. N·δ: δ = 2^-296.5 per envelope, computed by tools/failure_bound.py, not in Lean.
+3. N·δ: δ = 2^-296.46 per envelope, computed by tools/failure_bound.py, not in Lean.
 4. G2 is the lattice-layer game of section 3 followed by the pad of section 4: `main_bound_adaptive`, then
    `pad_hides`.
 

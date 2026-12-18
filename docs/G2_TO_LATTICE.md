@@ -67,6 +67,7 @@ value of β in step 1.
 | --- | --- |
 | Key choice in G2 | `Hops.lean`: `produce` takes the attacker's conversation number, each used at most once |
 | Delivery status | `Hops.lean`: `statusOnly`, the instance `Out := Unit` |
+| Retired numbers | `Hops.lean`: `retire`, applied when an object passes the tag check, as the code erases the key; `gate` then refuses the number |
 | Removing Deliver and SendKey | `Join.lean`: `g2_proj` (the view of G2 depends only on a slim state), `slim_lazy` and `lazy_hide`; the delivery answers are computed in the game from that state, so no separate simulation is needed |
 | Key choice in the lattice layer | `Slots.lean` and `Envelope.lean`: the attacker names the key with each envelope; the hybrids keep their order by (key, position) |
 | K versus K' | not needed: in the last hybrid the blocks are uniform, so `K` reaches the attacker only through the pad (`Envelope.lean`, `Final.lean`: `env_canon`) |
