@@ -23,6 +23,8 @@ arithmetic-only check and is built separately.
 | `MaxwellsDemon/Forge.lean` | the tag count as a probability: for a uniform chunk key, tries that depend only on the genuine tags are accepted with probability at most `Q · d³ / p³` (`forge_le`); for the code's keys, each `k` and `s` a raw value `0 … p` read mod `p` (61-bit values for `p = 2^61 − 1`), at most `Q · (2 (d + 1))³ / p³ = 8 · Q · (d + 1)³ / p³` (`card_lane_raw_le`, `forge_raw_le`): the factor 8 of A4, checked; and given the tags seen, with the key drawn from the at least `p³` raw keys that give them, the same bound for fixed tries (`card_fiber_ge`, `post_forge_le`) | builds, no `sorry`, no warnings |
 | `MaxwellsDemon/Tries.lean` | in G1 every object that is not genuine is rejected whatever its tag, so G1 is a game that lists the tries and checks them at the end (`g1_tries`); a forgery in G1 is a listed try that passes the tag check (`forged_tries`) | builds, no `sorry`, no warnings |
 | `MaxwellsDemon/Post.lean` | one chunk's key, drawn from the tags it gave: with an honest object tagged under the key of its own number (`Tagged`), the game with listed tries can draw the key of a chunk when its honest object is made, keep only the object's polynomials, and draw the key at the end from the raw keys that give its tags; same law (`chunk_lazy`, by VCVio's `bind_uniform_fiber_observe`) | builds, no `sorry`, no warnings |
+| `MaxwellsDemon/Chunk.lean` | a forgery on one chunk at the end of the lazy game: with at most `M` tries on the chunk listed, probability at most `M · (2 (d + 1))³ / p³`, plus `1` if some listed try already carries the honest object's polynomials and tags (`chunk_end_le`) | builds, no `sorry`, no warnings |
+| `MaxwellsDemon/ChunkGame.lean` | the same in the whole game with listed tries: the accounting caps the tries per chunk (`Capped`, `gameC_invAll`); a chunk whose honest object is never made keeps a uniform key (`chunk_none_le`); together, `Pr[a listed try on c passes] ≤ M · (2 (d + 1))³ / p³ + Pr[the lazy game ends with a guess]` (`forged_chunk_le`) | builds, no `sorry`, no warnings |
 
 **What `main_bound` states.** An attacker sees the shared matrix and `C` real public keys, then chooses two
 messages for every block, sees `K` blocks encrypted under their keys with fresh randomness and carrying one of
@@ -49,8 +51,9 @@ block reductions in both worlds. Every step between is checked by Lean.
 docs/PROOF_TO_CODE.md and tested byte by byte by tests/test_conformance.py, not proved: Lean does not read Python. The forgery terms of `final` are left as probabilities: `Tag.lean` bounds a forgery by counting,
 and `Encoding.lean` shows real chunks meet its hypotheses; `Forge.lean` turns the count into a probability, with the
 code's 61-bit keys, and `Tries.lean` reduces a forgery in G1 to a listed try. `Post.lean` shows that in that game each
-chunk's key reaches the attacker only through its genuine tag. Still on paper: the bound at the end of that game, with
-the per-chunk cap on tries and the tries made before a chunk's honest object, and its use in `final`. `final` takes every envelope with the same number of blocks and messages of
+chunk's key reaches the attacker only through its genuine tag. `Chunk.lean` and `ChunkGame.lean` bound a
+forgery on one chunk in that game, up to the chance of a guess: a try, made before a chunk's honest object, that already
+carries its polynomials and tags. Still on paper: the bound on that guess, and the sum over chunks in `final`. `final` takes every envelope with the same number of blocks and messages of
 one length, as `|m₀| = |m₁|` requires. LWE hardness, the primality of 2^61 − 1 and the decryption-failure bound `δ` stay
 assumptions. The block problem draws the key part of its matrix as independent uniform rows; with the uniform `A` this is
 a uniform matrix, a fact stated here and not checked in Lean.
