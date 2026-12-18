@@ -11,9 +11,10 @@ import VCVio.OracleComp.ProbComp.Basic
 # Maxwell's Demon: the authentication and correctness hops (PROOF.md sections 4 and 5)
 
 The attacker is any oracle computation `A`, adaptive, with its own coin flips. It can ask an
-honest party to make an object for a message of its choice (`produce`), and hand the honest
-party any object (`deliver`). It sees what happens: delivered (with what the object yields), a
-decryption failure, rejected, or refused before the tag check.
+honest party to make an object for a message of its choice under a conversation number of its
+choice, each number once (`produce`), and hand the honest party any object (`deliver`). It sees
+what happens: delivered (with what the object yields), a decryption failure, rejected, or refused
+before the tag check.
 
 **Pre-sampling (section 5).** The randomness of every honest object is drawn before the attacker
 runs, together with a flag that says whether that object would fail to decrypt (`pool`). The
@@ -42,7 +43,8 @@ before the tag check (`gate`: rate limits, failure caps, retired numbers). Then:
   chooses, so its probability is at most `N · δ` when each flag is set with probability at most
   `δ` (union bound). This is the pre-sampling argument: adaptive choice of which keys to use
   cannot beat the union bound over all keys made.
-* `hops`: G0 and G2 differ by at most `Pr[forged] + N · δ`.
+* `hops`: G0 and G2 differ by at most `Pr[forged] + N · δ`; `hops_status` for the protocol's
+  instance, where delivery shows its status only.
 
 **What is not checked here.** That `maxwells_demon.py` implements this model
 (docs/PROOF_TO_CODE.md traces it). The abstract `enc`, `verify`, `gate`, `count` and `read` stand
@@ -58,7 +60,6 @@ Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Hops.lean`.
 -/
 
 open OracleSpec OracleComp
-open scoped Classical
 
 noncomputable section
 
@@ -134,9 +135,11 @@ structure Params (R Msg Obj Acc Key Out : Type) where
 /-- The honest party's state, with the two ghost flags of the hops. -/
 structure St (R Obj Acc Key : Type) (N : ℕ) where
   key : Key
-  /-- The randomness of the `N` honest objects, drawn in advance, each with its failure flag. -/
+  /-- The randomness of the `N` honest objects, drawn in advance, each with its failure flag:
+  entry `j` belongs to conversation number `j` (one envelope per key, A3). -/
   pool : Fin N → R × Bool
-  next : ℕ
+  /-- The conversation numbers already used. -/
+  used : List (Fin N)
   /-- The honest objects made so far, with their failure flags. -/
   made : List (Obj × Bool)
   acc : Acc
@@ -145,14 +148,16 @@ structure St (R Obj Acc Key : Type) (N : ℕ) where
 
 variable {R Msg Obj Acc Key Out : Type} {N : ℕ} (P : Params R Msg Obj Acc Key Out)
 
-/-- Make the next honest object for the message `m`. -/
-def produce (m : Msg) (s : St R Obj Acc Key N) : Option Obj × St R Obj Acc Key N :=
-  if h : s.next < N then
-    (some (P.enc (s.pool ⟨s.next, h⟩).1 m),
-      { s with next := s.next + 1,
-               made := (P.enc (s.pool ⟨s.next, h⟩).1 m, (s.pool ⟨s.next, h⟩).2) :: s.made })
-  else (none, s)
+/-- Make an honest object for the message `jm.2` under the conversation number `jm.1`, which the
+attacker chooses; each number is used at most once. -/
+def produce (jm : Fin N × Msg) (s : St R Obj Acc Key N) : Option Obj × St R Obj Acc Key N :=
+  if jm.1 ∈ s.used then (none, s)
+  else
+    (some (P.enc (s.pool jm.1).1 jm.2),
+      { s with used := jm.1 :: s.used,
+               made := (P.enc (s.pool jm.1).1 jm.2, (s.pool jm.1).2) :: s.made })
 
+open Classical in
 /-- Hand the object `x` to the honest party. `g0`: forged objects are delivered (the real game);
 `g2`: failing honest objects are delivered. -/
 def deliver (g0 g2 : Bool) (x : Obj) (s : St R Obj Acc Key N) :
@@ -166,25 +171,27 @@ def deliver (g0 g2 : Bool) (x : Obj) (s : St R Obj Acc Key N) :
       else (.rejected, { s with acc := P.count s.acc x, forged := true }))
   else (.rejected, { s with acc := P.count s.acc x })
 
-/-- The attacker's oracles: its coins, `produce` and `deliver`. -/
-abbrev Spec (Msg Obj Out : Type) := unifSpec + ((Msg →ₒ Option Obj) + (Obj →ₒ Outcome Out))
+/-- The attacker's oracles: its coins, `produce` (it names the conversation number) and
+`deliver`. -/
+abbrev Spec (N : ℕ) (Msg Obj Out : Type) :=
+  unifSpec + (((Fin N × Msg) →ₒ Option Obj) + (Obj →ₒ Outcome Out))
 
 /-- The game: `G0 = game P true false`, `G1 = game P false false`, `G2 = game P false true`. -/
 abbrev game (g0 g2 : Bool) :
-    QueryImpl (Spec Msg Obj Out) (StateT (St R Obj Acc Key N) ProbComp) :=
+    QueryImpl (Spec N Msg Obj Out) (StateT (St R Obj Acc Key N) ProbComp) :=
   coins (St R Obj Acc Key N) +
-    (det (spec := (Msg →ₒ Option Obj)) (σ := St R Obj Acc Key N)
+    (det (spec := ((Fin N × Msg) →ₒ Option Obj)) (σ := St R Obj Acc Key N)
         (fun m (s : St R Obj Acc Key N) => produce P m s) +
       det (spec := (Obj →ₒ Outcome Out)) (σ := St R Obj Acc Key N)
         (fun x (s : St R Obj Acc Key N) => deliver P g0 g2 x s))
 
 /-- The start: the pre-drawn key and pool, nothing made, both ghost flags down. -/
 def init (acc0 : Acc) (kp : Key × (Fin N → R × Bool)) : St R Obj Acc Key N :=
-  { key := kp.1, pool := kp.2, next := 0, made := [], acc := acc0, forged := false,
+  { key := kp.1, pool := kp.2, used := [], made := [], acc := acc0, forged := false,
     failed := false }
 
 /-- One run of a game from a pre-drawn key and pool. -/
-def runG {α : Type} (g0 g2 : Bool) (A : OracleComp (Spec Msg Obj Out) α) (acc0 : Acc)
+def runG {α : Type} (g0 g2 : Bool) (A : OracleComp (Spec N Msg Obj Out) α) (acc0 : Acc)
     (kp : Key × (Fin N → R × Bool)) : ProbComp (α × St R Obj Acc Key N) :=
   (simulateQ (game P g0 g2) A).run (init acc0 kp)
 
@@ -222,14 +229,14 @@ theorem clean_preserved (g0 g2 : Bool) (p : Fin N → R × Bool) (hp : ∀ i, (p
     obtain ⟨h1, h2, h3⟩ := hs
     simp only [produce]
     split_ifs with h
+    · exact ⟨h1, h2, h3⟩
     · refine ⟨h1, h2, ?_⟩
       intro y hy
       rcases List.mem_cons.1 hy with rfl | hy
-      · show (s.pool ⟨s.next, h⟩).2 = false
+      · change (s.pool m.1).2 = false
         rw [h1]
         exact hp _
       · exact h3 y hy
-    · exact ⟨h1, h2, h3⟩
   · refine det_preservesInv _ _ fun x s hs => ?_
     obtain ⟨h1, h2, h3⟩ := hs
     have hx : (x, true) ∉ s.made := fun hm => by simpa using h3 _ hm
@@ -260,7 +267,7 @@ theorem agree_failed :
 
 /-- **Section 4.** From any start, G0 and G1 give every event of the attacker's output
 probabilities that differ by at most the probability of a forgery. -/
-theorem hop4 {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (s₀ : St R Obj Acc Key N)
+theorem hop4 {α : Type} (A : OracleComp (Spec N Msg Obj Out) α) (s₀ : St R Obj Acc Key N)
     (E : α → Prop) :
     Pr{let z ← (simulateQ (game P true false) A).run s₀}[E z.1] ≤
       Pr{let z ← (simulateQ (game P false false) A).run s₀}[E z.1] +
@@ -269,7 +276,7 @@ theorem hop4 {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (s₀ : St R Obj
     fun z => E z.1
 
 /-- A forgery is equally likely in G0 and in G1. -/
-theorem forged_eq {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (s₀ : St R Obj Acc Key N) :
+theorem forged_eq {α : Type} (A : OracleComp (Spec N Msg Obj Out) α) (s₀ : St R Obj Acc Key N) :
     Pr{let z ← (simulateQ (game P true false) A).run s₀}[z.2.forged = true] =
       Pr{let z ← (simulateQ (game P false false) A).run s₀}[z.2.forged = true] :=
   (agree_forged P).prEvent_simulateQ_run_bad_eq (forged_preserved P true false)
@@ -277,7 +284,7 @@ theorem forged_eq {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (s₀ : St 
 
 /-- **Section 5.** From any start, G1 and G2 differ by at most the probability that a failing
 honest object is delivered. -/
-theorem hop5 {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (s₀ : St R Obj Acc Key N)
+theorem hop5 {α : Type} (A : OracleComp (Spec N Msg Obj Out) α) (s₀ : St R Obj Acc Key N)
     (E : α → Prop) :
     Pr{let z ← (simulateQ (game P false false) A).run s₀}[E z.1] ≤
       Pr{let z ← (simulateQ (game P false true) A).run s₀}[E z.1] +
@@ -287,7 +294,7 @@ theorem hop5 {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (s₀ : St R Obj
 
 /-- **Pre-sampling.** Whatever the attacker does, a failing honest object can be delivered only
 if some pre-drawn flag is set. -/
-theorem failed_le {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (acc0 : Acc)
+theorem failed_le {α : Type} (A : OracleComp (Spec N Msg Obj Out) α) (acc0 : Acc)
     (sample : ProbComp (Key × (Fin N → R × Bool))) :
     Pr{let y ← sample >>= runG P false false A acc0}[y.2.failed = true] ≤
       Pr{let kp ← sample}[∃ i, (kp.2 i).2 = true] := by
@@ -323,7 +330,7 @@ theorem arith {a b c d e g : ENNReal} (h₁ : a ≤ b + c) (h₂ : b ≤ d + e) 
 /-- **Sections 4 and 5 together.** For every attacker and every event of its output, with the
 key and the pool drawn by `sample` and each failure flag set with probability at most `δ`:
 `Pr_G0[E] ≤ Pr_G2[E] + Pr_G0[forged] + N · δ`. -/
-theorem hops {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (acc0 : Acc)
+theorem hops {α : Type} (A : OracleComp (Spec N Msg Obj Out) α) (acc0 : Acc)
     (sample : ProbComp (Key × (Fin N → R × Bool))) (E : α → Prop) {δ : ENNReal}
     (hδ : ∀ i, Pr{let kp ← sample}[(kp.2 i).2 = true] ≤ δ) :
     Pr{let y ← sample >>= runG P true false A acc0}[E y.1] ≤
@@ -336,6 +343,22 @@ theorem hops {α : Type} (A : OracleComp (Spec Msg Obj Out) α) (acc0 : Acc)
     (runG P false true A acc0) (runG P false false A acc0) (fun y => E y.1) (fun y => E y.1)
     (fun y => y.2.failed = true) fun kp => hop5 P A (init acc0 kp) E
   exact arith h4 h5 ((failed_le P A acc0 sample).trans (some_fail_le sample hδ))
+
+/-! ## The protocol's instance: delivery shows its status only -/
+
+/-- The parameters with delivery showing only its status, as in the protocol (PROOF.md section 3):
+showing the decrypted message would reveal the challenge envelope's message. -/
+def statusOnly : Params R Msg Obj Acc Key Unit := { P with read := fun _ => () }
+
+/-- `hops` for the protocol's instance. -/
+theorem hops_status {α : Type} (A : OracleComp (Spec N Msg Obj Unit) α) (acc0 : Acc)
+    (sample : ProbComp (Key × (Fin N → R × Bool))) (E : α → Prop) {δ : ENNReal}
+    (hδ : ∀ i, Pr{let kp ← sample}[(kp.2 i).2 = true] ≤ δ) :
+    Pr{let y ← sample >>= runG (statusOnly P) true false A acc0}[E y.1] ≤
+      Pr{let y ← sample >>= runG (statusOnly P) false true A acc0}[E y.1] +
+        Pr{let y ← sample >>= runG (statusOnly P) true false A acc0}[y.2.forged = true] +
+          N * δ :=
+  hops (statusOnly P) A acc0 sample E hδ
 
 end MaxwellsDemon.Hops
 

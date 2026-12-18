@@ -3,8 +3,9 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
+module
 
-import Mathlib
+public import Mathlib
 
 /-!
 # Maxwell's Demon: the tag bound of PROOF.md (assumption A4), by counting
@@ -38,6 +39,8 @@ argued on paper, not checked here.
 
 Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Tag.lean`.
 -/
+
+public section
 
 open Polynomial
 
