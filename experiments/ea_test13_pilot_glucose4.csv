@@ -1,0 +1,5 @@
+box,solver,budget,status,conflicts,propagations,seconds,verified
+3x3x3x3,glucose4,20000000,found,242857,254423184,282.3,1
+3x3x3x4,glucose4,20000000,found,370055,436106199,437.8,1
+3x3x4x4,glucose4,20000000,found,4151731,6177169783,8028.0,1
+3x4x4x4,glucose4,20000000,censored,20000372,31604191890,35888.7,
