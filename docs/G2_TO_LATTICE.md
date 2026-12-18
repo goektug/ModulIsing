@@ -73,4 +73,5 @@ value of β in step 1.
 | K versus K' | not needed: in the last hybrid the blocks are uniform, so `K` reaches the attacker only through the pad (`Envelope.lean`, `Final.lean`: `env_canon`) |
 
 `Final.lean` chains everything into one theorem, `final`, about the real game G0 (lean/vcvio/README.md). The bound is
-the one of this note, with the forgery terms left as probabilities.
+the one of this note, with the forgery terms left as probabilities; `FinalTag.lean` bounds them for the polynomial tag
+(`final_tag`).

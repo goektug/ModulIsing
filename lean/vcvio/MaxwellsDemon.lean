@@ -11,8 +11,11 @@ import MaxwellsDemon.Forge
 import MaxwellsDemon.Post
 import MaxwellsDemon.Chunk
 import MaxwellsDemon.ChunkGame
+import MaxwellsDemon.Guess
+import MaxwellsDemon.Forged
 import MaxwellsDemon.Hops
 import MaxwellsDemon.Tries
 import MaxwellsDemon.Join
 import MaxwellsDemon.Pad
 import MaxwellsDemon.Final
+import MaxwellsDemon.FinalTag

@@ -140,4 +140,35 @@ theorem forge_hyps (hp : 2 ^ 57 < p) (m₁ m₂ : List (Fin 256)) (h₁ : m₁.l
   refine ⟨sub_ne_zero.2 fun h => hne (poly_injective hp m₂ m₁ h₂ h₁ h).symm, ?_⟩
   rw [coeff_sub, coeff_poly_zero, coeff_poly_zero, sub_zero]
 
+/-- **A nonempty message has a nonzero tag polynomial**: its coefficient of `k` is its length. -/
+theorem poly_ne_zero (m : List (Fin 256)) (h0 : 0 < m.length) (hp : m.length < p) :
+    (poly m : (ZMod p)[X]) ≠ 0 := by
+  intro h
+  have h1 := coeff_poly_one (p := p) m
+  rw [h, coeff_zero] at h1
+  have h2 := natCast_inj_lt (p := p) (h0.trans hp) hp (by rw [Nat.cast_zero]; exact h1)
+  omega
+
+/-- The code's tag: the three lanes tag the same bytes. -/
+noncomputable def encOf {B : Type} (bytes : B → List (Fin 256)) : B → Fin 3 → (ZMod p)[X] :=
+  fun b _ => poly (bytes b)
+
+/-- **The hypotheses of `FinalTag.final_tag` for the code's encoding**: if the tagged bytes of an
+envelope determine it and have a fixed length `Lb` with `0 < Lb < p`, and `p > 2^57`, the
+encoding has no constant term, degree at most `⌈Lb / 7⌉ + 1`, the same polynomial on the three
+lanes, no zero polynomial, and different envelopes have different polynomials. -/
+theorem encOf_hyps (hp : 2 ^ 57 < p) {B : Type} (bytes : B → List (Fin 256)) {Lb : ℕ}
+    (hlen : ∀ b, (bytes b).length = Lb) (hL0 : 0 < Lb) (hLp : Lb < p)
+    (hinj : Function.Injective bytes) :
+    (∀ b j, (encOf (p := p) bytes b j).coeff 0 = 0 ∧
+      (encOf (p := p) bytes b j).natDegree ≤ nblocks Lb + 1 ∧
+      encOf (p := p) bytes b j = encOf bytes b 0 ∧ encOf (p := p) bytes b j ≠ 0) ∧
+      Function.Injective (encOf (p := p) bytes) := by
+  refine ⟨fun b j => ⟨coeff_poly_zero _, ?_, rfl, ?_⟩, fun b₁ b₂ h => hinj ?_⟩
+  · rw [← hlen b]
+    exact natDegree_poly_le _
+  · exact poly_ne_zero (bytes b) (by rw [hlen]; exact hL0) (by rw [hlen]; exact hLp)
+  · exact poly_injective hp _ _ (by rw [hlen]; exact hLp) (by rw [hlen]; exact hLp)
+      (congrFun h 0)
+
 end MaxwellsDemon.Encoding

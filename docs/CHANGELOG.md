@@ -1,5 +1,9 @@
 # Changelog
 
+### 2026-12-19: forgery term machine-checked
+
+The forgery terms of the Lean theorem `final` are now bounded in Lean, for every attacker: with the three-lane polynomial tag, a uniform pre-shared key and at most `MAX_FAIL` failed tags per key, both together are at most 2 · C · (M · (2(d+1))³ / p³ + 8M/(p+1)³) (`final_tag`, in the new files Guess.lean, Forged.lean and FinalTag.lean). The first part is the envelope term of PROOF.md section 4; the second covers a try made before an honest envelope that already carries its tags, at most 2^-163 per key. Encoding.lean adds `encOf_hyps`: the code's encoding meets the theorem's hypotheses. The tags on public keys and on A stay bounded on paper. The code is unchanged; version 5 stays frozen.
+
 ### 2026-12-18: code checked against the model
 
 New test, tests/test_conformance.py: it runs the real code and recomputes every byte of keys and envelopes from the Lean model's definitions (key rows, blocks carrying K, payload = (m and inner tag) XOR K, tags as Encoding.lean's polynomial, retire on delivery, the sender's journal). All checks pass on every block-count class, and planted deviations are caught. The code is unchanged; version 5 stays frozen.

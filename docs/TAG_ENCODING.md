@@ -33,7 +33,7 @@ constant term, and deg(B − A) ≤ d.
   replayed under another object's key, and no cross-type confusion needs ruling out.
 
 The first four points are also checked in Lean for every message shorter than p, with p > 2^57
-(lean/vcvio/MaxwellsDemon/Encoding.lean: `coeff_poly_zero`, `poly_injective`, `natDegree_poly_le`, `forge_hyps`).
+(lean/vcvio/MaxwellsDemon/Encoding.lean: `coeff_poly_zero`, `poly_injective`, `natDegree_poly_le`, `forge_hyps`); `encOf_hyps` makes them the hypotheses of the end-to-end theorem `final_tag`.
 
 The tests check each point on 635 messages chosen to stress it: the empty message, block boundaries (6, 7, 8 and
 14 bytes), all-zero and all-0xFF data, a trailing zero byte added or removed, and single-byte changes.
