@@ -121,8 +121,9 @@ inductive Outcome (Out : Type) where
 
 /-- The parts of the protocol that the hops do not look inside. -/
 structure Params (R Msg Obj Acc Key Out : Type) where
-  /-- The honest object made from pre-drawn randomness and a message. -/
-  enc : R → Msg → Obj
+  /-- The honest object made from the pre-shared key, pre-drawn randomness and a message (the key
+  gives the tags). -/
+  enc : Key → R → Msg → Obj
   /-- The tag check under the pre-shared key. -/
   verify : Key → Obj → Bool
   /-- Refuse before the tag check: rate limits, failure caps, retired numbers. -/
@@ -153,9 +154,9 @@ attacker chooses; each number is used at most once. -/
 def produce (jm : Fin N × Msg) (s : St R Obj Acc Key N) : Option Obj × St R Obj Acc Key N :=
   if jm.1 ∈ s.used then (none, s)
   else
-    (some (P.enc (s.pool jm.1).1 jm.2),
+    (some (P.enc s.key (s.pool jm.1).1 jm.2),
       { s with used := jm.1 :: s.used,
-               made := (P.enc (s.pool jm.1).1 jm.2, (s.pool jm.1).2) :: s.made })
+               made := (P.enc s.key (s.pool jm.1).1 jm.2, (s.pool jm.1).2) :: s.made })
 
 open Classical in
 /-- Hand the object `x` to the honest party. `g0`: forged objects are delivered (the real game);

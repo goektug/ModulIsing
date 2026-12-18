@@ -7,4 +7,6 @@ import MaxwellsDemon.Slots
 import MaxwellsDemon.Envelope
 import MaxwellsDemon.Tag
 import MaxwellsDemon.Hops
+import MaxwellsDemon.Join
 import MaxwellsDemon.Pad
+import MaxwellsDemon.Final

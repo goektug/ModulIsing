@@ -61,14 +61,15 @@ draws a fresh key K, returns the blocks (Aᵀr_b + e1_b, Bt_j r_b + e2_b + Enc(K
 So the attacker's view in G2 differs between β = 0 and β = 1 by at most twice the lattice-layer bound, once for each
 value of β in step 1.
 
-## 5. What the Lean files would need
+## 5. The Lean files (done, 18 Dec)
 
-| Gap | Now | Needed |
-| --- | --- | --- |
-| Key choice in G2 | `produce` takes the next pool entry | `produce` takes the attacker's j and uses pool entry j at most once; the invariants of `clean_preserved` do not depend on the order |
-| Delivery status | `read` is arbitrary | the instance `Out := Unit`; no change to the theorems |
-| Removing Deliver and SendKey | on paper (section 2) | a simulation lemma: in G2 the deliver handler's answer is a function of the transcript |
-| Key choice in the lattice layer | `AdaptiveAttacker` fixes κ, the key of each block | the attacker names the key with each block; the hybrid indexed by (key, position) |
-| K versus K' | on paper (section 4, step 1) | instantiate the lattice-layer messages with Enc(K), Enc(K') and compose with `pad_hides` |
+| Gap | Where it is closed |
+| --- | --- |
+| Key choice in G2 | `Hops.lean`: `produce` takes the attacker's conversation number, each used at most once |
+| Delivery status | `Hops.lean`: `statusOnly`, the instance `Out := Unit` |
+| Removing Deliver and SendKey | `Join.lean`: `g2_proj` (the view of G2 depends only on a slim state), `slim_lazy` and `lazy_hide`; the delivery answers are computed in the game from that state, so no separate simulation is needed |
+| Key choice in the lattice layer | `Slots.lean` and `Envelope.lean`: the attacker names the key with each envelope; the hybrids keep their order by (key, position) |
+| K versus K' | not needed: in the last hybrid the blocks are uniform, so `K` reaches the attacker only through the pad (`Envelope.lean`, `Final.lean`: `env_canon`) |
 
-None of these changes the bound; they make the joins machine-checked rather than written.
+`Final.lean` chains everything into one theorem, `final`, about the real game G0 (lean/vcvio/README.md). The bound is
+the one of this note, with the forgery terms left as probabilities.
