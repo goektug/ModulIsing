@@ -58,6 +58,19 @@ uniform (section 3); that the pad and the inner tag key are disjoint bytes of K 
 4. G2 is the lattice-layer game of section 3 followed by the pad of section 4: `main_bound_adaptive`, then
    `pad_hides`.
 
+Two details of the join must be made explicit (Raymond Chang, 18 Dec):
+
+- **What delivery shows.** `Hops.lean` returns `P.read x` on delivery; the written game shows only whether an
+  envelope was delivered. The theorems hold for every `read`, so the protocol is the instance with `Out := Unit` and
+  `read := fun _ => ()`. With the decrypted message shown instead, the challenge envelope would reveal its message.
+- **Which key a block uses.** `Adaptive.lean` fixes `κ`, the key of each block, before the game; in the protocol the
+  attacker chooses the key as the interaction proceeds. The simulation must allow `κ` to be chosen adaptively, for
+  example by letting the reduction guess the key (a factor of C) or by giving the block problem all C public keys.
+
+The matrix convention was also inconsistent until 18 Dec: PROOF.md and the Lean files wrote a key's rows as sᵀA,
+while the code computes `St @ A.T`, that is A s. Only the code's form cancels against u = Aᵀr in decryption. The
+proof and the Lean files now use A s (Raymond Chang found it).
+
 The joins in steps 1 to 4 are on paper: `Hops.lean` keeps `enc`, `verify` and `read` abstract, and `Games.lean`
 models the lattice layer concretely; no Lean theorem states that the concrete lattice encryption is an instance of
 `enc` inside `game`. A reviewer should check that join, the treatment of replays in `deliver`, and the assumption

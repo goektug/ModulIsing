@@ -47,9 +47,9 @@ probability
 
     Σ over roots k of (B − A)(k) = t' − τ  of  c(k)·c(τ − A(k))   /   Σ over all k  of  c(k)·c(τ − A(k)).
 
-The denominator is at least p. The equation has at most d roots; at most one of them is k = 0, and the roots with
-τ − A(k) ≡ 0 number at most d. So the numerator is at most d + 1 + d + 1 = 2(d + 1), and the try is accepted with
-probability at most 2(d + 1)/p ≤ 2(L + 2)/p per lane. The three lanes have independent keys, and τ on one lane says
+The denominator is at least p. The equation has at most d roots. Each nonzero root contributes at most 2 and the root
+k = 0, if it is one, at most 4, so the numerator is at most 2d + 2 (this simpler count is Raymond Chang's), also
+when the genuine polynomial is zero. The try is accepted with probability at most 2(d + 1)/p ≤ 2(L + 2)/p per lane. The three lanes have independent keys, and τ on one lane says
 nothing about another, so a try passes all three with probability at most 8·((L + 2)/p)^3 = 8·ε(L).
 
 **What changes.** Every forgery figure is 3 bits weaker: 2^-142.2 per envelope try becomes 2^-139.2, the public
@@ -57,6 +57,6 @@ key's 2^-139.9 becomes 2^-136.9, and A's 2^-130.9 becomes 2^-127.9. The terms of
 become C · 2^-122.2 + C · 2^-119.9 + Q_A · 2^-127.9. The factor 8 is a crude upper bound; it is not known to be
 reached.
 
-**Version 6.** Reading each of k and s from 16 bytes reduced mod p would leave a bias of at most p/2^128 ≈ 2^-67 per
-value, and the factor would be 1 + 2^-64 or so instead of 8. That changes the key format, so it belongs with the
-version 6 changes; version 5 stays frozen and the documents carry the corrected figures.
+**Version 6.** When the pre-shared file is made, any 8-byte value whose 61 bits equal p is drawn again. That makes k
+and s exactly uniform mod p, keeps the key size and the format, and removes the factor 8 (suggested by Raymond
+Chang). Version 5 stays frozen, and its documents carry the corrected figures.

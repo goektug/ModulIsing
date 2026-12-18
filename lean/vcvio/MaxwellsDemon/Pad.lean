@@ -8,18 +8,20 @@ import MaxwellsDemon.LWE
 /-!
 # Maxwell's Demon: the payload pad
 
-The payload is the message and its inner tag, XORed with the first bytes of `K`, the key that travels inside the
-lattice encryption. After the lattice hybrids (`main_bound`) the attacker's view no longer depends on `K`, so the
-pad is uniform and independent of everything else the attacker sees. Bytes under XOR form a finite additive group
-(`(ZMod 2)⁸` per byte), so the statement is made for any finite additive group `G`:
+The payload is the message and its inner tag, XORed with the first bytes of `K`, the key that
+travels inside the lattice encryption. After the lattice hybrids (`main_bound`) the attacker's view
+no longer depends on `K`, so the pad is uniform and independent of everything else the attacker
+sees. Bytes under XOR form a finite additive group (`(ZMod 2)⁸` per byte), so the statement is made
+for any finite additive group `G`:
 
 * `pad_uniform`: a message plus a uniform pad is uniform.
-* `pad_hides`: two messages padded this way have the same distribution, so the payload tells the attacker nothing
-  about which message was sent.
+* `pad_hides`: two messages padded this way have the same distribution, so the payload tells the
+  attacker nothing about which message was sent.
 
-The inner tag is not needed for this bound: in the proof, a genuine envelope that fails to decrypt is already
-counted in the correctness hop (`Hops.lean`), whatever the receiver then does. The inner tag makes the receiver
-notice such a failure; that is a property of the code, not a step of the security argument.
+The inner tag is not needed for this bound: in the proof, a genuine envelope that fails to decrypt
+is already counted in the correctness hop (`Hops.lean`), whatever the receiver then does. The inner
+tag makes the receiver notice such a failure; that is a property of the code, not a step of the
+security argument.
 
 Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Pad.lean`.
 -/

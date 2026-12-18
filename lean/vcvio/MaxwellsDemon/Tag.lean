@@ -26,8 +26,9 @@ by `p`:
 * `card_tries_le`: `Q` tries on one lane, together, by at most `Q · d` keys.
 * `card_view3`, `card_tries3_le`: with three independent lanes, the keys that agree with the view
   number `p³`, and those that accept any of `Q` tries at most `Q · d³`. This is the bound
-  `Q · ((L + 2)/p)³` for `d = L + 2`, for uniform keys. The code's keys are 61-bit values, so 0 is twice as
-  likely as any other value; docs/TAG_ENCODING.md shows this costs a factor of at most 8, the 8 in A4.
+  `Q · ((L + 2)/p)³` for `d = L + 2`, for uniform keys. The code's keys are 61-bit values, so 0
+  is twice as likely as any other value; docs/TAG_ENCODING.md shows this costs a factor of at
+  most 8, the 8 in A4.
 
 The tries of `card_tries_le` and `card_tries3_le` are fixed before the key: the attacker's `i`-th
 try depends only on what it has seen, and while no try has been accepted it has seen the genuine
@@ -180,13 +181,14 @@ theorem card_tries3_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X]) (t : Fin 3 → ZM
           _ = d ^ 3 := by simp
     _ = Q * d ^ 3 := by simp
 
-/-- **Tries that depend on what the attacker saw.** The attacker sees the three genuine tags `τ` of one chunk
-(`τ j = A_j(k_j) + s_j`) and, while no try has been accepted, only rejections; so its `i`-th try on lane `j`,
-`(B τ j i, t' τ j i)`, is a function of `τ`. Over all `p⁶` keys, at most `p³ · Q · d³` accept one of its tries.
-With the key uniform, the probability of a forgery on this chunk is therefore at most `Q · d³ / p³`, however the
-tries are chosen from the tags seen. -/
+/-- **Tries that depend on what the attacker saw.** The attacker sees the three genuine tags `τ` of
+one chunk (`τ j = A_j(k_j) + s_j`) and, while no try has been accepted, only rejections; so its
+`i`-th try on lane `j`, `(B τ j i, t' τ j i)`, is a function of `τ`. Over all `p⁶` keys, at most
+`p³ · Q · d³` accept one of its tries. With the key uniform, the probability of a forgery on this
+chunk is therefore at most `Q · d³ / p³`, however the tries are chosen from the tags seen. -/
 theorem card_adaptive3_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X])
-    (B : (Fin 3 → ZMod p) → Fin 3 → Fin Q → (ZMod p)[X]) (t' : (Fin 3 → ZMod p) → Fin 3 → Fin Q → ZMod p)
+    (B : (Fin 3 → ZMod p) → Fin 3 → Fin Q → (ZMod p)[X])
+    (t' : (Fin 3 → ZMod p) → Fin 3 → Fin Q → ZMod p)
     (hB : ∀ τ j i, B τ j i - A j ≠ 0) (h0 : ∀ τ j i, (B τ j i - A j).coeff 0 = 0)
     (hd : ∀ τ j i, (B τ j i - A j).natDegree ≤ d) :
     (Finset.univ.filter fun K : Fin 3 → ZMod p × ZMod p =>

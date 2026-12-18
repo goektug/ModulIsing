@@ -9,7 +9,7 @@ Short answer to that point: the simulations are sound only after the receiver's 
 q = 3329, n = 768, ℓ = 128, χ = centred binomial with η = 2 on Z_q. One installation has one public matrix A and C keys (conversations). An envelope has at most 64 blocks.
 
 - A ← U(Z_q^{n×n}).
-- Key j: S_j ← χ^{n×ℓ}, E_j ← χ^{ℓ×n}, Bt_j = S_jᵀA + E_j. Row i of Bt_j is s_{j,i}ᵀA + e_{j,i}ᵀ.
+- Key j: S_j ← χ^{n×ℓ}, E_j ← χ^{ℓ×n}, Bt_j = S_jᵀAᵀ + E_j (in the code `St @ A.T`). Row i of Bt_j is (A s_{j,i} + e_{j,i})ᵀ. Then Bt_j·r = S_jᵀAᵀr + E_j r cancels against S_jᵀu = S_jᵀAᵀr + S_jᵀe1 in decryption.
 - Block b of the envelope under key j: r ← χ^n, e1 ← χ^n, e2 ← χ^ℓ, u = Aᵀr + e1, v = Bt_j·r + e2 + Enc(k_b), where k_b is 128 bits of the envelope's random key K.
 - Payload: (message ‖ inner tag) XOR K[0 : paylen + 24]. Inner-tag key: a later slice of K, disjoint from the pad. Outer tag over the whole envelope with pre-shared-key chunk (j, 1); public-key tag with chunk (j, 0); A tagged with the setup key.
 
@@ -92,7 +92,7 @@ Order the C · ℓ rows by (j, i) and number them 0, 1, …. In hybrid H1_k (k =
 **Reduction R1_k**, on an LWE challenge (M, y) with M ∈ Z_q^{n×n} and y ∈ Z_q^n (m = 768):
 
 1. Set A := M.
-2. For each row t < k, sample a uniform row. Set row k := y. For each row t > k, sample s, e ← χ and set the row to sᵀA + eᵀ.
+2. For each row t < k, sample a uniform row. Set row k := y. For each row t > k, sample s, e ← χ and set the row to (A s + e)ᵀ.
 3. Sample the pre-shared key itself and answer every interface as G2 does. Encrypt uses the full Bt_j, now known, with fresh r, e1, e2. Deliver needs no secret key, which is why sections 4 and 5 come first.
 4. Output 1 if the attacker's guess equals β.
 

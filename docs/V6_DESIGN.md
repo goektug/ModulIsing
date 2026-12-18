@@ -45,3 +45,7 @@ The Fujisaki–Okamoto transform protects a reused key against an attacker who s
 2. Proof sketch: the hybrid with C · (128 + 64 · M); the argument that the outer tag removes the decryption oracle; Lean count updated.
 3. Code: counter and limits, per-envelope chunks in the journal, Compress and Decompress, format rules.
 4. Tests: test vectors, the attack suite, crash test over the new journal entries, fuzzing of the new format, and a measured failure rate with a deliberately tightened decoding threshold (a bug near the threshold can pass every test vector).
+
+## Tag keys exactly uniform (18 Dec)
+
+When the pre-shared file is made, any 8-byte value whose 61 bits equal p = 2^61 − 1 is drawn again. Each k and s is then exactly uniform mod p, the key size and the format stay as they are, and the factor 8 of docs/TAG_ENCODING.md goes away (suggested by Raymond Chang).

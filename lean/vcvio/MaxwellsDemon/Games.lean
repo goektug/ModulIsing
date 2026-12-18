@@ -14,7 +14,7 @@ the scheme, the view that docs/PROOF.md reaches after its authentication and cor
 (sections 4 and 5): the attacker sees the shared matrix `A`, the `C` public keys, and `K`
 ciphertext blocks, and never sees a decryption.
 
-The game (`game β`). The receiver's keys are real: key `c` has rows `sᵀA + eᵀ` with fresh `s, e`.
+The game (`game β`). The receiver's keys are real: key `c` has rows `A s + e` with fresh `s, e`.
 After seeing `A` and all keys, the attacker picks, for every block, two encodings `m₀ j` and `m₁ j`
 (the value added to `v` in that block, as `Enc` does). Each block is encrypted with its own fresh
 `r, e₁, e₂` under its key `κ j`, carrying `m_β`. The attacker sees the blocks and outputs a bit.

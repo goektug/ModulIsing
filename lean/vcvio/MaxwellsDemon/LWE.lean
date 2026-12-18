@@ -16,7 +16,7 @@ It fixes the two decision problems that docs/PROOF.md reduces to, as instances o
 
 * `rowProblem`: one row of a public key (stage 1, section 6). The public challenge is the shared
   matrix `A`, the secret `s` and the error `e` are drawn from the centred binomial distribution,
-  and the decision target is `sᵀA + eᵀ` (768 samples, the columns of `A`) against a uniform row.
+  and the decision target is `A s + e` (768 samples, the rows of `A`) against a uniform row.
 * `blockProblem`: one ciphertext block (stage 2, section 7). The public challenge is the pair
   `(A, Bt)`, the secret is the block's `r`, and the target is the pair `u = Aᵀr + e₁`,
   `v = Bt·r + e₂` (768 + 128 = 896 samples) against a uniform pair. `Bt` is drawn as `ℓ`
@@ -44,14 +44,15 @@ def cbd (η : ℕ) : ProbComp (ZMod q) := do
   let y ← ProbComp.sampleIID η ($ᵗ Bool)
   return (∑ i, if x i then (1 : ZMod q) else 0) - ∑ i, if y i then (1 : ZMod q) else 0
 
-/-- **Stage 1: one row of a public key.** `(A, sᵀA + eᵀ)` against `(A, u)`. -/
+/-- **Stage 1: one row of a public key.** `(A, A s + e)` against `(A, u)`: row `i` of
+`Bt = SᵀAᵀ + E`, as in the code (`St @ A.T`), so that it cancels against `u = Aᵀr` in decryption. -/
 def rowProblem (n η : ℕ) :
     NoisyLearning.Problem (Matrix (Fin n) (Fin n) (ZMod q)) (Fin n → ZMod q) (Fin n → ZMod q)
     where
   sampleChallenge := $ᵗ Matrix (Fin n) (Fin n) (ZMod q)
   sampleSecret := ProbComp.sampleIID n (cbd q η)
   sampleError := ProbComp.sampleIID n (cbd q η)
-  noiseless := fun s A => vecMul s A
+  noiseless := fun s A => A *ᵥ s
   sampleUniform := $ᵗ (Fin n → ZMod q)
 
 /-- **Stage 2: one ciphertext block.** `((A, Bt), (Aᵀr + e₁, Bt·r + e₂))` against

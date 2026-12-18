@@ -14,7 +14,7 @@ many secret rows share one public matrix `A`, so the reduction must embed an LWE
 row while keeping the joint distribution of every row and of `A` exactly as in the hybrid games.
 
 Setting. `C` keys of `ℓ` rows each share one uniform `A`; row `(c, i)` is the `i`-th row of key `c`,
-either real, `sᵀA + eᵀ` with its own `s, e ← χⁿ`, or uniform. Rows are replaced one at a time, in
+either real, `A s + e` with its own `s, e ← χⁿ`, or uniform. Rows are replaced one at a time, in
 the order `c * ℓ + i` given by `finProdFinEquiv`. After the authentication and correctness hops of
 docs/PROOF.md (sections 4 and 5), everything else the attacker sees is computed from `A`, the
 rows and fresh randomness, so the attacker together with that computation is one function `adv`
@@ -53,11 +53,11 @@ def pos (p : Fin C × Fin ℓ) : ℕ := (finProdFinEquiv p : Fin (C * ℓ))
 def upd {α : Type} (R : Fin C → Fin ℓ → α) (p : Fin C × Fin ℓ) (y : α) : Fin C → Fin ℓ → α :=
   Function.update R p.1 (Function.update (R p.1) p.2 y)
 
-/-- A real row for the matrix `A`: `sᵀA + e` with `s, e ← χⁿ`. -/
+/-- A real row for the matrix `A`: `A s + e` with `s, e ← χⁿ`. -/
 def realRow (A : Matrix (Fin n) (Fin n) (ZMod q)) : ProbComp (Fin n → ZMod q) := do
   let s ← ProbComp.sampleIID n (cbd q η)
   let e ← ProbComp.sampleIID n (cbd q η)
-  return vecMul s A + e
+  return Matrix.mulVec A s + e
 
 /-- Rows at positions below `k` from `U` (uniform), the rest from `R` (real). -/
 def select (k : ℕ) (R U : Rows q n C ℓ) : Rows q n C ℓ :=
@@ -150,7 +150,7 @@ theorem sim_real (k : Fin (C * ℓ)) (adv : RowsView q n C ℓ → ProbComp Bool
   -- draw row `idx k` afresh after the others (the law of independent rows is unchanged) ...
   refine (EvalDistEq.bind_left (table_resample C ℓ (realRow q n η A) (idx C ℓ k)).symm _).trans ?_
   simp only [bind_assoc, pure_bind]
-  -- ... then draw it first, which is the LWE sample `sᵀA + e` of the challenge.
+  -- ... then draw it first, which is the LWE sample `A s + e` of the challenge.
   refine (EvalDistEq.of_evalDist_eq (OracleComp.evalDist_bind_bind_swap _ _ _)).trans ?_
   simp only [realRow, bind_assoc, pure_bind]
   exact EvalDistEq.refl _
