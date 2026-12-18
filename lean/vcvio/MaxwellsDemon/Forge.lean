@@ -5,6 +5,7 @@ Authors: Göktuğ İslamoğlu
 -/
 import MaxwellsDemon.Tag
 import VCVio.OracleComp.Constructions.SampleableType.Measure
+import VCVio.OracleComp.Constructions.UniformPreimage
 
 /-!
 # Maxwell's Demon: the forgery bound as a probability
@@ -25,6 +26,15 @@ second part counts the code's raw values `Fin (p + 1)` instead:
   that agree with the genuine tag, `d` bounding the degree of `B − A`.
 * `forge_raw_le`: `Pr[some try is accepted] ≤ Q · (2 (d + 1))³ / p³ = 8 · Q · (d + 1)³ / p³`. With
   `d = L + 1` (`Encoding.lean`, `natDegree_poly_le`) this is the `8 · ((L + 2)/p)³` of A4.
+
+The third part is the bound given what the attacker saw. The game will keep, for a chunk whose
+honest object is made, only the three tags `τ` of that object, and draw the raw key at the end from
+the keys that give those tags (VCVio's `sampleUniformPreimage`; `bind_uniform_fiber_observe` says
+this keeps the joint law):
+
+* `card_fiber_ge`: at least `p³` raw keys give any three tags.
+* `post_forge_le`: drawn from that fiber, the key accepts one of `Q` fixed tries with probability at
+  most `Q · (2 (d + 1))³ / p³`.
 
 This is the first step of the forgery link (PROOF.md section 10): the next steps show that in the
 game `G1` the attacker's tries on a chunk depend on that chunk's key only through its genuine tags.
@@ -274,5 +284,79 @@ theorem forge_raw_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X])
     _ = ((Q * (2 * (d + 1)) ^ 3 : ℕ) : ℝ≥0∞) / ((p ^ 3 : ℕ) : ℝ≥0∞) := by
         push_cast
         exact ENNReal.mul_div_mul_left _ _ (by exact_mod_cast hp) (by exact_mod_cast hpt)
+
+/-! ## The bound given the tags seen -/
+
+/-- The raw key of one chunk. -/
+abbrev RawChunk (p : ℕ) := Fin 3 → Fin (p + 1) × Fin (p + 1)
+
+/-- On one lane, at least `p` raw pairs `(k, s)` give the object `A` the tag `t`: for each `k < p`
+the residue `t − A(k)` has a raw value below `p`. -/
+theorem card_lane_raw_ge (A : (ZMod p)[X]) (t : ZMod p) :
+    p ≤ (Finset.univ.filter fun ab : Fin (p + 1) × Fin (p + 1) =>
+      A.eval (raw ab.1) + raw ab.2 = t).card := by
+  calc p = (Finset.univ : Finset (Fin p)).card := by simp
+    _ ≤ _ := by
+        refine Finset.card_le_card_of_injOn (fun i : Fin p => (Fin.castSucc i,
+          (⟨(t - A.eval ((i : ℕ) : ZMod p)).val,
+            Nat.lt_succ_of_lt (ZMod.val_lt _)⟩ : Fin (p + 1)))) ?_ ?_
+        · intro i _
+          refine Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩)
+          simp only [raw, Fin.val_castSucc, ZMod.natCast_zmod_val]
+          ring
+        · intro i _ j _ hij
+          exact Fin.castSucc_injective _ (congrArg Prod.fst hij)
+
+/-- At least `p³` raw keys give the object `A` any three tags `τ`. -/
+theorem card_fiber_ge (A : Fin 3 → (ZMod p)[X]) (τ : Fin 3 → ZMod p) :
+    p ^ 3 ≤ (Finset.univ.filter fun Kr : RawChunk p =>
+      ∀ j, (A j).eval (rawKey Kr j).1 + (rawKey Kr j).2 = τ j).card := by
+  have hset : (Finset.univ.filter fun Kr : RawChunk p =>
+      ∀ j, (A j).eval (rawKey Kr j).1 + (rawKey Kr j).2 = τ j) =
+      Fintype.piFinset fun j => Finset.univ.filter fun ab : Fin (p + 1) × Fin (p + 1) =>
+        (A j).eval (raw ab.1) + raw ab.2 = τ j := by
+    ext Kr
+    simp [Fintype.mem_piFinset]
+  rw [hset, Fintype.card_piFinset]
+  calc p ^ 3 = ∏ _j : Fin 3, p := by simp
+    _ ≤ ∏ j : Fin 3, (Finset.univ.filter fun ab : Fin (p + 1) × Fin (p + 1) =>
+          (A j).eval (raw ab.1) + raw ab.2 = τ j).card :=
+        Finset.prod_le_prod fun j _ => card_lane_raw_ge (A j) (τ j)
+
+open OracleComp.UniformPreimage in
+/-- **The bound given the tags seen.** Drawn uniformly from the raw keys that give the honest
+object `A` the tags `τ`, the key accepts one of `Q` fixed tries `(B j i, t' j i)` with probability
+at most `Q · (2 (d + 1))³ / p³`. -/
+theorem post_forge_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X]) (τ : Fin 3 → ZMod p)
+    (ha : Nonempty (Preimage (fun Kr : RawChunk p => tags A (rawKey Kr)) τ))
+    (B : Fin 3 → Fin Q → (ZMod p)[X]) (t' : Fin 3 → Fin Q → ZMod p)
+    (hB : ∀ j i, B j i - A j ≠ 0) (h0 : ∀ j i, (B j i - A j).coeff 0 = 0)
+    (hd : ∀ j i, (B j i - A j).natDegree ≤ d) :
+    Pr{let Kr ← sampleUniformPreimage (fun Kr : RawChunk p => tags A (rawKey Kr)) τ ha}[
+        ∃ i, ∀ j, (B j i).eval (rawKey Kr j).1 + (rawKey Kr j).2 = t' j i] ≤
+      ((Q * (2 * (d + 1)) ^ 3 : ℕ) : ℝ≥0∞) / ((p ^ 3 : ℕ) : ℝ≥0∞) := by
+  let _ := ha
+  let _ : SampleableType (Preimage (fun Kr : RawChunk p => tags A (rawKey Kr)) τ) :=
+    SampleableType.ofFintype _
+  simp only [sampleUniformPreimage]
+  rw [prEvent_map, SampleableType.prEvent_uniformSample]
+  have hnum : (Finset.univ.filter fun x : Preimage (fun Kr : RawChunk p => tags A (rawKey Kr)) τ =>
+        ∃ i, ∀ j, (B j i).eval (rawKey x.1 j).1 + (rawKey x.1 j).2 = t' j i).card ≤
+      Q * (2 * (d + 1)) ^ 3 := by
+    refine le_trans ?_ (card_tries3_raw_le A τ B t' hB h0 hd)
+    refine Finset.card_le_card_of_injOn Subtype.val ?_ ?_
+    · intro x hx
+      have hE := (Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2
+      exact Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _,
+        fun j => congrFun x.2 j, hE⟩)
+    · intro x _ y _ hxy
+      exact Subtype.ext hxy
+  have hden : p ^ 3 ≤
+      Fintype.card (Preimage (fun Kr : RawChunk p => tags A (rawKey Kr)) τ) := by
+    rw [Fintype.card_subtype]
+    refine (card_fiber_ge A τ).trans (Finset.card_le_card ?_)
+    intro Kr hKr
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, funext (Finset.mem_filter.1 hKr).2⟩
+  exact ENNReal.div_le_div (Nat.cast_le.mpr hnum) (Nat.cast_le.mpr hden)
 
 end MaxwellsDemon.Forge
