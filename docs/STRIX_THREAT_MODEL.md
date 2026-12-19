@@ -4,11 +4,11 @@ This is the threat model that the Strix agent (Strix 1.8.0 with Qwen4-35B-A3B; s
 
 It is the agent's view, not a statement by the project. Where it differs from [SPEC.md](SPEC.md) or [PROOF_SKETCH.md](PROOF_SKETCH.md), those documents count. It describes the code as it was before the fixes in the [CHANGELOG](CHANGELOG.md). The instructions given to the focused run follow at the end.
 
-## Threat model: Maxwell's Demon (md-strix-target)
+## Threat model: ModulIsing (md-strix-target)
 
 ### Overview
 
-Maxwell's Demon is a from-scratch post-quantum public-key encryption scheme written in Python with NumPy and no
+ModulIsing is a from-scratch post-quantum public-key encryption scheme written in Python with NumPy and no
 external cryptography library. It is research software, explicitly warned against use for real secrets, with
 security proofs written but not yet checked by an outside cryptographer. There is no live service and no release:
 the whole target is a local checkout that an assessor runs on their own machine. The assessment is therefore
@@ -79,7 +79,7 @@ flowchart TB
       A4[Influenced CPU timing]
     end
 
-    subgraph RCV["Receiver: Maxwell's Demon box"]
+    subgraph RCV["Receiver box"]
       R1[mdemon.py receive]
       R2[MaxwellsDemon.open]
       R3[PreShared journal + chunks]
@@ -186,7 +186,7 @@ Calibration notes specific to this target:
 
 ## Appendix: instructions given to the focused run
 
-### Focused review: Maxwell's Demon, setup-time trust and the randomness gate
+### Focused review: ModulIsing, setup-time trust and the randomness gate
 
 You are the only agent on this scan. Do NOT start sub-agents. Do NOT run broad scanners (opengrep, gitleaks, trufflehog, trivy): a baseline already exists and found nothing relevant. Work by reading the code and by writing small scripts that you run yourself.
 

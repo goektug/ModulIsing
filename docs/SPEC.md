@@ -1,4 +1,4 @@
-# Maxwell's Demon: specification, wire format version 5
+# ModulIsing: specification, wire format version 5
 
 Version of 10 December 2026, 17:00 (draft finished). It describes what `maxwells_demon.py` does. Where the two disagree, the code is what runs, and the disagreement is a bug in one of them. Security arguments live in [PROOF_SKETCH.md](PROOF_SKETCH.md); parameter estimates in [PARAMETERS.md](PARAMETERS.md).
 

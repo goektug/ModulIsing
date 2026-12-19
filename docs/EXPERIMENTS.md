@@ -1,6 +1,6 @@
 # Experiments: can Equation Automata add to security?
 
-Equation Automata carries no security in Maxwell's Demon, which rests on LWE and the one-time tags alone. These experiments test, separately, whether the automaton could become a source of hardness. Every verdict below was fixed in its script before the runs. Scripts and raw results are in [`experiments/`](../experiments/).
+Equation Automata carries no security in ModulIsing, which rests on LWE and the one-time tags alone. These experiments test, separately, whether the automaton could become a source of hardness. Every verdict below was fixed in its script before the runs. Scripts and raw results are in [`experiments/`](../experiments/).
 
 ## The machine, and what it rules out
 
@@ -252,7 +252,7 @@ Running forwards stays cheap: 27 ms for 2 steps of 4⁴ in plain Python. So addi
 - **Lattice size:** in 2D it does not protect: the original's full 100 × 100 falls in 24 s (1 step) and 203 s (2 steps). In 3D, growth is slow up to 7³, then steep: 8³ took 55 s, and 10³ and 12³ beat a 5-minute limit. In 4D, 5⁴ beat a 10-minute limit.
 - **Steps:** cost saturates after about 3 steps.
 
-**Status after the pre-registered tests:** the original rule is not exponential, and the Frustrated Ising automaton is much harder but favours polynomial growth. So Equation Automata carries no security in this scheme. Maxwell's Demon rests on LWE and the one-time tags alone. The open challenge and the open problem below remain.
+**Status after the pre-registered tests:** the original rule is not exponential, and the Frustrated Ising automaton is much harder but favours polynomial growth. So Equation Automata carries no security in this scheme. ModulIsing rests on LWE and the one-time tags alone. The open challenge and the open problem below remain.
 
 **Open challenge** (`experiments/ea_challenge.json`). Three targets: 3D 5³ at p = 0.5, 3D 6³ at p = K₃ and 4D 4⁴ at p = K₄, each after 2 steps. Their starting lattices came from physical timing noise and were discarded, so nobody holds a shortcut. Any starting lattice that reproduces a target counts; check it with `python3 experiments/ea_challenge.py verify <name> <file>`.
 

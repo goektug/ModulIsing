@@ -1,19 +1,19 @@
-# Using Maxwell's Demon
+# Using ModulIsing
 
 The full guide: how the scheme works, how two people use it, what travels, the rules that keep it safe, the library, how to verify the security estimates, and the limits.
 
 ## How it works
 
-1. **Meet once.** Sender and Maxwell's Demon share a block of physical randomness in person. It is only used to prove who is talking.
-2. **Fix the public matrix A.** Maxwell's Demon generates it once from physical noise and tags it with the pre-shared secret, so no one can later swap in a matrix with a hidden trapdoor.
-3. **Maxwell's Demon makes a one-time key:** a small secret S and noise E, publishes B = A·S + E, and tags B with the pre-shared secret.
+1. **Meet once.** Sender and receiver share a block of physical randomness in person. It is only used to prove who is talking.
+2. **Fix the public matrix A.** The receiver generates it once from physical noise and tags it with the pre-shared secret, so no one can later swap in a matrix with a hidden trapdoor.
+3. **The receiver makes a one-time key:** a small secret S and noise E, publishes B = A·S + E, and tags B with the pre-shared secret.
 4. **The sender checks both tags.** A wrong tag means something was swapped in transit: stop.
 5. **The sender draws fresh key material K** from timing noise.
 6. **Each bit of K is encoded:** 0 at q/8, 1 at 5q/8 (45° and 225° on a circle), the standard 1-bit encoding. One bit per coefficient keeps decryption failure below 2^-296 per envelope.
 7. **The sender seals and tags:** bits hidden in noisy lattice blocks, message padded with K plus an inner tag, the whole envelope tagged with the pre-shared secret.
-8. **Maxwell's Demon checks the outer tag first.** Anything that fails is never decrypted.
-9. **Maxwell's Demon sorts the noise away** with S, reads which quarter of the circle each value is in, recovers K, removes the pad and checks the inner tag.
-10. **Maxwell's Demon forgets:** it delivers the message and wipes S, K and the used pieces of the pre-shared secret. That key never answers again.
+8. **The receiver checks the outer tag first.** Anything that fails is never decrypted.
+9. **The receiver sorts the noise away** with S, reads which quarter of the circle each value is in, recovers K, removes the pad and checks the inner tag.
+10. **The receiver forgets:** it delivers the message and wipes S, K and the used pieces of the pre-shared secret. That key never answers again.
 
 ## Requirements
 
@@ -50,7 +50,7 @@ How the measured entropy sets the fold, with a table: [RANDOMNESS.md](RANDOMNESS
 
 ### 1. Meet once, in person
 
-On the receiver's machine (the receiver is Maxwell's Demon), after `assess`:
+On the receiver's machine, after `assess`:
 
 ```bash
 python3 mdemon.py setup --receiver ~/maxwell --sender /media/usb/sender --conversations 1000

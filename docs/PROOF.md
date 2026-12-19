@@ -1,4 +1,4 @@
-# Maxwell's Demon: proof (version 5)
+# ModulIsing: proof (version 5)
 
 Status: draft. Nobody outside the project has checked it. It is written so that every step can be checked, and later machine-checked in Lean (section 10). It addresses the point raised in feedback on the NIST PQC Forum: the joint distribution of the secrets across the 128 rows and C keys that share A, and whether each simulation in the hybrid argument is sound. Once checked, it replaces the confidentiality section of [PROOF_SKETCH.md](PROOF_SKETCH.md).
 

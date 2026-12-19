@@ -1,4 +1,4 @@
-# Attaching escalation to Maxwell's Demon
+# Attaching escalation to ModulIsing
 
 Today the two parts are separate: the encryption's security rests on LWE and the one-time tags alone, and the escalation experiment never touches keys or messages. This page sets out what it would take to connect them, and what would not work.
 

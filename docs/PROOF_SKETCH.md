@@ -1,4 +1,4 @@
-# Maxwell's Demon: proof sketch
+# ModulIsing: proof sketch
 
 Dec 6, 2026 · @Göktuğ İslamoğlu
 

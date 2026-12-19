@@ -1,6 +1,6 @@
 # Security policy
 
-Maxwell's Demon is research software. It has had no outside audit, and it must not protect real secrets. There are no releases and no supported versions: only the current `main` branch exists, and fixes go there.
+ModulIsing (formerly Maxwell's Demon) is research software. It has had no outside audit, and it must not protect real secrets. There are no releases and no supported versions: only the current `main` branch exists, and fixes go there.
 
 ## What to report
 

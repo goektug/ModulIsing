@@ -1,5 +1,9 @@
 # Changelog
 
+### 2026-12-19: renamed to ModulIsing
+
+The project is now called ModulIsing, with the subtitle In Theory (In Practice once it has been assessed and tested in an app). The README, the website, the social card, the diagram and the documents use the new name. The code keeps the old one while version 5 stays frozen: the files `maxwells_demon.py` and `mdemon.py`, the class `MaxwellsDemon`, the Lean namespace `MaxwellsDemon` and the repository address. Earlier entries below keep the name the project had then.
+
 ### 2026-12-19: conformance test covers every block count
 
 The 18 December entry said the conformance test covered every block-count class. Its 13 message lengths covered 7 of the 60 envelope block counts (5, 6, 7, 8, 11, 36 and 64). The test now adds one length for each other count, so every count from 5 to 64 blocks is checked: 80 checks instead of 27. A comment that gave a 23-byte message 9 blocks now says 6. PROOF_SKETCH.md now gives the per-block failure bound as 2^-302.46, rounded the safe way, as PROOF.md does. The code is unchanged; version 5 stays frozen.

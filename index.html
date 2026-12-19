@@ -144,7 +144,7 @@
 <div class="page">
 
 <header class="hero">
-  <h1>Maxwell's Demon</h1>
+  <h1>ModulIsing <span style="font-style:italic;font-weight:400">In Theory</span></h1>
   <p class="lede">A post-quantum encryption scheme built from scratch, on plain LWE, with an experimental Ising-automaton puzzle beside it.</p>
   <p class="status">Research prototype. Nobody outside the project has checked the design or the proofs yet. Please attack it, and do not protect real data with it.</p>
   <section class="questions" aria-labelledby="open-questions">
@@ -165,29 +165,29 @@
 </header>
 
 <figure class="box" aria-labelledby="box-caption">
-  <svg id="box" viewBox="0 0 1000 470" role="img" aria-label="The same ciphertext values as Maxwell's Demon reads them, clustered on four points (the earlier 2-bit encoding), and as anyone else sees them, spread around the circle."></svg>
-  <figcaption id="box-caption">Each dot is one value from a real run of the lattice encryption (the n = 512 prototype in experiments/), placed on a circle by its position modulo q. With the secret key, Maxwell's Demon strips the lattice noise and every value settles onto one of four points (the earlier 2-bit encoding; version 5 uses two, 45° and 225°). Without it, the same values are spread evenly around the circle.<button type="button" id="replay">Replay the sorting</button></figcaption>
+  <svg id="box" viewBox="0 0 1000 470" role="img" aria-label="The same ciphertext values as the receiver reads them, clustered on four points (the earlier 2-bit encoding), and as anyone else sees them, spread around the circle."></svg>
+  <figcaption id="box-caption">Each dot is one value from a real run of the lattice encryption (the n = 512 prototype in experiments/), placed on a circle by its position modulo q. With the secret key, the receiver strips the lattice noise and every value settles onto one of four points (the earlier 2-bit encoding; version 5 uses two, 45° and 225°). Without it, the same values are spread evenly around the circle.<button type="button" id="replay">Replay the sorting</button></figcaption>
 </figure>
 
 <main>
 <section aria-labelledby="how">
   <h2 id="how">How it works, step by step</h2>
-  <p class="column">A message travels from the sender to Maxwell's Demon in ten steps. A plain 1-bit encoding decides where each bit sits; a lattice problem keeps it secret; a pre-shared secret proves who is talking.</p>
+  <p class="column">A message travels from the sender to the receiver in ten steps. A plain 1-bit encoding decides where each bit sits; a lattice problem keeps it secret; a pre-shared secret proves who is talking.</p>
   <figure class="column" style="margin:1.5rem 0">
-    <a class="magnify" href="docs/system-model.png" target="_blank" rel="noopener"><img src="docs/system-model.png" width="3096" height="2110" style="width:100%;height:auto;border:1px solid #C6D0DA" alt="How a message travels in Maxwell's Demon version 5: setup once in person, the receiver's tagged one-time public key, the sender sealing and tagging, the receiver checking the outer tag before any lattice work, decrypting, checking and erasing; below, why it holds (plain LWE, one-time tags, the proof bound) and the puzzle experiment kept apart."><span class="lens" aria-hidden="true"></span></a>
+    <a class="magnify" href="docs/system-model.png" target="_blank" rel="noopener"><img src="docs/system-model.png" width="3096" height="2110" style="width:100%;height:auto;border:1px solid #C6D0DA" alt="How a message travels in ModulIsing version 5: setup once in person, the receiver's tagged one-time public key, the sender sealing and tagging, the receiver checking the outer tag before any lattice work, decrypting, checking and erasing; below, why it holds (plain LWE, one-time tags, the proof bound) and the puzzle experiment kept apart."><span class="lens" aria-hidden="true"></span></a>
     <figcaption>The whole scheme on one page: who does what, the rule that the outer tag is checked first, and why it holds. <span class="magnify-hint">Hover to magnify; click or tap to open it full size.</span></figcaption>
   </figure>
   <ol class="steps">
     <li><div><strong>Meet once.</strong> <span class="who">Both sides.</span> Take home the same block of randomness, made from CPU timing noise. It is only ever used to prove who is talking.</div></li>
-    <li class="demon"><div><strong>Fix the public matrix A.</strong> <span class="who">Maxwell's Demon.</span> Generate it once from physical noise and tag it with the pre-shared secret, so nobody can later swap in a matrix with a hidden trapdoor.</div></li>
-    <li class="demon"><div><strong>Make a one-time key.</strong> <span class="who">Maxwell's Demon.</span> Draw a small secret S and noise E, publish B = A·S + E, tag B with the pre-shared secret. S stays in locked memory.</div></li>
+    <li class="demon"><div><strong>Fix the public matrix A.</strong> <span class="who">Receiver.</span> Generate it once from physical noise and tag it with the pre-shared secret, so nobody can later swap in a matrix with a hidden trapdoor.</div></li>
+    <li class="demon"><div><strong>Make a one-time key.</strong> <span class="who">Receiver.</span> Draw a small secret S and noise E, publish B = A·S + E, tag B with the pre-shared secret. S stays in locked memory.</div></li>
     <li><div><strong>Check the tags.</strong> <span class="who">Sender.</span> A wrong tag on the key or on A means something was swapped in transit: stop.</div></li>
     <li><div><strong>Draw fresh key material K</strong> from timing noise and split it into bits. <span class="who">Sender.</span></div></li>
     <li><div><strong>Encode each bit:</strong> 0 at q/8, 1 at 5q/8 (45° and 225° on the circle), the standard 1-bit encoding. <span class="who">Sender.</span></div></li>
     <li><div><strong>Seal and tag.</strong> <span class="who">Sender.</span> Hide the bits in noisy lattice blocks, pad the message with K and add an inner tag, then tag the whole envelope with the pre-shared secret.</div></li>
-    <li class="demon"><div><strong>Check the outer tag first.</strong> <span class="who">Maxwell's Demon.</span> Anything that fails is never decrypted.</div></li>
-    <li class="demon"><div><strong>Sort the noise away.</strong> <span class="who">Maxwell's Demon.</span> With S, remove the lattice noise and read which half of the circle each value fell in: the boundaries sit at 135° and 315°. Recover K, remove the pad, check the inner tag.</div></li>
-    <li class="demon"><div><strong>Forget.</strong> <span class="who">Maxwell's Demon.</span> Deliver the message, then wipe S, K and the used pieces of the pre-shared secret from memory and disk. That key never answers again.</div></li>
+    <li class="demon"><div><strong>Check the outer tag first.</strong> <span class="who">Receiver.</span> Anything that fails is never decrypted.</div></li>
+    <li class="demon"><div><strong>Sort the noise away.</strong> <span class="who">Receiver.</span> With S, remove the lattice noise and read which half of the circle each value fell in: the boundaries sit at 135° and 315°. Recover K, remove the pad, check the inner tag.</div></li>
+    <li class="demon"><div><strong>Forget.</strong> <span class="who">Receiver.</span> Deliver the message, then wipe S, K and the used pieces of the pre-shared secret from memory and disk. That key never answers again.</div></li>
   </ol>
 </section>
 
@@ -261,15 +261,15 @@ python3 tests/test_conformance.py  # the code against the Lean model
 python3 tests/test_assess.py    # the randomness assessment and its gate
 python3 tests/memscan.py        # look for leftover secrets in memory</code></pre>
   <h3>Between two people</h3>
-  <p class="column">Meet once, then exchange two files per message over any channel. The receiver is Maxwell's Demon.</p>
+  <p class="column">Meet once, then exchange two files per message over any channel. </p>
 <pre><code># on each machine, once: measure the timing noise, store a calibration
-python3 mdemon.py assess --profile ~/maxwell
+python3 mdemon.py assess --profile ~/receiver
 
 # at the meeting, on the receiver's machine
-python3 mdemon.py setup --receiver ~/maxwell --sender /media/usb/sender
+python3 mdemon.py setup --receiver ~/receiver --sender /media/usb/sender
 
 # receiver: make a one-time key, then wait for the envelope
-python3 mdemon.py receive --profile ~/maxwell --key-out key.bin --envelope-in envelope.bin --out message.txt
+python3 mdemon.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
 
 # sender: seal the message with that key
 python3 mdemon.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin</code></pre>
@@ -449,7 +449,7 @@ function eaStep(c, L, Q, out, g0, g1) {
     el("rect", { x: ox, y: oy, width: ow, height: oh, rx: 14, fill: "none", stroke: C.ink, "stroke-width": 2 });
     Lay.walls.forEach(([x1, y1, x2, y2]) => el("line", { x1, y1, x2, y2, stroke: C.ink, "stroke-width": 2 }));
     el("text", { x: Lay.door[0], y: Lay.door[1], "text-anchor": "middle", "font-size": 15, fill: C.muted, "font-style": "italic" }, "door");
-    el("text", { x: Lay.t1[0], y: Lay.t1[1], "font-size": 19, "font-weight": 600, fill: C.ink }, "What Maxwell's Demon reads");
+    el("text", { x: Lay.t1[0], y: Lay.t1[1], "font-size": 19, "font-weight": 600, fill: C.ink }, "What the receiver reads");
     el("text", { x: Lay.t1[0], y: Lay.t1[1] + 22, "font-size": 15, fill: C.muted }, "with its secret key S");
     el("text", { x: Lay.t2[0], y: Lay.t2[1], "font-size": 19, "font-weight": 600, fill: C.ink }, "What everyone else sees");
     el("text", { x: Lay.t2[0], y: Lay.t2[1] + 22, "font-size": 15, fill: C.muted }, "the same ciphertext, without S");
