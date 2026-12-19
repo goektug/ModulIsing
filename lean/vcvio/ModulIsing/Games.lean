@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Stage1
-import MaxwellsDemon.Stage2
+import ModulIsing.Stage1
+import ModulIsing.Stage2
 
 /-!
-# Maxwell's Demon: the encryption game and its bound
+# ModulIsing: the encryption game and its bound
 
 This file joins the two stages into one statement about an attacker against the lattice layer of
 the scheme, the view that docs/PROOF.md reaches after its authentication and correctness hops
@@ -34,7 +34,7 @@ docs/PROOF.md sections 4, 5 and 7.2 cover them on paper.
 
 open OracleComp Matrix MeasureTheory
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 variable (q : ℕ) [NeZero q] (n ℓ η C K : ℕ) (κ : Fin K → Fin C)
 
@@ -247,4 +247,4 @@ theorem main_bound :
   rw [last, Measure.boolDist_comm]
   exact side true
 
-end MaxwellsDemon
+end ModulIsing

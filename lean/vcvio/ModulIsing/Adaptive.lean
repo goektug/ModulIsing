@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Games
+import ModulIsing.Games
 
 /-!
-# Maxwell's Demon: messages chosen adaptively
+# ModulIsing: messages chosen adaptively
 
 `Games.lean` lets the attacker choose every message at once after seeing the keys. Here it chooses
 the two messages for each block after seeing every earlier block, as an attacker who watches the
@@ -26,7 +26,7 @@ was drawn, so it is again uniform, whatever `β` is. This is proved by induction
 
 open OracleComp Matrix MeasureTheory
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 variable (q : ℕ) [NeZero q] (n ℓ η C K : ℕ) (κ : Fin K → Fin C)
 
@@ -217,4 +217,4 @@ theorem main_bound_adaptive :
   rw [last, Measure.boolDist_comm]
   exact side true
 
-end MaxwellsDemon
+end ModulIsing

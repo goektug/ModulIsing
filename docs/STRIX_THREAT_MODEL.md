@@ -24,8 +24,8 @@ Components, product versus tooling:
 
 | Component | Role | Status |
 | :--- | :--- | :--- |
-| `maxwells_demon.py` | The whole scheme: keys, envelopes, tags, opening, sealing, `PreShared` journal | Product. The primary target. |
-| `mdemon.py` | CLI: `assess`, `setup`, `receive`, `send`, `status`; profile file handling | Product. The entrypoint and the file/trust seams. |
+| `modulising.py` | The whole scheme: keys, envelopes, tags, opening, sealing, `PreShared` journal | Product. The primary target. |
+| `mising.py` | CLI: `assess`, `setup`, `receive`, `send`, `status`; profile file handling | Product. The entrypoint and the file/trust seams. |
 | `jitter.py` | Physical RNG: timing-difference samples, health tests, XOR-fold extraction | Product. Backs every secret. |
 | `entropy.py` | Per-machine SP 800-90B min-entropy assessment, seven estimators, fold selection | Product. Backs the RNG claim. |
 | `securemem.py` | `SecureBuffer`: mlocked, non-dumpable, memset-wiped and verified | Product. Backs the "secrets are wiped" claim. |
@@ -46,11 +46,11 @@ that attacker and something the receiver or sender trusts.
 
 | Boundary | Attacker-controlled side | Invariant that must hold | Enforcement |
 | :--- | :--- | :--- | :--- |
-| Envelope delivery to the receiver | Any party that can produce a file at the receiver's `--envelope-in` path | Only an envelope with a valid outer tag reaches any lattice work or yields plaintext | `maxwells_demon.py` `MaxwellsDemon.open`: parse, then per-key token bucket, then outer tag before decode |
+| Envelope delivery to the receiver | Any party that can produce a file at the receiver's `--envelope-in` path | Only an envelope with a valid outer tag reaches any lattice work or yields plaintext | `modulising.py` `ModulIsing.open`: parse, then per-key token bucket, then outer tag before decode |
 | One-time public key delivery to the sender | Anyone who can hand a `key.bin` to the sender | A `Bt` that is not authenticated by the setup key is refused, else a trapdoored key leaks the message | `Sender.seal`: `authenticate(chunk(j,0), ...)` then `tags_equal` before any sealing |
 | Public matrix `A` on disk | Anyone who can replace `public_A.npy` | A matrix whose tag fails is refused, so no hidden trapdoor | `load_public_matrix`: shape/dtype/range check then tag check |
 | Pre-shared key material | Both parties at setup; then the OS and filesystem | Each 48-byte chunk authenticates exactly one genuine tag, ever, including across crash and restart | `PreShared.reserve` writes the journal with `fsync` before use; `retire` zeroes memory and file |
-| Machine randomness | Anyone who can influence or synthesise the receiver's CPU timings | Every bit of `S`, `E`, `r`, `e1`, `e2`, `K` and tag keys is unpredictable | `jitter.fill_bits` health tests plus `entropy` calibration and the `gate()` re-check in `mdemon.py` |
+| Machine randomness | Anyone who can influence or synthesise the receiver's CPU timings | Every bit of `S`, `E`, `r`, `e1`, `e2`, `K` and tag keys is unpredictable | `jitter.fill_bits` health tests plus `entropy` calibration and the `gate()` re-check in `mising.py` |
 | Process memory | Anyone who can read a core dump, swap, or the Python heap after use | No secret survives in readable form after use | `securemem.SecureBuffer` mlock, `MADV_DONTDUMP`, `memset`, zero-verify |
 | Conversation numbering | The receiver and sender independently, plus crash timing | A number is never handed out twice and never used before its journal entry | Journal write-ahead, `next_free` skips used numbers, `retire` zeroes the chunk |
 
@@ -80,15 +80,15 @@ flowchart TB
     end
 
     subgraph RCV["Receiver box"]
-      R1[mdemon.py receive]
-      R2[MaxwellsDemon.open]
+      R1[mising.py receive]
+      R2[ModulIsing.open]
       R3[PreShared journal + chunks]
       R4[SecureBuffer]
       R5[jitter / entropy gate]
     end
 
     subgraph SND["Sender box"]
-      S1[mdemon.py send]
+      S1[mising.py send]
       S2[Sender.seal]
       S3[PreShared journal + chunks]
     end
@@ -123,7 +123,7 @@ Assumptions that the scheme itself rests on, and that a finding may attack:
 
 | Entrypoint | Attacker-reachable input | Closest control | Why it matters |
 | :--- | :--- | :--- | :--- |
-| `MaxwellsDemon.open` | Entire envelope bytes | `parse_envelope` bounds, token bucket, outer tag, inner tag | The only unauthenticated path into the receiver. Any break here is a confidentiality or integrity break. |
+| `ModulIsing.open` | Entire envelope bytes | `parse_envelope` bounds, token bucket, outer tag, inner tag | The only unauthenticated path into the receiver. Any break here is a confidentiality or integrity break. |
 | `parse_envelope` / `parse_key` | `nb`, `paylen`, `j`, packed values | Magic, version, exact-length, `nb` minimality, value `< Q` | Off-by-one or range gaps here decide whether bounds checks run before the tag. |
 | `Sender.seal` | `key_wire` bytes | `authenticate(chunk(j,0))` then `tags_equal` | A bypass lets a trapdoored public key recover plaintext at send time. |
 | `load_public_matrix` | `public_A.npy`, `public_A.tag` | Shape/dtype/range check then tag check | A trapdoored `A` breaks LWE for every conversation under it. |
@@ -134,7 +134,7 @@ Assumptions that the scheme itself rests on, and that a finding may attack:
 | `jitter.fill_bits` / `_raw_into` | Machine timing, `FOLD`, health cutoffs | RCT and APT tests, resample-then-fail-closed, spread XOR fold | Weak extraction or a fail-open health test yields predictable keys. |
 | `entropy.assess` / `check` | Sample data, stored `calibration.json` | Seven estimators, min over all, `H_FLOOR`, recompute cutoffs from stored `h` | An over-estimate or a fail-open gate lets a broken source make keys. |
 | `SecureBuffer` | Buffer size, `wipe`, `view` offsets | mlock, `MADV_DONTDUMP`, `memset`, zero-verify | A missed wipe or a stray Python copy contradicts an explicit claim in the scheme docstring. |
-| `mdemon.py` file handling | Profile paths, `--out`, `--key-out`, `.rejected` rename | `os.chmod 0o600` on some paths, `write_file` default `0o644` | Secrets written world-readable, or a plaintext message left where a stranger can read it. |
+| `mising.py` file handling | Profile paths, `--out`, `--key-out`, `.rejected` rename | `os.chmod 0o600` on some paths, `write_file` default `0o644` | Secrets written world-readable, or a plaintext message left where a stranger can read it. |
 
 Realistic attacker stories:
 
@@ -196,12 +196,12 @@ The threat model below was written by an earlier scan of this repository and is 
 
 #### Your two surfaces (in this order)
 
-1. **The public matrix A across its whole life.** Read public_matrix(), tag_public_matrix() and load_public_matrix() in maxwells_demon.py, and every call site in mdemon.py, example.py and tests/. Questions to settle, each with evidence:
+1. **The public matrix A across its whole life.** Read public_matrix(), tag_public_matrix() and load_public_matrix() in modulising.py, and every call site in mising.py, example.py and tests/. Questions to settle, each with evidence:
    - Do the two loaders check the same things (shape, dtype, sign, range)? Where they differ, which paths are reachable, by whom, and with what consequence?
    - Is the A that gets tagged always byte-identical to the A that is later used for keys and envelopes?
    - What happens with a crafted public_A.npy (wrong dtype, negative values, values >= Q, wrong shape, a pickled object, a truncated file) on each path?
    - Can an attacker under the threat model's assumptions end up with an A they chose being accepted as genuine?
-2. **The randomness gate.** Read jitter.py (fill_bits, health tests, folding), entropy.py (assess, check, load) and gate() in mdemon.py. Settle: can any path make secrets while the health tests or the calibration check have failed (fail open)? What does a tampered or missing calibration.json do? Does every secret-making command pass through gate()?
+2. **The randomness gate.** Read jitter.py (fill_bits, health tests, folding), entropy.py (assess, check, load) and gate() in mising.py. Settle: can any path make secrets while the health tests or the calibration check have failed (fail open)? What does a tampered or missing calibration.json do? Does every secret-making command pass through gate()?
 
 #### Closure
 

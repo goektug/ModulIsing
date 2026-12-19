@@ -3,12 +3,12 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Hops
+import ModulIsing.Hops
 import VCVio.OracleComp.SimSemantics.StateT.Measure
 import VCVio.OracleComp.EvalDist.PiSampling
 
 /-!
-# Maxwell's Demon: joining the hops to the lattice game, part 1
+# ModulIsing: joining the hops to the lattice game, part 1
 
 G2 (`game (statusOnly P) false true`) keeps more state than the attacker can ever see: the two
 ghost flags, the failure flags of the pool, and the randomness of conversation numbers already
@@ -31,7 +31,7 @@ open OracleSpec OracleComp
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
 variable {R Msg Obj Acc Key Out : Type} {N : ℕ} (P : Params R Msg Obj Acc Key Out)
 
@@ -301,4 +301,4 @@ theorem lazy_hide {Out' : Type} (P' : Params R Msg Obj Acc Key Out') (D : Fin N 
   refine evalDistEq_iff_evalDist_eq.mpr ?_
   simpa only [pure_bind, Prod.mk.eta, bind_pure] using h
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

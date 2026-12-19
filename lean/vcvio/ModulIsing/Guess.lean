@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.ChunkGame
+import ModulIsing.ChunkGame
 
 /-!
-# Maxwell's Demon: a guess of one chunk's honest object
+# ModulIsing: a guess of one chunk's honest object
 
 Step 3 of the forgery link (PROOF.md section 10), part 3b. `ChunkGame.forged_chunk_le` leaves the
 chance that the lazy game ends with a guess: a listed try on chunk `c` that carries the
@@ -32,9 +32,9 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
-open MaxwellsDemon.Forge
+open ModulIsing.Forge
 
 variable {p : ℕ}
 
@@ -378,4 +378,4 @@ theorem forged_chunk_bound [NeZero p] {fails : Acc → Fin N → ℕ} {M d : ℕ
     ⟨⟨hz, fun A' K₀ h => by simp [hnone] at h⟩, hz'⟩).trans (le_of_eq ?_)
   exact phi_of_none V _ c z hnone
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

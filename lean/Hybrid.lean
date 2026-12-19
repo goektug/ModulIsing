@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Maxwell's Demon: the hybrid lemma behind the 192 × C bound
+# ModulIsing: the hybrid lemma behind the 192 × C bound
 
 What this file proves, and what it does not.
 
@@ -19,7 +19,7 @@ Build: put this file in a Mathlib project (e.g. `lake new mdproof math`) and run
 or open it in VS Code with the Lean 4 extension. It must build with no errors and no `sorry`.
 -/
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 /-- Telescoping hybrid lemma. `p i` is the adversary's success probability in hybrid `i`. -/
 theorem hybrid_bound (p : ℕ → ℝ) (ε : ℝ) (N : ℕ)
@@ -54,4 +54,4 @@ theorem total_bound (q : ℝ) (p : ℕ → ℝ) (ε δ : ℝ) (C : ℕ)
   calc |q - p (192 * C)| ≤ |q - p 0| + |p 0 - p (192 * C)| := abs_sub_le _ _ _
     _ ≤ δ + ((192 * C : ℕ) : ℝ) * ε := add_le_add hop h2
 
-end MaxwellsDemon
+end ModulIsing

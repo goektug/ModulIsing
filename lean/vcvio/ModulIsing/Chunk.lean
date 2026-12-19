@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Post
+import ModulIsing.Post
 
 /-!
-# Maxwell's Demon: a forgery on one chunk, at the end of the lazy game
+# ModulIsing: a forgery on one chunk, at the end of the lazy game
 
 Step 3 of the forgery link (PROOF.md section 10), part 3a. At the end of the lazy game of
 `Post.lean`, chunk `c` has kept the polynomials `A` of its honest object and a witness key `K₀`;
@@ -30,9 +30,9 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
-open MaxwellsDemon.Forge
+open ModulIsing.Forge
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {Obj : Type} {N : ℕ}
 
@@ -144,4 +144,4 @@ theorem chunk_end_le {M d : ℕ} (hd1 : 1 ≤ d) (c : Fin N) (A : Fin 3 → (ZMo
         prEvent_or_le _ _ _
     _ ≤ _ := add_le_add (post_forge_le A (psi A K₀) _ B t' hB h0 hd) hq
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

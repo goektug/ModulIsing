@@ -8,7 +8,7 @@ import VCVio.OracleComp.SimSemantics.StateT.UntilBad
 import VCVio.OracleComp.ProbComp.Basic
 
 /-!
-# Maxwell's Demon: the authentication and correctness hops (PROOF.md sections 4 and 5)
+# ModulIsing: the authentication and correctness hops (PROOF.md sections 4 and 5)
 
 The attacker is any oracle computation `A`, adaptive, with its own coin flips. It can ask an
 honest party to make an object for a message of its choice under a conversation number of its
@@ -46,7 +46,7 @@ before the tag check (`gate`: rate limits, failure caps, retired numbers). Then:
 * `hops`: G0 and G2 differ by at most `Pr[forged] + N · δ`; `hops_status` for the protocol's
   instance, where delivery shows its status only.
 
-**What is not checked here.** That `maxwells_demon.py` implements this model (docs/PROOF_TO_CODE.md
+**What is not checked here.** That `modulising.py` implements this model (docs/PROOF_TO_CODE.md
 traces it). The abstract `enc`, `verify`, `gate`, `count`, `read` and `retire` stand for the code's
 functions: the results hold for every choice of them, so any accounting rule works as long as both
 games use it. The bound on `Pr[forged]` (`Tag.lean` counts it for one chunk; that the attacker's
@@ -56,14 +56,14 @@ number (`retire`), as the code erases the key after the first envelope that pass
 decrypts or not; `gate` refuses a retired number, so a replay is refused. The sender's check of
 offered public keys has the same shape, with keys as the objects.
 
-Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Hops.lean`.
+Build (inside the VCVio clone): `lake env lean ModulIsing/Hops.lean`.
 -/
 
 open OracleSpec OracleComp
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
 /-! ## Handlers that draw nothing themselves -/
 
@@ -365,6 +365,6 @@ theorem hops_status {α : Type} (A : OracleComp (Spec N Msg Obj Unit) α) (acc0 
           N * δ :=
   hops (statusOnly P) A acc0 sample E hδ
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops
 
 end

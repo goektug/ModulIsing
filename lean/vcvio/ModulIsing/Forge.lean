@@ -3,12 +3,12 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Tag
+import ModulIsing.Tag
 import VCVio.OracleComp.Constructions.SampleableType.Measure
 import VCVio.OracleComp.Constructions.UniformPreimage
 
 /-!
-# Maxwell's Demon: the forgery bound as a probability
+# ModulIsing: the forgery bound as a probability
 
 `Tag.lean` counts keys: of the `p⁶` keys of one chunk (three lanes of `(k, s)`), at most
 `p³ · Q · d³` accept one of `Q` tries that depend only on the three genuine tags
@@ -39,15 +39,15 @@ this keeps the joint law):
 This is the first step of the forgery link (PROOF.md section 10): the next steps show that in the
 game `G1` the attacker's tries on a chunk depend on that chunk's key only through its genuine tags.
 
-Build (inside the VCVio clone): `lake build MaxwellsDemon`.
+Build (inside the VCVio clone): `lake build ModulIsing`.
 -/
 
 open Polynomial
 open scoped ENNReal
 
-namespace MaxwellsDemon.Forge
+namespace ModulIsing.Forge
 
-open MaxwellsDemon.Tag
+open ModulIsing.Tag
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
 
@@ -359,4 +359,4 @@ theorem post_forge_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X]) (τ : Fin 3 → ZM
     exact Finset.mem_filter.2 ⟨Finset.mem_univ _, funext (Finset.mem_filter.1 hKr).2⟩
   exact ENNReal.div_le_div (Nat.cast_le.mpr hnum) (Nat.cast_le.mpr hden)
 
-end MaxwellsDemon.Forge
+end ModulIsing.Forge

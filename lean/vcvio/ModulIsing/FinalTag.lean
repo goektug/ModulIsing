@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Final
-import MaxwellsDemon.Forged
+import ModulIsing.Final
+import ModulIsing.Forged
 
 /-!
-# Maxwell's Demon: the whole argument with the tag bound
+# ModulIsing: the whole argument with the tag bound
 
 Step 4 of the forgery link (PROOF.md section 10), second part. `final` leaves the probability of a
 forgery in each world. Here the protocol's tag is the three-lane polynomial tag: the pre-shared
@@ -26,7 +26,7 @@ open scoped Polynomial ENNReal
 
 noncomputable section
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 variable (q : ℕ) [NeZero q] (n ℓ η C K : ℕ) (κ : Fin K → Fin C) (NB : ℕ)
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
@@ -141,4 +141,4 @@ theorem final_tag (hκ : ∀ j b, κ (pr.slot j b) = j) (hinj : ∀ j, Function.
   refine (final q n ℓ η C K κ NB pr atk acc0 (DKu p C) fl hκ hinj hδ).trans ?_
   exact add_le_add (add_le_add (add_le_add le_rfl h2) le_rfl) le_rfl
 
-end MaxwellsDemon
+end ModulIsing

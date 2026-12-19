@@ -8,13 +8,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ModulIsing: In Theory">
 <meta property="og:description" content="Post-quantum lattice encryption built from scratch, and an open question on the Frustrated Ising automaton.">
-<meta property="og:url" content="https://goektug.github.io/maxwells-demon/">
-<meta property="og:image" content="https://goektug.github.io/maxwells-demon/docs/social-card.png">
+<meta property="og:url" content="https://goektug.github.io/modulising/">
+<meta property="og:image" content="https://goektug.github.io/modulising/docs/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ModulIsing, In Theory: title beside a striped 100 by 100 frame of the Equation Automata lattice in yellow and purple.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://goektug.github.io/maxwells-demon/docs/social-card.png">
+<meta name="twitter:image" content="https://goektug.github.io/modulising/docs/social-card.png">
 <meta name="description" content="A post-quantum encryption scheme built from scratch, on plain LWE, with an experimental Ising-automaton puzzle beside it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,10 +154,10 @@
       <li><strong>Key reuse.</strong> A key reused for many envelopes will get the Fujisaki–Okamoto transform with SHA-3/SHAKE, so that crafted ciphertexts reveal nothing even if the pre-shared key leaks (<a href="docs/V6B_ARGUMENT.md">docs/V6B_ARGUMENT.md</a>). Which variant fits plain LWE with one bit per coefficient best: implicit or explicit rejection, and which inputs to hash?</li>
       <li><strong>The proof.</strong> Many conversations share one public matrix, and the proven loss is 192 times the number of conversations. Can that bound be tightened?</li>
     </ol>
-    <p>Answers, pointers to papers and attacks are welcome as <a href="https://github.com/goektug/maxwells-demon/issues">issues on GitHub</a>.</p>
+    <p>Answers, pointers to papers and attacks are welcome as <a href="https://github.com/goektug/modulising/issues">issues on GitHub</a>.</p>
   </section>
   <ul class="links">
-    <li><a href="https://github.com/goektug/maxwells-demon">Source code on GitHub</a></li>
+    <li><a href="https://github.com/goektug/modulising">Source code on GitHub</a></li>
     <li><a href="docs/textbook.pdf">Read the textbook (PDF)</a></li>
     <li><a href="#automaton">The automaton experiment</a></li>
     <li><a href="#run">Run it</a></li>
@@ -242,7 +242,7 @@
       <tr><th>Proofs</th><td>confidentiality from decision-LWE with an explicit bound; active attackers reduced to it by one-time tags</td></tr>
       <tr><th>Forging a tag</th><td>at most 2<sup>−139.2</sup> per attempt for the largest envelope, against any computer; at most 2<sup>−122.2</sup> over a key's life</td></tr>
       <tr><th>Decryption failure</th><td>at most 2<sup>−296.46</sup> per envelope, computed exactly, and always detected</td></tr>
-      <tr><th>Randomness</th><td>measured on each machine by <code>mdemon.py assess</code>; 0.82 to 0.85 bits per raw bit on the test machine, about what a perfect coin scores on the same estimators; δ ≤ 2<sup>−73</sup> per conversation at the calibrated fold; 188 of 188 NIST SP 800-22 sub-tests passed</td></tr>
+      <tr><th>Randomness</th><td>measured on each machine by <code>mising.py assess</code>; 0.82 to 0.85 bits per raw bit on the test machine, about what a perfect coin scores on the same estimators; δ ≤ 2<sup>−73</sup> per conversation at the calibrated fold; 188 of 188 NIST SP 800-22 sub-tests passed</td></tr>
       <tr><th>Sizes</th><td>public key 147,493 bytes; envelope 6.8 to 87 kB; public matrix 1.2 MB</td></tr>
       <tr><th>Speed</th><td>one-time key 7 s (physical randomness is slow); sealing 1 to 5 s; rejecting a junk envelope 27 to 333 ms</td></tr>
     </tbody>
@@ -253,7 +253,7 @@
   <h2 id="run">Run it</h2>
   <p class="column">Linux, Python 3.10 or newer and numpy. Locking memory needs root or a raised <code>ulimit -l</code>.</p>
 <pre><code>pip install numpy
-python3 mdemon.py assess --profile demo   # once per machine: measure its randomness
+python3 mising.py assess --profile demo   # once per machine: measure its randomness
 python3 example.py              # one conversation; the first run builds the public matrix
 python3 tests/test_attacks.py   # the attack, robustness and memory checks
 python3 tests/test_tags.py      # tags against an independent implementation
@@ -263,23 +263,23 @@ python3 tests/memscan.py        # look for leftover secrets in memory</code></pr
   <h3>Between two people</h3>
   <p class="column">Meet once, then exchange two files per message over any channel. </p>
 <pre><code># on each machine, once: measure the timing noise, store a calibration
-python3 mdemon.py assess --profile ~/receiver
+python3 mising.py assess --profile ~/receiver
 
 # at the meeting, on the receiver's machine
-python3 mdemon.py setup --receiver ~/receiver --sender /media/usb/sender
+python3 mising.py setup --receiver ~/receiver --sender /media/usb/sender
 
 # receiver: make a one-time key, then wait for the envelope
-python3 mdemon.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
+python3 mising.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
 
 # sender: seal the message with that key
-python3 mdemon.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin</code></pre>
+python3 mising.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin</code></pre>
   <p class="column">Only <code>key.bin</code> and <code>envelope.bin</code> travel. The pre-shared secret moves once, in person, and the journal never leaves its machine. The README has the full rules.</p>
   <p class="column">It is meant against <em>harvest now, decrypt later</em>: traffic recorded today should stay confidential against a later quantum attacker who never held the pre-shared key, as long as LWE is hard at these parameters. Only the contents are protected: when messages are sent and roughly how large they are stays visible to anyone recording. The proofs for this are written but not yet checked by anyone outside the project. The key exchange itself is outside the scheme: done in person, by QR code from the server's own screen, or generated there like an API key without crossing the network, it leaves nothing to record.</p>
   <h3>What is in the repository</h3>
   <table>
     <tbody>
-      <tr><td><code>mdemon.py</code></td><td>command-line tool: assess, setup, receive, send, status</td></tr>
-      <tr><td><code>maxwells_demon.py</code></td><td>the scheme</td></tr>
+      <tr><td><code>mising.py</code></td><td>command-line tool: assess, setup, receive, send, status</td></tr>
+      <tr><td><code>modulising.py</code></td><td>the scheme</td></tr>
       <tr><td><code>securemem.py</code></td><td>locked memory that is wiped after use</td></tr>
       <tr><td><code>jitter.py</code></td><td>physical randomness and its health tests</td></tr>
       <tr><td><code>entropy.py</code></td><td>per-machine entropy assessment and the gate before every key</td></tr>

@@ -20,7 +20,7 @@ CONV = 2000
 
 
 def child():
-    import maxwells_demon as d
+    import modulising as d
     psk = d.PreShared(PSK, JOURNAL)
     order = list(range(psk.capacity)); random.shuffle(order)
     for j in order:
@@ -58,7 +58,7 @@ def main():
     ap.add_argument("child", nargs="?"); a = ap.parse_args()
     if a.child == "child":
         return child()
-    import maxwells_demon as d
+    import modulising as d
     sys.path.insert(0, os.path.join(os.getcwd(), "tests")); import calibrate_here; calibrate_here.ensure()
     kills = 0; failures = 0; t0 = time.time(); rounds = 0
     template = "crash_test_template_psk.bin"                # made once from the jitter source, copied per round

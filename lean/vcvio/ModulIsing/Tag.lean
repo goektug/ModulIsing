@@ -8,7 +8,7 @@ module
 public import Mathlib
 
 /-!
-# Maxwell's Demon: the tag bound of PROOF.md (assumption A4), by counting
+# ModulIsing: the tag bound of PROOF.md (assumption A4), by counting
 
 Each tag lane is a polynomial-evaluation tag over `ZMod p` (in the code `p = 2^61 − 1`, a Mersenne
 prime; its primality is not checked here). A lane key is a pair `(k, s)` of field elements, used
@@ -37,14 +37,14 @@ object, its tag and `i` rejections. That the code's encoding of an object gives 
 (distinct objects give distinct polynomials, without constant term, of degree at most `L + 2`) is
 argued on paper, not checked here.
 
-Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Tag.lean`.
+Build (inside the VCVio clone): `lake env lean ModulIsing/Tag.lean`.
 -/
 
 public section
 
 open Polynomial
 
-namespace MaxwellsDemon.Tag
+namespace ModulIsing.Tag
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
 
@@ -218,4 +218,4 @@ theorem card_adaptive3_le {Q d : ℕ} (A : Fin 3 → (ZMod p)[X])
           card_tries3_le A τ (B τ) (t' τ) (hB τ) (h0 τ) (hd τ)
     _ = p ^ 3 * (Q * d ^ 3) := by simp
 
-end MaxwellsDemon.Tag
+end ModulIsing.Tag

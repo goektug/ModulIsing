@@ -7,7 +7,7 @@ Authors: Göktuğ İslamoğlu
 import VCVio.CryptoFoundations.HardnessAssumptions.NoisyLearning
 
 /-!
-# Maxwell's Demon: the two LWE problems of the proof
+# ModulIsing: the two LWE problems of the proof
 
 First file of the machine-checked proof planned in docs/PROOF.md, section 10.
 
@@ -28,12 +28,12 @@ Nothing here says either problem is hard; that stays an assumption of the main t
 The non-degeneracy lemmas only rule out the trivial case in which real and uniform samples have
 disjoint supports.
 
-Build (inside the VCVio clone): `lake env lean MaxwellsDemon/LWE.lean`.
+Build (inside the VCVio clone): `lake env lean ModulIsing/LWE.lean`.
 -/
 
 open OracleComp Matrix
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 variable (q : ℕ) [NeZero q]
 
@@ -90,4 +90,4 @@ theorem blockProblem_support_subset (n ℓ η : ℕ) :
 abbrev mdRow := rowProblem 3329 768 2
 abbrev mdBlock := blockProblem 3329 768 128 2
 
-end MaxwellsDemon
+end ModulIsing

@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Stage1
+import ModulIsing.Stage1
 
 /-!
-# Maxwell's Demon, stage 2: the ciphertext blocks become uniform
+# ModulIsing, stage 2: the ciphertext blocks become uniform
 
 Section 7 of docs/PROOF.md, machine-checked. After stage 1 every public key `Bt` is uniform and
 independent of `A` and of the other keys. Each ciphertext block uses one key and its own fresh
@@ -29,7 +29,7 @@ everything else the attacker sees.
 
 open OracleComp Matrix MeasureTheory
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 variable (q : ℕ) [NeZero q] (n ℓ η C K : ℕ) (κ : Fin K → Fin C)
 
@@ -182,4 +182,4 @@ theorem stage2 (adv : BlocksView q n ℓ C K → ProbComp Bool) :
   rw [NoisyLearning.advantage_eq_boolDist, (sim2_real q n ℓ η C K κ k adv).evalDist_eq,
     (sim2_unif q n ℓ η C K κ k adv).evalDist_eq]
 
-end MaxwellsDemon
+end ModulIsing

@@ -48,7 +48,7 @@ of one key says nothing about another. A union bound over keys and tries gives Î
   after it; that difference depends on public data only.
 - **Memory and disk.** Keys live in locked memory that is wiped after use (checked by the memory tests), and used
   chunks are zeroed on disk. An attacker who reads memory or the disk while a key is live is outside the model.
-- **The application's output.** `mdemon.py` prints its own messages around these results; they are built from the
+- **The application's output.** `mising.py` prints its own messages around these results; they are built from the
   same refusals and add no key-dependent information. A future change that reports why a tag failed would break
   this file's argument.
 

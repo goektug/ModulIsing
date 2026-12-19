@@ -10,7 +10,7 @@ every key, pad and noise value still comes from the jitter source as in normal u
 import os, sys, time, platform
 import numpy as np
 sys.path.insert(0, os.getcwd())
-import maxwells_demon as d
+import modulising as d
 from securemem import secure_array
 
 TRIES = int(sys.argv[1]) if len(sys.argv) > 1 else 200
@@ -21,13 +21,13 @@ np.save("public_A.npy", np.random.default_rng().integers(0, d.Q, (d.N, d.N)).ast
 A = d.public_matrix()
 d.make_preshared("psk_m.bin", 8)
 import shutil; shutil.copy("psk_m.bin", "psk_s.bin")
-maxwell = d.MaxwellsDemon(A, d.PreShared("psk_m.bin", "journal_m.txt"))
+receiver = d.ModulIsing(A, d.PreShared("psk_m.bin", "journal_m.txt"))
 sender = d.Sender(A, d.PreShared("psk_s.bin", "journal_s.txt"))
 d.MAX_FAIL = d.FAIL_BURST = 10 ** 9                                   # keep the key alive while junk is timed (the proposed change)
 
 
 def envelope(j, size):
-    kw = maxwell.new_key(j)
+    kw = receiver.new_key(j)
     m, b = secure_array(np.uint8, (size,)); m[:] = 7
     t0 = time.perf_counter(); env = sender.seal(kw, m); t_seal = time.perf_counter() - t0
     b.wipe()
@@ -45,11 +45,11 @@ for j, size, label in ((1, 8, "smallest envelope (8-byte message)"), (2, d.MAX_B
     junk = junk_from(env)
     t0 = time.perf_counter()
     for _ in range(TRIES):
-        ok, _buf = maxwell.open(junk)
+        ok, _buf = receiver.open(junk)
         assert not ok
     t_junk = (time.perf_counter() - t0) / TRIES
-    fails = maxwell.keys[j]["fails"]
-    t0 = time.perf_counter(); ok, buf = maxwell.open(env); t_open = time.perf_counter() - t0
+    fails = receiver.keys[j]["fails"]
+    t0 = time.perf_counter(); ok, buf = receiver.open(env); t_open = time.perf_counter() - t0
     assert ok; buf.wipe()
     rows.append((label, len(env), t_junk, t_open, t_seal, fails))
 

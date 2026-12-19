@@ -24,7 +24,7 @@ The scheme, the command-line tool and the tests need only numpy. The research co
 ## Try it in one minute
 
 ```bash
-python3 mdemon.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
+python3 mising.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
 python3 example.py            # one complete conversation on one machine
 python3 tests/test_attacks.py # attack, robustness and memory checks (a few minutes)
 python3 tests/test_tags.py    # tags against an independent implementation (about 20 seconds)
@@ -36,12 +36,12 @@ The first run generates the public matrix from physical noise, which takes about
 
 ## How to use it between two people
 
-The command-line tool `mdemon.py` does everything. Keys and envelopes are ordinary files that you move over any channel: e-mail, chat, a USB stick. Each person keeps a **profile**: a folder holding `psk.bin` (the pre-shared secret), `journal.txt` (which conversations are used up), `public_A.npy`, `public_A.tag` and `calibration.json` (this machine's randomness assessment).
+The command-line tool `mising.py` does everything. Keys and envelopes are ordinary files that you move over any channel: e-mail, chat, a USB stick. Each person keeps a **profile**: a folder holding `psk.bin` (the pre-shared secret), `journal.txt` (which conversations are used up), `public_A.npy`, `public_A.tag` and `calibration.json` (this machine's randomness assessment).
 
 ### 0. Assess each machine, once
 
 ```bash
-python3 mdemon.py assess --profile ~/maxwell
+python3 mising.py assess --profile ~/receiver
 ```
 
 This measures the machine's timing noise for about 40 seconds. It then prints the min-entropy, the health-test cutoffs, and the bound δ with its margin for each XOR fold, and saves the calibration. A machine that cannot reach δ ≤ 2^-64 per conversation is refused. If you ran NIST's `ea_non_iid` tool on this machine, add `--nist <its result>` and the lower value is used. Before every key, the tool re-measures the source and refuses if it has degraded. Run it on hardware you control: no statistical test can detect a source that is deterministic but looks random, such as a hypervisor that synthesizes timings.
@@ -53,17 +53,17 @@ How the measured entropy sets the fold, with a table: [RANDOMNESS.md](RANDOMNESS
 On the receiver's machine, after `assess`:
 
 ```bash
-python3 mdemon.py setup --receiver ~/maxwell --sender /media/usb/sender --conversations 1000
+python3 mising.py setup --receiver ~/receiver --sender /media/usb/sender --conversations 1000
 ```
 
-This takes a few minutes. The receiver keeps `~/maxwell`; the sender takes the `sender` folder home on the USB stick and copies it to their machine, then runs `python3 mdemon.py assess --profile ~/sender` there. 1,000 conversations need 96 kB of pre-shared secret.
+This takes a few minutes. The receiver keeps `~/receiver`; the sender takes the `sender` folder home on the USB stick and copies it to their machine, then runs `python3 mising.py assess --profile ~/sender` there. 1,000 conversations need 96 kB of pre-shared secret.
 
 ### 2. Send a message
 
 The receiver starts waiting:
 
 ```bash
-python3 mdemon.py receive --profile ~/maxwell --key-out key.bin --envelope-in envelope.bin --out message.txt
+python3 mising.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
 ```
 
 It writes a one-time public key to `key.bin` (147 kB) and waits up to an hour. Send `key.bin` to the sender over any channel.
@@ -71,7 +71,7 @@ It writes a one-time public key to `key.bin` (147 kB) and waits up to an hour. S
 The sender seals the message:
 
 ```bash
-python3 mdemon.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin
+python3 mising.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin
 ```
 
 Send `envelope.bin` back and place it where the receiver is waiting. The receiver's terminal prints `Delivered`, the message is in `message.txt`, and the one-time key is wiped. A message can be up to 952 bytes; `--message "text"` also works for short notes.
@@ -79,7 +79,7 @@ Send `envelope.bin` back and place it where the receiver is waiting. The receive
 ### 3. Check what is left
 
 ```bash
-python3 mdemon.py status --profile ~/maxwell
+python3 mising.py status --profile ~/receiver
 ```
 
 When the conversations run out, meet again and run `setup` with fresh folders.
@@ -106,11 +106,11 @@ When the conversations run out, meet again and run `setup` with fresh folders.
 ## Using it as a library
 
 ```python
-import entropy, maxwells_demon as md
-entropy.use_profile("profile")              # this machine's calibration (mdemon.py assess); without it, no secrets are made
+import entropy, modulising as md
+entropy.use_profile("profile")              # this machine's calibration (mising.py assess); without it, no secrets are made
 psk = md.PreShared("psk.bin", "journal.txt")
 A = md.load_public_matrix("public_A.npy", "public_A.tag", psk)
-maxwell = md.MaxwellsDemon(A, psk)          # receiver: new_key(j), open(envelope)
+receiver = md.ModulIsing(A, psk)          # receiver: new_key(j), open(envelope)
 sender = md.Sender(A, psk)                  # sender:   seal(key, message)
 ```
 
@@ -125,7 +125,7 @@ Messages go in and come out as numpy views on locked memory (`securemem.SecureBu
 | Security proofs | IND-CPA from decision-LWE with an explicit bound; active attacker reduced to it via one-time tags (textbook, Section 7) |
 | Forging a tag | at most 2^-127.9 per attempt (public matrix), 2^-136.9 (public key), 2^-139.2 (largest envelope), any computer; at most 2^-122.2 over a key's life |
 | Decryption failure | at most 2^-296.46 per envelope, computed exactly, and detected |
-| Randomness | measured per machine by `mdemon.py assess`; test machine 0.82–0.85 bits per raw bit, about what a perfect coin scores on these estimators; fold 32 gives δ ≤ 2^-73 per conversation; 188/188 NIST SP 800-22 sub-tests |
+| Randomness | measured per machine by `mising.py assess`; test machine 0.82–0.85 bits per raw bit, about what a perfect coin scores on these estimators; fold 32 gives δ ≤ 2^-73 per conversation; 188/188 NIST SP 800-22 sub-tests |
 | Test suites | 24/24 attack checks, 12/12 tag cross-checks, 24/24 assessment checks; 0 copies of secrets found in memory |
 | Sizes | public key 147,493 bytes; envelope 6.8–87 kB (messages up to 952 bytes); public matrix 1.2 MB |
 

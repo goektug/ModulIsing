@@ -1,8 +1,8 @@
-"""Maxwell's Demon box, wire format version 5 (docs/SPEC.md): robust protocol, secrets kept in locked memory and wiped after use.
+"""ModulIsing box, wire format version 5 (docs/SPEC.md): robust protocol, secrets kept in locked memory and wiped after use.
 
 Changes from version 2:
   * Wire format with strict parsing: magic, version, sizes and value ranges are checked before anything else.
-  * Maxwell's Demon checks the sender's authenticator BEFORE decrypting. Junk envelopes no longer burn the key; a key
+  * The receiver checks the sender's authenticator BEFORE decrypting. Junk envelopes no longer burn the key; a key
     is erased after the first genuine envelope, after MAX_FAIL rejected ones, or after KEY_TTL seconds.
     (Version 5, 10 Dec 2026: failed tags are rate-limited per key, FAIL_BURST at once and FAIL_RATE per second after
     that; envelopes over the limit are dropped before the tag check, cost almost nothing and do not touch the key.
@@ -161,7 +161,7 @@ def public_matrix(path="public_A.npy", reuse=False):
     import jitter
     if not jitter.CONFIGURED:
         raise jitter.NotCalibrated("no calibration has been applied on this machine, so the public matrix is not "
-                                   "made: run 'mdemon.py assess' and entropy.use_profile(<folder>) first")
+                                   "made: run 'mising.py assess' and entropy.use_profile(<folder>) first")
     need, out = N * N, []
     while need > 0:
         raw = jitter.bits(12 * (need + need // 4 + 64)).reshape(-1, 12).astype(np.int64) @ (1 << np.arange(12))
@@ -362,7 +362,7 @@ def halves_to_bytes(w_i64, out_u8):
         ba.wipe()
 
 # ---------------------------------------------------------------- the two parties
-class MaxwellsDemon:
+class ModulIsing:
     def __init__(self, A, psk: PreShared):
         self.A, self.psk, self.keys = A, psk, {}
         self.erasures = []                                  # verification results of every wipe

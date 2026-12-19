@@ -44,7 +44,7 @@ def stuck(d):
 
 # ---------------------------------------------------------------- 0. no secrets before a calibration
 print("0. Before any calibration")
-import maxwells_demon as md
+import modulising as md
 tmp = tempfile.mkdtemp()
 def raises(fn, exc):
     try:

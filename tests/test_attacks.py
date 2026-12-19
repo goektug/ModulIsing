@@ -1,15 +1,15 @@
-"""Attacks, robustness tests and a memory scan for the Maxwell's Demon box."""
+"""Attacks, robustness tests and a memory scan for the ModulIsing box."""
 import os, gc, re, shutil, sys, time, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); os.chdir(ROOT)
-import maxwells_demon as d
+import modulising as d
 from securemem import secure_array, SecureBuffer
 sys.path.insert(0, os.path.join(ROOT, "tests")); import calibrate_here; calibrate_here.ensure()
 
-for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "journal_sender.txt.keyfail", "journal_maxwell.txt.lock", "journal_sender.txt.lock"):
+for f in ("psk_receiver.bin", "psk_sender.bin", "journal_receiver.txt", "journal_sender.txt", "journal_sender.txt.keyfail", "journal_receiver.txt.lock", "journal_sender.txt.lock"):
     if os.path.exists(f): os.remove(f)
-d.make_preshared("psk_maxwell.bin", 200); shutil.copy("psk_maxwell.bin", "psk_sender.bin")
+d.make_preshared("psk_receiver.bin", 200); shutil.copy("psk_receiver.bin", "psk_sender.bin")
 A = d.public_matrix(reuse=True)
-maxwell = d.MaxwellsDemon(A, d.PreShared("psk_maxwell.bin", "journal_maxwell.txt"))
+receiver = d.ModulIsing(A, d.PreShared("psk_receiver.bin", "journal_receiver.txt"))
 sender = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))
 results = []
 
@@ -28,12 +28,12 @@ def opened_ok(res, text):
 text = b"meet at the critical circle, radius sqrt(2)-1"
 j = 0
 def conv():
-    global j; j += 1; return j, maxwell.new_key(j)
+    global j; j += 1; return j, receiver.new_key(j)
 
 print("honest use")
 oks = 0
 for _ in range(3):
-    jj, kw = conv(); m, b = secret_message(text); oks += opened_ok(maxwell.open(sender.seal(kw, m)), text); b.wipe()
+    jj, kw = conv(); m, b = secret_message(text); oks += opened_ok(receiver.open(sender.seal(kw, m)), text); b.wipe()
 report("3 conversations delivered", oks == 3)
 
 print("active attacks")
@@ -42,23 +42,23 @@ for i in range(1024):                                      # the version-1 attac
     u = np.zeros(d.N, dtype=np.int64); u[i % d.N] = d.Q // 5
     nbj = -(-(1 + d.TAG + d.LANE_KEY) // d.BLOCK_BYTES)       # smallest well-formed block count for a 1-byte payload
     body = d._env_header(jj, nbj, 1) + d.pack12(np.concatenate([np.tile(u, (nbj, 1)), np.zeros((nbj, d.ELL), int)], 1)) + bytes(1 + d.TAG)
-    answered += maxwell.open(body + os.urandom(d.TAG))[0]
-checked = maxwell.keys[jj]["fails"] if jj in maxwell.keys else -1
+    answered += receiver.open(body + os.urandom(d.TAG))[0]
+checked = receiver.keys[jj]["fails"] if jj in receiver.keys else -1
 allowed = d.FAIL_BURST + int((time.monotonic() - t_start) * d.FAIL_RATE) + 1   # the bucket refills while the loop runs
 report("chosen-ciphertext key recovery (1,024 crafted envelopes)", answered == 0 and 0 < checked <= allowed,
        f"{answered} decrypted; {checked} tag checks (at most {allowed} for this run's duration), the rest dropped by the per-key rate limit")
 time.sleep(1.2 / d.FAIL_RATE)                              # one token refills: the genuine envelope gets through
 m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
-report("rate limit does not lock out the genuine envelope (after the flood)", opened_ok(maxwell.open(env), text))
+report("rate limit does not lock out the genuine envelope (after the flood)", opened_ok(receiver.open(env), text))
 old = (d.MAX_FAIL, d.FAIL_BURST); d.MAX_FAIL, d.FAIL_BURST = 3, 100
 jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
-for x in (1, 2, 4): maxwell.open(env[:-1] + bytes([env[-1] ^ x]))
-report("lifetime cap: the key is erased after MAX_FAIL failed tags", jj not in maxwell.keys)
+for x in (1, 2, 4): receiver.open(env[:-1] + bytes([env[-1] ^ x]))
+report("lifetime cap: the key is erased after MAX_FAIL failed tags", jj not in receiver.keys)
 d.MAX_FAIL, d.FAIL_BURST = old
 
 jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
-for _ in range(3): maxwell.open(env[:-1] + bytes([env[-1] ^ 1]))
-report("junk no longer burns the key (3 bad envelopes, then the genuine one)", opened_ok(maxwell.open(env), text))
+for _ in range(3): receiver.open(env[:-1] + bytes([env[-1] ^ 1]))
+report("junk no longer burns the key (3 bad envelopes, then the genuine one)", opened_ok(receiver.open(env), text))
 
 hl = len(d._env_header(0, 0, 0))
 def edit_number(e, idx, delta):
@@ -75,8 +75,8 @@ mutations = {
 }
 for name, f in mutations.items():
     jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
-    rejected = not maxwell.open(f(env))[0]
-    report(f"tamper: {name}", rejected and opened_ok(maxwell.open(env), text), "rejected; genuine envelope still delivered")
+    rejected = not receiver.open(f(env))[0]
+    report(f"tamper: {name}", rejected and opened_ok(receiver.open(env), text), "rejected; genuine envelope still delivered")
 
 # Lemma 4.1 (PROOF.md): a rejection is decided before any lattice work and never reads the secret key.
 # The key's S is replaced by a guard that raises if anything touches it; every tampered envelope must
@@ -87,18 +87,18 @@ class _Guard:
 untouched = 0
 for name, f in mutations.items():
     jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
-    real = maxwell.keys[jj]["St"]; maxwell.keys[jj]["St"] = _Guard()
+    real = receiver.keys[jj]["St"]; receiver.keys[jj]["St"] = _Guard()
     try:
-        ok = not maxwell.open(f(env))[0]
+        ok = not receiver.open(f(env))[0]
     except RuntimeError:
         ok = False
-    maxwell.keys[jj]["St"] = real
-    untouched += ok and opened_ok(maxwell.open(env), text)
+    receiver.keys[jj]["St"] = real
+    untouched += ok and opened_ok(receiver.open(env), text)
 report("tampered envelopes are rejected without reading the secret key (Lemma 4.1)",
        untouched == len(mutations), f"{untouched} of {len(mutations)}")
 
-jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe(); maxwell.open(env)[1].wipe()
-report("replay a delivered envelope", not maxwell.open(env)[0])
+jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe(); receiver.open(env)[1].wipe()
+report("replay a delivered envelope", not receiver.open(env)[0])
 
 jj, kw = conv(); kw_mitm = kw
 St_att, bs = secure_array(np.int64, (d.ELL, d.N)); d.small_into(St_att)
@@ -111,7 +111,7 @@ b.wipe(); report("man in the middle swaps the public key", not swapped)
 sender.psk.release_lock()                                  # the first sender process pauses: it lets go of the journal
 sender2 = d.Sender(A, d.PreShared("psk_sender.bin", "journal_sender.txt"))          # fresh sender process
 m, b = secret_message(text)
-try: env = sender2.seal(kw_mitm, m); still = opened_ok(maxwell.open(env), text)
+try: env = sender2.seal(kw_mitm, m); still = opened_ok(receiver.open(env), text)
 except d.Rejected: still = False
 b.wipe(); report("a forged key does not use up the number: the genuine key still works after restart", still)
 try:
@@ -161,7 +161,7 @@ fake_psk = "psk_fake.bin"; d.make_preshared(fake_psk, 200)
 if os.path.exists("journal_fake.txt"): os.remove("journal_fake.txt")
 imp = d.Sender(A, d.PreShared(fake_psk, "journal_fake.txt"))
 try:
-    m, b = secret_message(b"I am the sender"); env = imp.seal(kw, m); b.wipe(); forged = maxwell.open(env)[0]
+    m, b = secret_message(b"I am the sender"); env = imp.seal(kw, m); b.wipe(); forged = receiver.open(env)[0]
 except d.Rejected:
     forged = False
 report("impersonate the sender without the pre-shared secret", not forged)
@@ -172,22 +172,22 @@ jj, kw = conv(); m, b = secret_message(text); env = sender.seal(kw, m); b.wipe()
 # a genuine-looking envelope whose lattice part decrypts wrongly (as in a rare decryption failure):
 # re-tag it with the real pre-shared chunk, so only the inner check stands between it and the inbox
 bad = bytearray(mutations["flip a message bit (v + q/2)"](env))[:-d.TAG]
-tag = np.zeros(d.TAG, np.uint8); d.authenticate(maxwell.psk.chunk(jj, 1), np.frombuffer(bytes(bad), np.uint8), tag)
-report("decryption failure is caught by the inner check", not maxwell.open(bytes(bad) + tag.tobytes())[0])
+tag = np.zeros(d.TAG, np.uint8); d.authenticate(receiver.psk.chunk(jj, 1), np.frombuffer(bytes(bad), np.uint8), tag)
+report("decryption failure is caught by the inner check", not receiver.open(bytes(bad) + tag.tobytes())[0])
 
 fuzz_ok = True
 for k in range(2000):
     junk = os.urandom(np.random.randint(0, 12000)) if k % 2 else bytes(env[:np.random.randint(0, len(env))])
     try:
-        if maxwell.open(junk)[0]: fuzz_ok = False
+        if receiver.open(junk)[0]: fuzz_ok = False
     except Exception:
         fuzz_ok = False
 report("2,000 random or truncated inputs: rejected, no crash", fuzz_ok)
 
-d.tag_public_matrix(A, maxwell.psk, "t_A.tag")
+d.tag_public_matrix(A, receiver.psk, "t_A.tag")
 A_bad = A.copy(); A_bad[0, 0] = (A_bad[0, 0] + 1) % d.Q; np.save("t_A_bad.npy", A_bad.astype("<u2")); np.save("t_A.npy", A.astype("<u2"))
-good = np.array_equal(d.load_public_matrix("t_A.npy", "t_A.tag", maxwell.psk), A)
-try: d.load_public_matrix("t_A_bad.npy", "t_A.tag", maxwell.psk); swapped_ok = True
+good = np.array_equal(d.load_public_matrix("t_A.npy", "t_A.tag", receiver.psk), A)
+try: d.load_public_matrix("t_A_bad.npy", "t_A.tag", receiver.psk); swapped_ok = True
 except d.Rejected: swapped_ok = False
 for f in ("t_A.tag", "t_A.npy", "t_A_bad.npy"): os.remove(f)
 report("a swapped public matrix A is refused; the genuine one loads", good and not swapped_ok)
@@ -203,7 +203,7 @@ for name, arr in bad_files.items():
     except d.Rejected: outcomes.append(open("t_A_bad.npy", "rb").read() == before)    # refused and left as it was
 for raw in (b"", b"\x93NUMPY truncated", open("t_A_bad.npy", "rb").read()[:200]):
     open("t_A_bad.npy", "wb").write(raw)
-    for loader in (lambda: d.public_matrix("t_A_bad.npy", reuse=True), lambda: d.load_public_matrix("t_A_bad.npy", "x.tag", maxwell.psk)):
+    for loader in (lambda: d.public_matrix("t_A_bad.npy", reuse=True), lambda: d.load_public_matrix("t_A_bad.npy", "x.tag", receiver.psk)):
         try: loader(); outcomes.append(False)
         except d.Rejected: outcomes.append(True)
         except Exception: outcomes.append(False)
@@ -214,21 +214,21 @@ os.remove("t_A_bad.npy")
 report("malformed or existing public matrix files are refused, never rebuilt or overwritten", all(outcomes),
        f"{sum(outcomes)} of {len(outcomes)} cases")
 
-old = d.KEY_TTL; d.KEY_TTL = 0.01; jj, kw = conv(); time.sleep(0.05); maxwell.open(b"x"); d.KEY_TTL = old
-report("unused key expires after its time-to-live", jj not in maxwell.keys)
+old = d.KEY_TTL; d.KEY_TTL = 0.01; jj, kw = conv(); time.sleep(0.05); receiver.open(b"x"); d.KEY_TTL = old
+report("unused key expires after its time-to-live", jj not in receiver.keys)
 
-maxwell.psk.release_lock()
-maxwell2 = d.MaxwellsDemon(A, d.PreShared("psk_maxwell.bin", "journal_maxwell.txt"))                # maxwell restarts
-try: maxwell2.new_key(1); reused = True
+receiver.psk.release_lock()
+receiver2 = d.ModulIsing(A, d.PreShared("psk_receiver.bin", "journal_receiver.txt"))                # receiver restarts
+try: receiver2.new_key(1); reused = True
 except d.Rejected: reused = False
-with open("psk_maxwell.bin", "rb", buffering=0) as f: f.seek(d.LANE_KEY + 2 * 1 * d.LANE_KEY); retired = f.read(2 * d.LANE_KEY)   # unbuffered: no stray copy of the file
+with open("psk_receiver.bin", "rb", buffering=0) as f: f.seek(d.LANE_KEY + 2 * 1 * d.LANE_KEY); retired = f.read(2 * d.LANE_KEY)   # unbuffered: no stray copy of the file
 report("after a restart, used conversation numbers stay used; their chunks are zero on disk", not reused and not any(retired))
-maxwell2.psk.close()                                         # the simulated restarted process ends
-maxwell.psk.acquire_lock()
+receiver2.psk.close()                                         # the simulated restarted process ends
+receiver.psk.acquire_lock()
 
 # One process per journal (PROOF.md A3): while the sender runs, a second process on its journal is refused.
 import subprocess
-probe = ("import maxwells_demon as d\ntry:\n    d.PreShared('psk_sender.bin', 'journal_sender.txt'); print('opened')\n"
+probe = ("import modulising as d\ntry:\n    d.PreShared('psk_sender.bin', 'journal_sender.txt'); print('opened')\n"
          "except d.Rejected:\n    print('refused')")
 r = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, capture_output=True, text=True)
 try:
@@ -240,12 +240,12 @@ report("one process per journal: a second process is refused while the first run
 
 print("memory")
 jj, kw = conv()
-S_pat = bytes(maxwell.keys[jj]["St"][0, :32].tobytes())          # 256-byte fingerprint of the secret key
-psk_pat = bytes(maxwell.psk.chunk(jj, 1).tobytes())              # this conversation's authenticator key
+S_pat = bytes(receiver.keys[jj]["St"][0, :32].tobytes())          # 256-byte fingerprint of the secret key
+psk_pat = bytes(receiver.psk.chunk(jj, 1).tobytes())              # this conversation's authenticator key
 marker, bmk = secure_array(np.uint8, (64,)); d.random_bytes_into(marker); msg_pat = bytes(marker.tobytes())
-env = sender.seal(kw, marker); ok, out = maxwell.open(env); out.wipe(); bmk.wipe()
+env = sender.seal(kw, marker); ok, out = receiver.open(env); out.wipe(); bmk.wipe()
 del out; gc.collect()
-report("all secret buffers verified zero after wiping", all(maxwell.erasures), f"{len(maxwell.erasures)} wipes checked")
+report("all secret buffers verified zero after wiping", all(receiver.erasures), f"{len(receiver.erasures)} wipes checked")
 
 def scan(patterns):
     own = {id(p) + sys.getsizeof(b"") - 1 for p in patterns.values()}
@@ -290,5 +290,5 @@ report("a complete journal loads every number", journal_case(b"1\n123\n") == {1,
 for f in ("psk_jt.bin", "journal_jt.txt"):
     if os.path.exists(f): os.remove(f)
 print(f"\n{sum(results)} of {len(results)} checks passed")
-for f in ("psk_maxwell.bin", "psk_sender.bin", "journal_maxwell.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt", "journal_sender.txt.keyfail", "journal_fake.txt.keyfail", "journal_maxwell.txt.lock", "journal_sender.txt.lock", "journal_fake.txt.lock", "journal_jt.txt.lock"):
+for f in ("psk_receiver.bin", "psk_sender.bin", "journal_receiver.txt", "journal_sender.txt", "psk_fake.bin", "journal_fake.txt", "journal_sender.txt.keyfail", "journal_fake.txt.keyfail", "journal_receiver.txt.lock", "journal_sender.txt.lock", "journal_fake.txt.lock", "journal_jt.txt.lock"):
     if os.path.exists(f): os.remove(f)

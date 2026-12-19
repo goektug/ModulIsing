@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Chunk
+import ModulIsing.Chunk
 
 /-!
-# Maxwell's Demon: a forgery on one chunk, in the whole game
+# ModulIsing: a forgery on one chunk, in the whole game
 
 Step 3 of the forgery link (PROOF.md section 10), part 3c. In the game with listed tries
 (`Tries.lean`), the chance that a listed try on chunk `c` passes the tag check is at most
@@ -28,9 +28,9 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
-open MaxwellsDemon.Forge
+open ModulIsing.Forge
 
 /-! ## A bound that fails only on an event -/
 
@@ -262,4 +262,4 @@ theorem forged_chunk_le {fails : Acc → Fin N → ℕ} {M d : ℕ} (hd1 : 1 ≤
     rw [h0, add_zero] at hor
     exact add_le_add le_rfl hor
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

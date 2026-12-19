@@ -1,6 +1,6 @@
 """Cross-check of the Wegman-Carter tags against an independent plain-Python implementation.
 
-The tag code in maxwells_demon.py does 61-bit modular arithmetic with numpy uint64 limbs, so that no secret
+The tag code in modulising.py does 61-bit modular arithmetic with numpy uint64 limbs, so that no secret
 ever becomes a Python integer. That limb arithmetic is the one part of the authentication that the lemma in
 the textbook (Section 7.2) does not cover. This test re-implements the tag with plain Python integers
 (test keys only, never real secrets) and checks:
@@ -17,7 +17,7 @@ Run: python3 tests/test_tags.py   (about a minute)
 import os, sys, random
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import maxwells_demon as md
+import modulising as md
 
 P = (1 << 61) - 1
 rng = random.Random(20261204)            # deterministic test inputs; the scheme itself never uses this

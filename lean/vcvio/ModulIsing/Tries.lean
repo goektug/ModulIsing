@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Hops
+import ModulIsing.Hops
 import VCVio.OracleComp.SimSemantics.StateT.Measure
 
 /-!
-# Maxwell's Demon: in G1 the tag check of a try is never seen
+# ModulIsing: in G1 the tag check of a try is never seen
 
 In `G1 = game P false false` every object that is not genuine is rejected, whether or not its
 tag is right: the answer and the accounting are the same in both branches, and only the ghost
@@ -27,7 +27,7 @@ open OracleSpec OracleComp
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
 variable {R Msg Obj Acc Key Out : Type} {N : ℕ} (P : Params R Msg Obj Acc Key Out)
 
@@ -114,4 +114,4 @@ theorem forged_tries {α : Type} (A : OracleComp (Spec N Msg Obj Out) α)
   rw [← h.prEvent_eq, prEvent_map]
   rfl
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

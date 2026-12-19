@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""mdemon: command-line tool for the Maxwell's Demon box.
+"""mising: command-line tool for the ModulIsing box.
 
   assess   on each machine, once: measure the timing noise and store this machine's calibration
   setup    at the in-person meeting: make the pre-shared secret and the authenticated public matrix
-  receive  Maxwell's Demon: make a one-time key, wait for the envelope, open it, forget the key
+  receive  the receiver: make a one-time key, wait for the envelope, open it, forget the key
   send     the sender: check the key, seal a message into an envelope
   status   how many conversations a profile has left
 
@@ -13,7 +13,7 @@ share or commit psk.bin or journal.txt. calibration.json belongs to one machine:
 """
 import argparse, os, shutil, sys, time
 import numpy as np
-import maxwells_demon as md
+import modulising as md
 import entropy, jitter
 from securemem import SecureBuffer
 
@@ -25,7 +25,7 @@ def p(profile, name):
 def load(profile):
     for f in (PSK, AFILE, ATAG):
         if not os.path.exists(p(profile, f)):
-            sys.exit(f"error: {p(profile, f)} is missing. Run 'mdemon.py setup' first and copy the profile.")
+            sys.exit(f"error: {p(profile, f)} is missing. Run 'mising.py setup' first and copy the profile.")
     psk = md.PreShared(p(profile, PSK), p(profile, JOURNAL))
     try:
         A = md.load_public_matrix(p(profile, AFILE), p(profile, ATAG), psk)
@@ -104,8 +104,8 @@ def cmd_setup(a):
     psk = md.PreShared(p(a.receiver, PSK), p(a.receiver, JOURNAL))
     md.tag_public_matrix(A, psk, p(a.receiver, ATAG)); psk.close()
     shutil.copyfile(p(a.receiver, AFILE), p(a.sender, AFILE)); shutil.copyfile(p(a.receiver, ATAG), p(a.sender, ATAG))
-    print(f"Done.\n  Maxwell's Demon (receiver) keeps: {a.receiver}/\n  Give the sender, in person:       {a.sender}/")
-    print("The sender runs 'mdemon.py assess --profile <folder>' on their own machine before sending.")
+    print(f"Done.\n  The receiver keeps:       {a.receiver}/\n  Give the sender, in person:       {a.sender}/")
+    print("The sender runs 'mising.py assess --profile <folder>' on their own machine before sending.")
 
 def cmd_status(a):
     psk, _ = load(a.profile)
@@ -133,7 +133,7 @@ def stable(path):
 def cmd_receive(a):
     psk, A = load(a.profile)
     gate(a.profile)
-    demon = md.MaxwellsDemon(A, psk)
+    demon = md.ModulIsing(A, psk)
     j = a.conversation if a.conversation is not None else next_free(psk)
     try:
         key = demon.new_key(j)
@@ -182,11 +182,11 @@ def cmd_send(a):
         buf.wipe(); psk.close(); sys.exit(f"error: {e}")
     buf.wipe()
     write_file(a.envelope_out, envelope)
-    print(f"Sealed: send {a.envelope_out} to Maxwell's Demon ({len(envelope):,} bytes).")
+    print(f"Sealed: send {a.envelope_out} to the receiver ({len(envelope):,} bytes).")
     psk.close()
 
 def main():
-    ap = argparse.ArgumentParser(prog="mdemon.py", description="Maxwell's Demon box: post-quantum encryption from scratch.")
+    ap = argparse.ArgumentParser(prog="mising.py", description="ModulIsing box: post-quantum encryption from scratch.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("assess", help="measure this machine's randomness and store its calibration (once per machine)")
     e.add_argument("--profile", required=True); e.add_argument("--runs", type=int, default=4)
@@ -194,15 +194,15 @@ def main():
     e.add_argument("--target", type=int, default=entropy.TARGET_LOG2, help="require delta <= 2^-TARGET per conversation (at least the default, 64)")
     e.add_argument("--nist", type=float, help="min-entropy from NIST's ea_non_iid tool on this machine, if you ran it")
     s = sub.add_parser("setup", help="make the pre-shared secret and public matrix (run once, at the meeting)")
-    s.add_argument("--receiver", required=True, help="profile folder for Maxwell's Demon")
+    s.add_argument("--receiver", required=True, help="profile folder for the receiver")
     s.add_argument("--sender", required=True, help="profile folder to hand to the sender")
     s.add_argument("--conversations", type=int, default=1000)
-    r = sub.add_parser("receive", help="Maxwell's Demon: make a one-time key and wait for the envelope")
+    r = sub.add_parser("receive", help="receiver: make a one-time key and wait for the envelope")
     r.add_argument("--profile", required=True); r.add_argument("--key-out", required=True)
     r.add_argument("--envelope-in", required=True); r.add_argument("--out", help="write the message here (default: print)")
     r.add_argument("--conversation", type=int, help="conversation number (default: the next unused one)")
     r.add_argument("--wait", type=float, default=md.KEY_TTL, help="seconds to wait (at most one hour)")
-    d = sub.add_parser("send", help="seal a message for Maxwell's Demon")
+    d = sub.add_parser("send", help="seal a message for the receiver")
     d.add_argument("--profile", required=True); d.add_argument("--key", required=True)
     g = d.add_mutually_exclusive_group(required=True)
     g.add_argument("--message"); g.add_argument("--message-file")

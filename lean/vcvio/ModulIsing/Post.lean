@@ -3,12 +3,12 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Tries
-import MaxwellsDemon.Join
-import MaxwellsDemon.Forge
+import ModulIsing.Tries
+import ModulIsing.Join
+import ModulIsing.Forge
 
 /-!
-# Maxwell's Demon: one chunk's key, drawn from the tags it gave
+# ModulIsing: one chunk's key, drawn from the tags it gave
 
 Step 3 of the forgery link (PROOF.md section 10), part 2. The pre-shared key is a key per
 conversation number, each a raw chunk key (`Forge.lean`), and an honest object carries the tags of
@@ -33,9 +33,9 @@ open Polynomial
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
-open MaxwellsDemon.Forge
+open ModulIsing.Forge
 
 variable {p : ℕ}
 variable {R Msg Obj Acc Kp Body Out : Type} {N : ℕ}
@@ -297,4 +297,4 @@ theorem chunk_lazy (hT : Tagged P S) (c : Fin N) {α : Type}
   exact OracleComp.simulateQ_intertwine_of_invariant (gameC P S c) (gameT P) (fillC c)
     (InvC S c) (gameC_inv P S c) step A z hz
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

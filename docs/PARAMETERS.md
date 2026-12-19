@@ -30,8 +30,8 @@ Cheapest attack: **dual_hybrid, about 2^196.4**. Arora-GB does not apply (cost i
 
 | Instance | n | q | m | beta | Classical | Quantum |
 | --- | --- | --- | --- | --- | --- | --- |
-| MaxwellsDemon m=768 | 768 | 3329 | 768 | 624 | 2^182.2 | 2^165.4 |
-| MaxwellsDemon m=896 | 768 | 3329 | 896 | 624 | 2^182.2 | 2^165.4 |
+| ModulIsing m=768 | 768 | 3329 | 768 | 624 | 2^182.2 | 2^165.4 |
+| ModulIsing m=896 | 768 | 3329 | 896 | 624 | 2^182.2 | 2^165.4 |
 | Kyber 768 | 768 | 3329 | 768 | 624 | 2^182.2 | 2^165.4 |
 | Frodo976 | 976 | 65536 | 992 | 707 | 2^206.4 | 2^187.4 |
 

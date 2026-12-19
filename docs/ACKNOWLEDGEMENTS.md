@@ -14,7 +14,7 @@ The Ising automaton behind the planned puzzle gate is human work: the author des
 
 Mistral AI's assistant Le Chat gave feedback on this project twice. Both rounds of feedback shaped what is in this repository. This is feedback from an AI assistant, not a review:
 
-> Mistral AI, Le Chat. *Analysis of Maxwell's Demon* (github.com/goektug/maxwells-demon), 4 December 2026. First round: physics framing, randomness, tags, pre-shared secrets. Second round: per-machine randomness guarantees, tag cross-check, lattice-estimator check. Unpublished correspondence with the author.
+> Mistral AI, Le Chat. *Analysis of Maxwell's Demon* (github.com/goektug/modulising), 4 December 2026. First round: physics framing, randomness, tags, pre-shared secrets. Second round: per-machine randomness guarantees, tag cross-check, lattice-estimator check. Unpublished correspondence with the author.
 
 
 **Mistral (Le Chat), feedback of 2026-12-04.** Mistral read the repository and wrote a critique that shaped this release. Its points, and what was done with each:
@@ -31,7 +31,7 @@ Mistral AI's assistant Le Chat gave feedback on this project twice. Both rounds 
 
 | Mistral's point | Response |
 | --- | --- |
-| Per-machine randomness guarantees; a one-shot assessment certifies the benchmark machine, not the user's | `mdemon.py assess` stores a per-machine calibration; every key re-checks the source and refuses below the bar |
+| Per-machine randomness guarantees; a one-shot assessment certifies the benchmark machine, not the user's | `mising.py assess` stores a per-machine calibration; every key re-checks the source and refuses below the bar |
 | Report the δ bound and the margin against a target, not just pass/fail | The assessment prints δ and the margin for every fold, and warns when the margin is under 3 bits |
 | Wire the repetition-count and adaptive-proportion tests to the calibrated cutoffs; say what they cannot catch | Done; `tests/test_assess.py` shows a deterministic fake source passing everything |
 | Cross-check the tag arithmetic against an independent implementation, with edge cases and near-miss forgeries | `tests/test_tags.py`, including the exact best forger on a small prime and two planted bugs |

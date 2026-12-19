@@ -1,8 +1,8 @@
-"""Conformance of maxwells_demon.py to the Lean model (lean/vcvio/MaxwellsDemon/Final.lean, Hops.lean, Encoding.lean).
+"""Conformance of modulising.py to the Lean model (lean/vcvio/ModulIsing/Final.lean, Hops.lean, Encoding.lean).
 
 Lean cannot read Python, so this test checks the other way round: it runs the real code, records the randomness the
 code draws (test keys only, through a hook that copies them; the scheme never exposes them), and recomputes every
-part of the wire with plain-Python code written from the model's definitions, not from maxwells_demon.py:
+part of the wire with plain-Python code written from the model's definitions, not from modulising.py:
 
   C1  public key: header with number j; key rows B = A s + e with s, e in -2..2; tag under chunk (j, 0)
   C2  envelope header: the same j, nb = ceil((|m| + 24 + 48) / 16) blocks, |m|
@@ -25,7 +25,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 import calibrate_here; calibrate_here.ensure()
-import maxwells_demon as md
+import modulising as md
 from securemem import secure_array
 
 P = (1 << 61) - 1
@@ -103,7 +103,7 @@ rng = np.random.default_rng(20261218)              # public test inputs only (A,
 A = rng.integers(0, Q, size=(N, N), dtype=np.int64) # any valid public matrix: the checks do not depend on how A was made
 md.make_preshared("psk_r.bin", 128); shutil.copy("psk_r.bin", "psk_s.bin")
 PSK = open("psk_r.bin", "rb").read()                # the test's own copy, read before any chunk is zeroed
-recv = md.MaxwellsDemon(A, md.PreShared("psk_r.bin", "journal_r.txt"))
+recv = md.ModulIsing(A, md.PreShared("psk_r.bin", "journal_r.txt"))
 send = md.Sender(A, md.PreShared("psk_s.bin", "journal_s.txt"))
 
 def check_envelope(j, msg, key_wire, env, K, smalls, St, label):

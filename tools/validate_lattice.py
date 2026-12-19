@@ -1,10 +1,10 @@
-"""Validation part 3: break shrunken versions of the Maxwell's Demon box with a real lattice attack (primal / Kannan
+"""Validation part 3: break shrunken versions of the ModulIsing box with a real lattice attack (primal / Kannan
 embedding + BKZ reduction, fpylll). Same q = 3329 and noise eta = 2 as the real scheme; only the dimension n
 is reduced. Shows how attack cost grows with n; the real scheme uses n = 512."""
 import time, numpy as np
 from fpylll import IntegerMatrix, LLL, BKZ
 from fpylll.algorithms.bkz2 import BKZReduction
-import maxwells_demon as d
+import modulising as d
 
 Q = 3329
 rng = np.random.default_rng(11)

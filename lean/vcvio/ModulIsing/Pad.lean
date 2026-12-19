@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.LWE
+import ModulIsing.LWE
 
 /-!
-# Maxwell's Demon: the payload pad
+# ModulIsing: the payload pad
 
 The payload is the message and its inner tag, XORed with the first bytes of `K`, the key that
 travels inside the lattice encryption. After the lattice hybrids (`main_bound`) the attacker's view
@@ -23,12 +23,12 @@ is already counted in the correctness hop (`Hops.lean`), whatever the receiver t
 tag makes the receiver notice such a failure; that is a property of the code, not a step of the
 security argument.
 
-Build (inside the VCVio clone): `lake env lean MaxwellsDemon/Pad.lean`.
+Build (inside the VCVio clone): `lake env lean ModulIsing/Pad.lean`.
 -/
 
 open OracleComp
 
-namespace MaxwellsDemon.Pad
+namespace ModulIsing.Pad
 
 variable {G : Type} [AddGroup G] [SampleableType G]
 
@@ -43,4 +43,4 @@ theorem pad_hides (m₀ m₁ : G) :
     (fun k => m₀ + k) <$> ($ᵗ G : ProbComp G) =ᵈ (fun k => m₁ + k) <$> ($ᵗ G : ProbComp G) :=
   EvalDistEq.trans (pad_uniform m₀) (pad_uniform m₁).symm
 
-end MaxwellsDemon.Pad
+end ModulIsing.Pad

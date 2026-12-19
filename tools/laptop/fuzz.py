@@ -3,7 +3,7 @@
 Phase A, exhaustive: every single-bit flip of a 1-block envelope must be rejected by open().
 Phase B, random, for the given hours: mutated keys and envelopes (bit flips, byte overwrites, truncation,
 extension, splices, edited header fields) go through parse_key, parse_envelope, Sender.seal and
-MaxwellsDemon.open. (unpack12 is not fuzzed directly: it is internal, and its callers check lengths first.) Any exception other than Rejected is a crash; open() accepting a mutated envelope is a
+ModulIsing.open. (unpack12 is not fuzzed directly: it is internal, and its callers check lengths first.) Any exception other than Rejected is a crash; open() accepting a mutated envelope is a
 forgery. Both are saved to fuzz_findings/ with a traceback, and the run continues.
 
 Run from a scratch copy of the repository (it writes test psk and journal files there):
@@ -14,7 +14,7 @@ the jitter source as in normal use. The built-in mutation fuzzer needs no extra 
 import argparse, os, random, shutil, struct, sys, time, traceback
 import numpy as np
 sys.path.insert(0, os.getcwd())
-import maxwells_demon as d
+import modulising as d
 from securemem import secure_array
 sys.path.insert(0, os.path.join(os.getcwd(), "tests")); import calibrate_here; calibrate_here.ensure()
 
@@ -27,7 +27,7 @@ for f in FILES:
 np.save("public_A.npy", np.random.default_rng().integers(0, d.Q, (d.N, d.N)).astype("<u2"))
 A = d.public_matrix(reuse=True)
 d.make_preshared("psk_fm.bin", 64); shutil.copy("psk_fm.bin", "psk_fs.bin")
-maxwell = d.MaxwellsDemon(A, d.PreShared("psk_fm.bin", "journal_fm.txt"))
+receiver = d.ModulIsing(A, d.PreShared("psk_fm.bin", "journal_fm.txt"))
 sender = d.Sender(A, d.PreShared("psk_fs.bin", "journal_fs.txt"))
 d.MAX_FAIL = d.FAIL_BURST = 10 ** 9                                       # keep keys alive so open() reaches the tag check
 rng = random.Random(int.from_bytes(os.urandom(8), "little"))
@@ -46,7 +46,7 @@ def message(n):
 
 
 def make_pair(j, size):
-    kw = maxwell.new_key(j); m, b = message(size)
+    kw = receiver.new_key(j); m, b = message(size)
     env = sender.seal(kw, m); b.wipe(); return kw, env
 
 
@@ -85,7 +85,7 @@ if not a.skip_exhaustive:
     t0 = time.time(); bad = 0
     for i in range(len(env) * 8):
         x = bytearray(env); x[i // 8] ^= 1 << (i % 8)
-        res = guarded(maxwell.open, bytes(x))
+        res = guarded(receiver.open, bytes(x))
         if res and res[0]: bad += 1; save("forgery", bytes(x), f"single-bit flip {i} accepted")
     print(f"phase A: {len(env)*8:,} single-bit flips of a {len(env):,}-byte envelope, accepted {bad}, "
           f"{time.time()-t0:.0f} s", flush=True)
@@ -110,7 +110,7 @@ while time.time() < end:
         x = mutate(env_s)
         if x == env_s:                                     # an unchanged envelope would be genuine and use the key up
             continue
-        res = guarded(maxwell.open, x)
+        res = guarded(receiver.open, x)
         if res and res[0]: save("forgery", x, "mutated envelope accepted by open()")
     if time.time() - last > 60:
         last = time.time()

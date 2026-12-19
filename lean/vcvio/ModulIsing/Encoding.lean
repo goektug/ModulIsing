@@ -3,10 +3,10 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Tag
+import ModulIsing.Tag
 
 /-!
-# Maxwell's Demon: tagged bytes as tag polynomials
+# ModulIsing: tagged bytes as tag polynomials
 
 The code tags bytes (SPEC.md section 8, docs/TAG_ENCODING.md section 1). For a message of `n`
 bytes, cut into `L = ⌈n / 7⌉` blocks of 7 bytes (the last one filled with zeros), each lane
@@ -27,7 +27,7 @@ checks that the encoding gives exactly that:
 
 open Polynomial
 
-namespace MaxwellsDemon.Encoding
+namespace ModulIsing.Encoding
 
 variable {p : ℕ}
 
@@ -171,4 +171,4 @@ theorem encOf_hyps (hp : 2 ^ 57 < p) {B : Type} (bytes : B → List (Fin 256)) {
   · exact poly_injective hp _ _ (by rw [hlen]; exact hLp) (by rw [hlen]; exact hLp)
       (congrFun h 0)
 
-end MaxwellsDemon.Encoding
+end ModulIsing.Encoding

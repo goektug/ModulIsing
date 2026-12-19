@@ -20,7 +20,7 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 
 *The whole scheme on one page: who does what, the rule that the outer tag is checked first, and why it holds.*
 
-**[Website](https://goektug.github.io/maxwells-demon/)** · **[Textbook with the proofs](docs/textbook.pdf)** · **[Full usage guide](docs/USAGE.md)**
+**[Website](https://goektug.github.io/modulising/)** · **[Textbook with the proofs](docs/textbook.pdf)** · **[Full usage guide](docs/USAGE.md)**
 
 ---
 
@@ -32,7 +32,7 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 
 The subtitle says where the project stands. *In Theory*: its security rests on written proofs, machine-checked in Lean, that no outside cryptographer has checked yet. It becomes *In Practice* once it has been assessed and tested in an app.
 
-The project was called Maxwell's Demon before. The code keeps that name while version 5 stays frozen: the files `maxwells_demon.py` and `mdemon.py`, the class `MaxwellsDemon`, the Lean namespace `MaxwellsDemon` and the repository address, so that links and the revisions others have read stay valid.
+The project was called ModulIsing before. The code keeps that name while version 5 stays frozen: the files `modulising.py` and `mising.py`, the class `ModulIsing`, the Lean namespace `ModulIsing` and the repository address, so that links and the revisions others have read stay valid.
 
 ## Two parts, one repository
 
@@ -41,7 +41,7 @@ The project was called Maxwell's Demon before. The code keeps that name while ve
 | **What it is** | A finished tool: encrypt a message to someone you met once | A research lab: can the author's cellular automaton make attacks exhaust themselves? |
 | **Security** | Rests on LWE and the one-time tags alone, with written proofs; the whole chain from the real game to LWE is machine-checked in Lean | **None yet.** It is a measured hypothesis, not part of the encryption |
 | **Physics** | None: plain 1-bit encoding (q/8 or 5q/8); the physics lives in the puzzle | A frustrated Ising automaton whose coupling comes from K_d |
-| **Run it** | `mdemon.py` (assess, setup, receive, send) | `experiments/escalation/escalation.py` |
+| **Run it** | `mising.py` (assess, setup, receive, send) | `experiments/escalation/escalation.py` |
 
 You can use the encryption without ever running the experiment, and the experiment never touches your keys or messages. They meet at one point, so far only on paper: the encryption rate-limits failed tags per key (8 at once, then 1 per second) and erases a key after 2^17 of them. That limit is itself a denial-of-service lever, so any puzzle in front of it has to be judged against that threat, not assumed to solve it. How that could work, and what it would take: **[docs/ESCALATION.md](docs/ESCALATION.md)**.
 
@@ -92,27 +92,28 @@ This decides nothing yet about how the cost grows: one solver, one instance per 
 Try it on one machine first:
 
 ```bash
+git clone https://github.com/goektug/modulising && cd modulising
 pip install numpy
-python3 mdemon.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
-python3 example.py                 # one complete encrypted conversation
-python3 tests/test_attacks.py      # 24 attack, robustness and memory checks
-python3 tests/test_conformance.py  # the code against the Lean model, byte by byte
+python3 mising.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
+python3 example.py                        # one complete encrypted conversation
+python3 tests/test_attacks.py             # 30 attack, robustness and memory checks (33 on Linux)
+python3 tests/test_conformance.py         # the code against the Lean model, byte by byte (80 checks)
 ```
 
 Between two people, the receiver and the sender:
 
 ```bash
 # 0. once on each machine: measure its randomness
-python3 mdemon.py assess --profile ~/receiver
+python3 mising.py assess --profile ~/receiver
 
 # 1. once, together in person: create the shared secret (the sender takes their folder home)
-python3 mdemon.py setup --receiver ~/receiver --sender /media/usb/sender --conversations 1000
+python3 mising.py setup --receiver ~/receiver --sender /media/usb/sender --conversations 1000
 
 # 2. per message: the receiver makes a one-time key and sends key.bin
-python3 mdemon.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
+python3 mising.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
 
 #    the sender seals the message and sends envelope.bin back; the receiver's command opens it
-python3 mdemon.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin
+python3 mising.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin
 ```
 
 Key and envelope files can travel over any channel. The profile folders never do. Every step, with the safety rules: **[docs/USAGE.md](docs/USAGE.md)**.
@@ -126,7 +127,7 @@ python3 experiments/escalation/escalation.py run results
 python3 experiments/escalation/escalation.py report results
 ```
 
-Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipynb).
+Or use the [Colab notebook](experiments/escalation/ModulIsing_escalation.ipynb).
 
 ## What we tested
 
@@ -137,7 +138,7 @@ Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipy
 | Code against the Lean model: every byte of keys and envelopes recomputed from the model, with planted deviations | 80 of 80; every deviation caught | `python3 tests/test_conformance.py` |
 | Randomness assessment and its gate | 24 of 24 checks pass | `python3 tests/test_assess.py` |
 | Process memory after a conversation | 0 copies of secrets found | `python3 tests/memscan.py` |
-| Machine-checked proof (Lean 4 on VCVio) | Builds with no `sorry` and no warnings. One theorem, `final`, covers the real game: an attacker that sees the public keys, asks adaptively for whole envelopes under keys of its choice and hands any object to the receiver tells the two messages apart at most by the forgery probability in each world, twice `C · δ` for decryption failures, and the summed LWE advantages of the row and block reductions. Every step is checked: the authentication and correctness hops, both hybrid stages with exact reductions, the key `K` and the payload pad, and the joins between the protocol game and the lattice layer. The tag bound by counting keys is checked separately. The encoding of bytes as tag polynomials is checked too. Tested, not proved: that the code builds what the model describes (`tests/test_conformance.py`, [trace](docs/PROOF_TO_CODE.md)). The forgery term is bounded in Lean too, for the envelope tags (`final_tag`). On paper: the tags on public keys and on A ([scope](lean/vcvio/README.md)) | `lake build MaxwellsDemon` in a VCVio clone ([steps](lean/vcvio/README.md#build)) |
+| Machine-checked proof (Lean 4 on VCVio) | Builds with no `sorry` and no warnings. One theorem, `final`, covers the real game: an attacker that sees the public keys, asks adaptively for whole envelopes under keys of its choice and hands any object to the receiver tells the two messages apart at most by the forgery probability in each world, twice `C · δ` for decryption failures, and the summed LWE advantages of the row and block reductions. Every step is checked: the authentication and correctness hops, both hybrid stages with exact reductions, the key `K` and the payload pad, and the joins between the protocol game and the lattice layer. The tag bound by counting keys is checked separately. The encoding of bytes as tag polynomials is checked too. Tested, not proved: that the code builds what the model describes (`tests/test_conformance.py`, [trace](docs/PROOF_TO_CODE.md)). The forgery term is bounded in Lean too, for the envelope tags (`final_tag`). On paper: the tags on public keys and on A ([scope](lean/vcvio/README.md)) | `lake build ModulIsing` in a VCVio clone ([steps](lean/vcvio/README.md#build)) |
 | Hybrid-argument arithmetic (Lean 4 with Mathlib) | `lean/Hybrid.lean` builds with no `sorry` | `lake env lean lean/Hybrid.lean` in a Mathlib project |
 | Crash test: the key lifecycle killed at random points | 10,000 kill points, 0 invariant failures (no conversation number or chunk used twice, none used before its journal entry). The guarantee assumes that fsync reaches stable storage, one process writes the journal, entries are only appended, and the journal is never restored from an older backup ([PROOF.md, A3](docs/PROOF.md#2-assumptions)) | `python3 tools/laptop/crash_test.py --kills 10000` |
 | Fuzzing for 24 hours on an Intel Mac | all 54,360 single-bit flips of an envelope rejected; then 454,428,497 mutated keys and envelopes: 0 crashes, 0 accepted forgeries | `python3 tools/laptop/fuzz.py` |
@@ -174,8 +175,8 @@ The first four rows are from the current code; the crash test, fuzzing and entro
 ## Repository
 
 ```text
-maxwells-demon/
-├── maxwells_demon.py   mdemon.py   jitter.py   entropy.py   securemem.py   example.py
+modulising/
+├── modulising.py   mising.py   jitter.py   entropy.py   securemem.py   example.py
 ├── tests/          attack suite, tag cross-check, assessment tests, memory scan
 ├── tools/          security estimates, lattice attacks on small instances
 ├── experiments/    Equation Automata: escalation runner, inversion attacks, pre-registered tests

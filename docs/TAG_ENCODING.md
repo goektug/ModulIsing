@@ -1,6 +1,6 @@
 # From tagged bytes to the polynomials of Tag.lean
 
-`lean/vcvio/MaxwellsDemon/Tag.lean` bounds forgeries for polynomials over GF(p), p = 2^61 − 1, under a key that is
+`lean/vcvio/ModulIsing/Tag.lean` bounds forgeries for polynomials over GF(p), p = 2^61 − 1, under a key that is
 uniform on GF(p). The code tags bytes, with keys read from the pre-shared file. This file checks that the code meets
 the theorem's hypotheses. It does for the encoding, and nearly for the key: the key is not exactly uniform, which
 costs a factor of at most 8 in the bound (section 3).
@@ -33,7 +33,7 @@ constant term, and deg(B − A) ≤ d.
   replayed under another object's key, and no cross-type confusion needs ruling out.
 
 The first four points are also checked in Lean for every message shorter than p, with p > 2^57
-(lean/vcvio/MaxwellsDemon/Encoding.lean: `coeff_poly_zero`, `poly_injective`, `natDegree_poly_le`, `forge_hyps`); `encOf_hyps` makes them the hypotheses of the end-to-end theorem `final_tag`.
+(lean/vcvio/ModulIsing/Encoding.lean: `coeff_poly_zero`, `poly_injective`, `natDegree_poly_le`, `forge_hyps`); `encOf_hyps` makes them the hypotheses of the end-to-end theorem `final_tag`.
 
 The tests check each point on 635 messages chosen to stress it: the empty message, block boundaries (6, 7, 8 and
 14 bytes), all-zero and all-0xFF data, a trailing zero byte added or removed, and single-byte changes.

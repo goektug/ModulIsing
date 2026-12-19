@@ -1,4 +1,4 @@
-"""Decryption-failure bound for Maxwell's Demon, with optional rounding (version 6 design).
+"""Decryption-failure bound for ModulIsing, with optional rounding (version 6 design).
 
 Computes the exact distribution of the decoding noise
     sum_j (e_j + dB_j) r_j  +  e2 + dv  -  sum_j s_j (e1_j + du_j)      (768 terms each)

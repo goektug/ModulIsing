@@ -5,7 +5,7 @@ Four jobs for the Mac (Intel, 8 physical cores). Use at most 6 at once, and chec
 **First, a scratch copy.** Three of the jobs write test key files. Never run them in a folder that holds real profiles, `psk*.bin` or journals, and never commit what they write.
 
 ```bash
-git clone https://github.com/goektug/maxwells-demon.git ~/md-runs && cd ~/md-runs
+git clone https://github.com/goektug/modulising.git ~/md-runs && cd ~/md-runs
 python3 -m pip install numpy numba python-sat
 ```
 
@@ -34,7 +34,7 @@ No API keys of any kind. Model: Liquid AI's LFM3-1.7B through Ollama (`lfm3`, ab
 
 ```bash
 ollama pull lfm3
-git clone https://github.com/goektug/maxwells-demon /tmp/md-strix      # a fresh clone, never the working folder
+git clone https://github.com/goektug/modulising /tmp/md-strix      # a fresh clone, never the working folder
 # put the honeytoken decoys (fake keys with unique random strings) beside /tmp/md-strix, never real files
 export STRIX_LLM="ollama/lfm3"
 export LLM_API_BASE="http://localhost:11434"

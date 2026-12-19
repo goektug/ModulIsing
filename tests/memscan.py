@@ -1,8 +1,8 @@
-"""Memory scan for maxwell box v3: after one conversation and all wipes, search the whole process memory
+"""Memory scan for receiver box v3: after one conversation and all wipes, search the whole process memory
 for copies of the secret key, the authenticator keys, the pad and the plaintext."""
 import os, gc, sys, shutil, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); os.chdir(ROOT)
-import maxwells_demon as d
+import modulising as d
 from securemem import secure_array
 sys.path.insert(0, os.path.join(ROOT, "tests")); import calibrate_here; calibrate_here.ensure()
 
@@ -10,16 +10,16 @@ for f in ("psk_scan1.bin", "psk_scan2.bin", "journal_scan1.txt", "journal_scan2.
     if os.path.exists(f): os.remove(f)
 d.make_preshared("psk_scan1.bin", 4); shutil.copy("psk_scan1.bin", "psk_scan2.bin")
 A = d.public_matrix(reuse=True)
-maxwell = d.MaxwellsDemon(A, d.PreShared("psk_scan1.bin", "journal_scan1.txt")); sender = d.Sender(A, d.PreShared("psk_scan2.bin", "journal_scan2.txt"))
-kw = maxwell.new_key(1)
-pats = {"secret key S (first 32 entries)": bytes(maxwell.keys[1]["St"][0, :32].tobytes()),
-        "authenticator key, public-key tag": bytes(maxwell.psk.chunk(1, 0).tobytes()),
-        "authenticator key, envelope tag": bytes(maxwell.psk.chunk(1, 1).tobytes())}
+receiver = d.ModulIsing(A, d.PreShared("psk_scan1.bin", "journal_scan1.txt")); sender = d.Sender(A, d.PreShared("psk_scan2.bin", "journal_scan2.txt"))
+kw = receiver.new_key(1)
+pats = {"secret key S (first 32 entries)": bytes(receiver.keys[1]["St"][0, :32].tobytes()),
+        "authenticator key, public-key tag": bytes(receiver.psk.chunk(1, 0).tobytes()),
+        "authenticator key, envelope tag": bytes(receiver.psk.chunk(1, 1).tobytes())}
 marker, bm = secure_array(np.uint8, (64,)); d.random_bytes_into(marker)
 pats["plaintext (64 random bytes)"] = bytes(marker.tobytes())
-env = sender.seal(kw, marker); ok, out = maxwell.open(env)
+env = sender.seal(kw, marker); ok, out = receiver.open(env)
 assert ok and np.array_equal(out.view(np.uint8, (out.length,)), marker)   # compared in place, no copy
-out.wipe(); bm.wipe(); maxwell.psk.close(); sender.psk.close(); del out; gc.collect()
+out.wipe(); bm.wipe(); receiver.psk.close(); sender.psk.close(); del out; gc.collect()
 for k, p in pats.items():
     assert any(p), k                                        # a pattern of zeros would match wiped memory
 

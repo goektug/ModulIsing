@@ -249,14 +249,14 @@ def save(profile, cal):
 def load(profile):
     path = os.path.join(profile, CAL_FILE)
     if not os.path.exists(path):
-        raise CalibrationError(f"{path} is missing: run 'mdemon.py assess --profile {profile}' on this machine first")
+        raise CalibrationError(f"{path} is missing: run 'mising.py assess --profile {profile}' on this machine first")
     try:
         with open(path) as f:
             cal = json.load(f)
     except (OSError, ValueError) as e:
-        raise CalibrationError(f"{path} cannot be read ({e.__class__.__name__}); run 'mdemon.py assess' again")
+        raise CalibrationError(f"{path} cannot be read ({e.__class__.__name__}); run 'mising.py assess' again")
     if not isinstance(cal, dict):
-        raise CalibrationError(f"{path} is malformed; run 'mdemon.py assess' again")
+        raise CalibrationError(f"{path} is malformed; run 'mising.py assess' again")
     return cal
 
 def check(cal, source=None):
@@ -266,19 +266,19 @@ def check(cal, source=None):
     jitter.CONFIGURED = False                           # a failed check leaves no earlier calibration in force
     here, there = machine_id(), cal.get("machine", {})
     if not isinstance(there, dict):
-        raise CalibrationError("calibration is malformed (machine); run 'mdemon.py assess' again")
+        raise CalibrationError("calibration is malformed (machine); run 'mising.py assess' again")
     for k in ("machine-id", "cpu", "arch", "python"):
         if there.get(k) != here.get(k):
             raise CalibrationError(f"calibration was made on another machine or Python ({k}: "
-                                   f"{there.get(k)!r} there, {here.get(k)!r} here); run 'mdemon.py assess' again")
+                                   f"{there.get(k)!r} there, {here.get(k)!r} here); run 'mising.py assess' again")
     try:
         h = float(cal["assessed_h"]); ref = min(float(cal["quick_reference"]), 1.0)
         stored_target = int(cal.get("target_log2", TARGET_LOG2))
     except (KeyError, TypeError, ValueError) as e:
-        raise CalibrationError(f"calibration is malformed ({e.__class__.__name__}); run 'mdemon.py assess' again")
+        raise CalibrationError(f"calibration is malformed ({e.__class__.__name__}); run 'mising.py assess' again")
     target = max(TARGET_LOG2, stored_target)          # a stored target may be stricter, never weaker
     if not h <= 1.0:
-        raise CalibrationError(f"assessed min-entropy {h} is impossible for one bit; run 'mdemon.py assess' again")
+        raise CalibrationError(f"assessed min-entropy {h} is impossible for one bit; run 'mising.py assess' again")
     if h < H_FLOOR:
         raise CalibrationError(f"assessed min-entropy {h:.3f} is below the floor {H_FLOOR}")
     fold = choose_fold(h, target)                       # never trust a stored fold or cutoff: recompute
@@ -296,5 +296,5 @@ def check(cal, source=None):
 
 def use_profile(profile, source=None):
     """For library use: load this machine's calibration from a profile folder, check it and apply it, exactly as
-    the mdemon.py commands do. Until this (or check) succeeds, jitter.fill_bits refuses to make secrets."""
+    the mising.py commands do. Until this (or check) succeeds, jitter.fill_bits refuses to make secrets."""
     return check(load(profile), source)

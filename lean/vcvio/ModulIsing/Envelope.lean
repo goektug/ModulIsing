@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Slots
-import MaxwellsDemon.Pad
+import ModulIsing.Slots
+import ModulIsing.Pad
 
 /-!
-# Maxwell's Demon: whole envelopes, the key `K` and the payload pad
+# ModulIsing: whole envelopes, the key `K` and the payload pad
 
 The lattice-and-payload game of docs/G2_TO_LATTICE.md section 4, with envelopes as in the code.
 The attacker sees `A` and the public keys, then asks for envelopes adaptively: each call names a
@@ -35,7 +35,7 @@ pad. One round of the last hybrid (`runE_uniform`):
 
 open OracleComp Matrix MeasureTheory
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 /-- Any two families indexed by `Fin 0` are equal, so anything made from them is the same. -/
 theorem fin0_eq {β γ : Type} (Φ : (Fin 0 → β) → ProbComp γ) (X Y : Fin 0 → β) : Φ X =ᵈ Φ Y := by
@@ -364,4 +364,4 @@ theorem main_bound_env (hκ : ∀ j b, κ (slot j b) = j) (hinj : ∀ j, Functio
   rw [last, Measure.boolDist_comm]
   exact side true
 
-end MaxwellsDemon
+end ModulIsing

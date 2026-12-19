@@ -1,4 +1,4 @@
-"""Mercator Maxwell's Demon on the anisotropic critical line  sinh(2K) sinh(2L) = 1.
+"""Mercator ModulIsing on the anisotropic critical line  sinh(2K) sinh(2L) = 1.
 
 Symbols sit at latitude theta = gd(2K) in each quadrant of the meridian circle (front/back, north/south).
 Their distance to the equator is gd(2K); their distance to the pole is 90 deg - gd(2K) = gd(2L), because
@@ -6,7 +6,7 @@ on the critical line gd(2K) + gd(2L) = 90 deg. So every point (K, L) of the crit
 placement: the two decoding margins are exactly the two Gudermannian angles of the couplings.
 Isotropic K = L = beta_c gives equal margins (45 deg each).
 
-Experiment: sweep K along the critical line, and measure Maxwell's Demon's symbol error rate with the lattice noise
+Experiment: sweep K along the critical line, and measure ModulIsing's symbol error rate with the lattice noise
 turned up (eta = 8) so that errors become visible. Security still comes only from the LWE noise.
 """
 import secrets, time
@@ -34,7 +34,7 @@ def run(K, eta, trials, pub, priv):
         sym = rng.integers(0, 4, size=dm.ELL)
         r = dm.cbd((A.shape[0],), rng); e1 = dm.cbd((A.shape[0],), rng); e2 = dm.cbd((dm.ELL,), rng)
         u = (A.T @ r + e1) % dm.Q; v = (B.T @ r + e2 + dm.CENTERS[sym]) % dm.Q
-        _, _, got = dm.maxwell_open(priv, (u, v))
+        _, _, got = dm.receiver_open(priv, (u, v))
         errs += (got != sym).sum(); total += sym.size
     return errs / total
 
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     ax.semilogy(th, [max(r8, 1e-5) for _, _, r8 in rows], color="#257de0", lw=2, marker="o", ms=5, label="symbol error rate (noise eta = 8)")
     ax.axvline(45, color="#555555", ls="--", lw=1); ax.text(45.8, 0.3, "K = L = β_c\n(isotropic)", fontsize=8, color="#333333")
     sec = ax.secondary_xaxis("top", functions=(lambda t: 90 - t, lambda t: 90 - t)); sec.set_xlabel("gd(2L)  (degrees, margin to the pole)")
-    ax.set_xlabel("gd(2K)  (degrees, margin to the equator)"); ax.set_ylabel("Maxwell's Demon's symbol error rate")
+    ax.set_xlabel("gd(2K)  (degrees, margin to the equator)"); ax.set_ylabel("ModulIsing's symbol error rate")
     ax.set_title("Symbol placement along sinh(2K)·sinh(2L) = 1", fontsize=10)
     ax.grid(color="#eeeeee"); ax.spines[["top", "right"]].set_visible(False); ax.legend(frameon=False, fontsize=8)
-    fig.tight_layout(); fig.savefig("maxwells_demon_critical.png")
+    fig.tight_layout(); fig.savefig("modulising_critical.png")

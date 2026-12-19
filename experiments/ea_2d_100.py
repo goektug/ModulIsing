@@ -1,5 +1,5 @@
 import sys, numpy as np
-sys.path.insert(0, "/home/claude/repo/maxwells-demon/experiments")
+sys.path.insert(0, "/home/claude/repo/modulising/experiments")
 from ea_inversion import random_lattice, forward, invert
 r = int(sys.argv[1]); p = 0.5 + 1 / (2 * np.sqrt(2)); rng = np.random.default_rng(4100 + r)
 c0 = random_lattice(2, 100, p, rng); tgt = forward(2, c0, 2, p)

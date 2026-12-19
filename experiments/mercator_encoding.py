@@ -1,4 +1,4 @@
-"""Mercator Maxwell's Demon: a lattice (LWE) key exchange whose messages live on the Ising-Mercator globe.
+"""Mercator ModulIsing: a lattice (LWE) key exchange whose messages live on the Ising-Mercator globe.
 
 Each ciphertext coefficient w in Z_q is a point on a meridian circle, angle a = 2*pi*w/q.
 The four message symbols (2 bits) sit on the four Ising critical points of the globe:
@@ -6,7 +6,7 @@ The four message symbols (2 bits) sit on the four Ising critical points of the g
     latitude +45 deg                                                   back side   (a = 135)  -> symbol 1
     latitude -45 deg  (Mercator height -2*beta_c, antiferromagnetic)  back side   (a = 225)  -> symbol 2
     latitude -45 deg                                                   front side  (a = 315)  -> symbol 3
-Maxwell's Demon removes the lattice noise with its private key S, projects the point with the inverse Gudermannian
+ModulIsing removes the lattice noise with its private key S, projects the point with the inverse Gudermannian
 (Mercator: y = gd^-1(latitude)), and reads the symbol: the sign of y (which critical parallel) and the side.
 Decision boundaries are the equator (y = 0, infinite temperature) and the poles (y = +-inf, zero temperature):
 each symbol owns the infinite Mercator strip between them, centred on its critical parallel.
@@ -64,9 +64,9 @@ def read_symbol(y, side):
     north = y > 0
     return np.where(north, np.where(side == 0, 0, 1), np.where(side == 1, 2, 3))
 
-def maxwell_open(private, ct):
+def receiver_open(private, ct):
     u, v = ct
-    w = (v - private["S"].T @ u) % Q                                    # Maxwell's Demon strips the noise
+    w = (v - private["S"].T @ u) % Q                                    # ModulIsing strips the noise
     y, side = mercator(w)
     sym = read_symbol(y, side)
     return H(sym.astype(np.uint8).tobytes()), w, sym
@@ -78,15 +78,15 @@ if __name__ == "__main__":
     fails, ws, syms, t = 0, [], [], time.perf_counter()
     for _ in range(300):
         ct, k_sender = seal(pub)
-        k_maxwell, w, sym = maxwell_open(priv, ct)
-        fails += k_sender != k_maxwell
+        k_receiver, w, sym = receiver_open(priv, ct)
+        fails += k_sender != k_receiver
         ws.append(w); syms.append(sym)
     dt = (time.perf_counter() - t) / 300
     ws = np.concatenate(ws); syms = np.concatenate(syms)
     y, side = mercator(ws)
     dev = (ws - CENTERS[syms] + Q // 2) % Q - Q // 2
     print(f"300 key exchanges, {dt*1e3:.1f} ms each, mismatches: {fails}")
-    print(f"Maxwell's Demon's points: angular noise std {np.degrees(2*np.pi*dev/Q).std():.2f} deg, "
+    print(f"ModulIsing's points: angular noise std {np.degrees(2*np.pi*dev/Q).std():.2f} deg, "
           f"max {np.degrees(2*np.pi*np.abs(dev)/Q).max():.2f} deg, margin to equator/pole 45 deg")
     for s in range(4):
         print(f"  symbol {s}: median Mercator height {np.median(y[syms == s]):+.4f}")
@@ -112,7 +112,7 @@ if __name__ == "__main__":
         a.spines[["top", "right"]].set_visible(False); a.grid(axis="y", color="#eeeeee")
         a.legend(fontsize=7, frameon=False, loc="lower left", markerscale=3)
     a1.set_ylabel("Mercator height y = gd⁻¹(latitude)   (clipped at ±4 ≈ ±88°; poles at ±∞)")
-    a1.set_title("Maxwell's Demon (private key S): four clusters on the critical parallels", fontsize=10)
+    a1.set_title("ModulIsing (private key S): four clusters on the critical parallels", fontsize=10)
     a2.set_title("Attacker (public key only): spread over the whole globe", fontsize=10)
-    fig.suptitle("Mercator Maxwell's Demon: 2-bit symbols on the Ising critical points of the globe", fontsize=12)
-    fig.tight_layout(); fig.savefig("maxwells_demon_mercator.png")
+    fig.suptitle("Mercator ModulIsing: 2-bit symbols on the Ising critical points of the globe", fontsize=12)
+    fig.tight_layout(); fig.savefig("modulising_mercator.png")

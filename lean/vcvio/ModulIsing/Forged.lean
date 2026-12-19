@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Guess
+import ModulIsing.Guess
 import VCVio.OracleComp.EvalDist.Sum
 
 /-!
-# Maxwell's Demon: the forgery term of the hops
+# ModulIsing: the forgery term of the hops
 
 Step 4 of the forgery link (PROOF.md section 10), first part. `Hops.hops_dep` leaves the
 probability that G0 raises the ghost flag `forged`. This file bounds it for any protocol whose
@@ -27,9 +27,9 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
-open MaxwellsDemon.Forge
+open ModulIsing.Forge
 
 /-- The bound for the tries on one chunk with other polynomials than the honest object's. -/
 abbrev epsF (p M d : ℕ) : ℝ≥0∞ := ((M * (2 * (d + 1)) ^ 3 : ℕ) : ℝ≥0∞) / ((p ^ 3 : ℕ) : ℝ≥0∞)
@@ -126,4 +126,4 @@ theorem forged_le {fails : Acc → Fin N → ℕ} {M d : ℕ} (hd1 : 1 ≤ d) (h
     rw [← hfill] at hb
     exact hb
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops

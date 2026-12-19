@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.LWE
+import ModulIsing.LWE
 import VCVio.OracleComp.EvalDist.PiSampling
 
 /-!
-# Maxwell's Demon, stage 1: the public-key rows become uniform
+# ModulIsing, stage 1: the public-key rows become uniform
 
 Section 6 of docs/PROOF.md, machine-checked. This is the point raised in feedback on the forum:
 many secret rows share one public matrix `A`, so the reduction must embed an LWE challenge in one
@@ -33,7 +33,7 @@ Advantages are VCVio's Boolean biases (twice the textbook advantage).
 
 open OracleComp Matrix MeasureTheory
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 variable (q : ℕ) [NeZero q] (n η C ℓ : ℕ)
 
@@ -184,4 +184,4 @@ theorem stage1 (adv : RowsView q n C ℓ → ProbComp Bool) :
   rw [NoisyLearning.advantage_eq_boolDist, (sim_real q n η C ℓ k adv).evalDist_eq,
     (sim_unif q n η C ℓ k adv).evalDist_eq]
 
-end MaxwellsDemon
+end ModulIsing

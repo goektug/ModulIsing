@@ -1,7 +1,7 @@
 # The formal model, for a reviewer
 
 This file lists every definition the machine-checked proof is about, what each stands for in the protocol, and what
-each leaves out. The Lean files are in `lean/vcvio/MaxwellsDemon/` and build on VCVio at a pinned commit
+each leaves out. The Lean files are in `lean/vcvio/ModulIsing/` and build on VCVio at a pinned commit
 (lean/vcvio/README.md). The written proof is docs/PROOF.md; the link to the code is docs/PROOF_TO_CODE.md,
 docs/TAG_ENCODING.md and docs/ATTACKER_VIEW.md.
 

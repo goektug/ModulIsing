@@ -1,4 +1,4 @@
-"""Stereographic Maxwell's Demon: the projection from the presentation (slide 22), s = tan(phi/2) = tanh(psi/2),
+"""Stereographic ModulIsing: the projection from the presentation (slide 22), s = tan(phi/2) = tanh(psi/2),
 used as the readout, and extended to d dimensions by reading d coefficients together.
 
 1D (one coefficient): the meridian angle a maps to the line by s = tan(a/2). The four symbols on the critical
@@ -8,7 +8,7 @@ points (a = 45, 135, 225, 315 deg) land on
 i.e. Kramers-Wannier dual pairs s <-> 1/s, and the decision boundaries are s = 0, +-1 (self-dual), infinity.
 d dimensions: a block of d coefficients is a point of R^d (one stereographic axis per coefficient). Symbols use a
 Gray labelling (neighbouring regions differ by one bit) and the block carries one parity bit over its 2d bits.
-Maxwell's Demon decodes each axis, and if the parity fails it moves the least reliable axis (the one closest to a
+ModulIsing decodes each axis, and if the parity fails it moves the least reliable axis (the one closest to a
 boundary s = 0, +-1, inf) across that boundary. Any single misread axis in a block is corrected.
 Rate: (2d - 1) bits per d coefficients. Security still comes only from the LWE noise.
 """

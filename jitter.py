@@ -20,13 +20,13 @@ def bits(n, chunk=1 << 16):
     """Physical bits in ordinary memory, for public values only (research draws in experiments/). Same source
     and health tests as fill_bits, at the calibrated fold if a calibration has been applied, otherwise at the
     default fold. It does not require a calibration, so it must never be used for anything secret; the public
-    matrix A checks for a calibration itself (maxwells_demon.public_matrix)."""
+    matrix A checks for a calibration itself (modulising.public_matrix)."""
     out = np.empty(n, dtype=np.uint8)
     for lo in range(0, n, chunk):
         _fill(out[lo:lo + chunk])
     return out
 
-# ---------------------------------------------------------------- memory-hygienic variant (used by maxwells_demon.py)
+# ---------------------------------------------------------------- memory-hygienic variant (used by modulising.py)
 def _raw_into(d):
     pc = time.perf_counter_ns; x = 0; prev = pc()
     for i in range(d.size):
@@ -91,8 +91,8 @@ def fill_bits(out):
     the default fold does not meet the 2^-64 target."""
     if not CONFIGURED:
         raise NotCalibrated("no calibration has been applied on this machine, so no secrets are made: run "
-                            "'mdemon.py assess --profile <folder>' once, then call entropy.use_profile(<folder>) "
-                            "(the mdemon.py commands do this for you)")
+                            "'mising.py assess --profile <folder>' once, then call entropy.use_profile(<folder>) "
+                            "(the mising.py commands do this for you)")
     _fill(out)
 
 def _fill(out):

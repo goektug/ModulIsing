@@ -3,11 +3,11 @@ Copyright (c) 2026 Göktuğ İslamoğlu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Göktuğ İslamoğlu
 -/
-import MaxwellsDemon.Join
-import MaxwellsDemon.Envelope
+import ModulIsing.Join
+import ModulIsing.Envelope
 
 /-!
-# Maxwell's Demon: the whole argument, from the real game to LWE
+# ModulIsing: the whole argument, from the real game to LWE
 
 This file plugs the protocol's envelopes into the game-hop model of `Hops.lean` and chains every
 step into one theorem about the real game G0 (`final`).
@@ -43,7 +43,7 @@ noncomputable section
 
 /-! ## Hops with an attacker that sees public data drawn with the key -/
 
-namespace MaxwellsDemon.Hops
+namespace ModulIsing.Hops
 
 variable {R Msg Obj Acc Key Out : Type} {N : ℕ} (P : Params R Msg Obj Acc Key Out)
 
@@ -121,9 +121,9 @@ theorem proj_init (acc0 : Acc) (kp : Key × (Fin N → R × Bool)) :
       { key := kp.1, pool := fun j => some (kp.2 j).1, objs := [], acc := acc0 } := by
   simp [proj, init]
 
-end MaxwellsDemon.Hops
+end ModulIsing.Hops
 
-namespace MaxwellsDemon
+namespace ModulIsing
 
 /-! ## Tables of independent draws -/
 
@@ -570,4 +570,4 @@ theorem final (hκ : ∀ j b, κ (pr.slot j b) = j) (hinj : ∀ j, Function.Inje
       (main_bound_F q n ℓ η C K κ NB pr atk acc0 DK hκ hinj)).1
   exact arith3 h0 hL h1
 
-end MaxwellsDemon
+end ModulIsing

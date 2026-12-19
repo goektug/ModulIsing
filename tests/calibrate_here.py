@@ -1,9 +1,9 @@
 """Test scaffolding: apply this machine's calibration before a test makes secrets.
 
 The library refuses to make secrets until a calibration has been applied (jitter.NotCalibrated).
-Tests and the laptop tools go through the same entropy.check() as mdemon.py, with a calibration kept in
+Tests and the laptop tools go through the same entropy.check() as mising.py, with a calibration kept in
 tests/.calibration/ (made once per machine with a shorter assessment, about a minute, and never committed).
-For real use, run 'mdemon.py assess --profile <folder>' instead.
+For real use, run 'mising.py assess --profile <folder>' instead.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
