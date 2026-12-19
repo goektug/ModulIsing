@@ -1,4 +1,4 @@
-# Maxwell's Demon
+# ModulIsing: In Theory
 
 > [!WARNING]
 > **Research software.** A post-quantum encryption scheme built from scratch, with written proofs, the whole chain from the real game to LWE machine-checked in Lean, that **no outside cryptographer has checked yet**. Do not use it to protect real secrets. Attacks, reviews and questions are welcome as issues.
@@ -16,7 +16,7 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 > 2. **Key reuse.** A key reused for many envelopes will get the Fujisaki–Okamoto transform with SHA-3/SHAKE, so that crafted ciphertexts reveal nothing even if the pre-shared key leaks ([docs/V6B_ARGUMENT.md](docs/V6B_ARGUMENT.md)). Which variant fits plain LWE with one bit per coefficient best: implicit or explicit rejection, and which inputs to hash?
 > 3. **The proof.** Many conversations share one public matrix, and the proven loss is 192 times the number of conversations. Can that bound be tightened?
 
-![How a message travels in Maxwell's Demon version 5: setup once in person, the receiver's tagged one-time public key, the sender sealing and tagging, the receiver checking the outer tag before any lattice work, then decrypting, checking and erasing; below, why it holds and the puzzle experiment kept apart.](docs/system-model.png)
+![How a message travels in ModulIsing version 5: setup once in person, the receiver's tagged one-time public key, the sender sealing and tagging, the receiver checking the outer tag before any lattice work, then decrypting, checking and erasing; below, why it holds and the puzzle experiment kept apart.](docs/system-model.png)
 
 *The whole scheme on one page: who does what, the rule that the outer tag is checked first, and why it holds.*
 
@@ -24,19 +24,19 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 
 ---
 
-## Why "Maxwell's Demon"
+## Why "ModulIsing"
 
-In 1867 James Clerk Maxwell imagined a tiny being, now known as Maxwell's demon, guarding a door between two chambers of gas. It lets fast molecules through one way and slow ones the other, sorting disorder into order. It seems to break the second law of thermodynamics, but it can only do so because it *knows* something about every molecule.
+*Modul* for what the project is built from. Its arithmetic is modular: lattice values mod q = 3329, tags mod 2^61 − 1. And its parts are modules, judged separately: the encryption rests on LWE and the one-time tags alone; the escalation puzzle is an experiment on availability and adds nothing to it; a handshake for strangers comes later, with its own proof.
 
-Here the receiver plays Maxwell's demon. To everyone else, ciphertext values are spread evenly around the circle, pure disorder. The receiver holds the secret key, and with it every value settles onto one of two points. The only difference is information.
+*Ising* for the puzzle: a frustrated Ising automaton, after the physics model of interacting spins, which a visitor must run backwards. The capital I keeps it visible; in writing, the full name is used.
 
-The paradox was resolved when Landauer and Bennett showed that Maxwell's demon has to erase its memory, and erasing has a cost. Maxwell's Demon, the software, forgets too: after each message it wipes the one-time key, and that key never answers again. And Maxwell's demon guards a door, which is where escalation would stand: letting honest senders through and making attackers pay.
+The subtitle says where the project stands. *In Theory*: its security rests on written proofs, machine-checked in Lean, that no outside cryptographer has checked yet. It becomes *In Practice* once it has been assessed and tested in an app.
 
-The second law says sorting is never free: someone pays. Escalation is the experiment that asks whether Maxwell's Demon could make sure it is the attacker. Each added dimension multiplies the states an attacker must search (2^16, 2^64, 2^256, 2^1024 at side 4), while the defender's step stays cheap. A large state space alone is no proof of hardness (2D fell in 37 conflicts), so whether that cost grows exponentially is still being tested.
+The project was called Maxwell's Demon before. The code keeps that name while version 5 stays frozen: the files `maxwells_demon.py` and `mdemon.py`, the class `MaxwellsDemon`, the Lean namespace `MaxwellsDemon` and the repository address, so that links and the revisions others have read stay valid.
 
 ## Two parts, one repository
 
-| | **Maxwell's Demon** (the encryption) | **Escalation** (the experiment) |
+| | **The encryption** | **Escalation** (the experiment) |
 | :--- | :--- | :--- |
 | **What it is** | A finished tool: encrypt a message to someone you met once | A research lab: can the author's cellular automaton make attacks exhaust themselves? |
 | **Security** | Rests on LWE and the one-time tags alone, with written proofs; the whole chain from the real game to LWE is machine-checked in Lean | **None yet.** It is a measured hypothesis, not part of the encryption |
@@ -87,7 +87,7 @@ This decides nothing yet about how the cost grows: one solver, one instance per 
 
 ## How to use it
 
-### Encrypt a message with Maxwell's Demon
+### Encrypt a message with ModulIsing
 
 Try it on one machine first:
 
@@ -99,17 +99,17 @@ python3 tests/test_attacks.py      # 24 attack, robustness and memory checks
 python3 tests/test_conformance.py  # the code against the Lean model, byte by byte
 ```
 
-Between two people, the receiver (Maxwell) and the sender:
+Between two people, the receiver and the sender:
 
 ```bash
 # 0. once on each machine: measure its randomness
-python3 mdemon.py assess --profile ~/maxwell
+python3 mdemon.py assess --profile ~/receiver
 
 # 1. once, together in person: create the shared secret (the sender takes their folder home)
-python3 mdemon.py setup --receiver ~/maxwell --sender /media/usb/sender --conversations 1000
+python3 mdemon.py setup --receiver ~/receiver --sender /media/usb/sender --conversations 1000
 
 # 2. per message: the receiver makes a one-time key and sends key.bin
-python3 mdemon.py receive --profile ~/maxwell --key-out key.bin --envelope-in envelope.bin --out message.txt
+python3 mdemon.py receive --profile ~/receiver --key-out key.bin --envelope-in envelope.bin --out message.txt
 
 #    the sender seals the message and sends envelope.bin back; the receiver's command opens it
 python3 mdemon.py send --profile ~/sender --key key.bin --message-file note.txt --envelope-out envelope.bin
@@ -134,7 +134,7 @@ Or use the [Colab notebook](experiments/escalation/Maxwells_Demon_escalation.ipy
 | --- | --- | --- |
 | Attacks, robustness and memory | 24 of 24 checks pass | `python3 tests/test_attacks.py` |
 | Tags against an independent implementation, with two planted bugs | 12 of 12; both bugs caught | `python3 tests/test_tags.py` |
-| Code against the Lean model: every byte of keys and envelopes recomputed from the model, with planted deviations | 27 of 27; every deviation caught | `python3 tests/test_conformance.py` |
+| Code against the Lean model: every byte of keys and envelopes recomputed from the model, with planted deviations | 80 of 80; every deviation caught | `python3 tests/test_conformance.py` |
 | Randomness assessment and its gate | 24 of 24 checks pass | `python3 tests/test_assess.py` |
 | Process memory after a conversation | 0 copies of secrets found | `python3 tests/memscan.py` |
 | Machine-checked proof (Lean 4 on VCVio) | Builds with no `sorry` and no warnings. One theorem, `final`, covers the real game: an attacker that sees the public keys, asks adaptively for whole envelopes under keys of its choice and hands any object to the receiver tells the two messages apart at most by the forgery probability in each world, twice `C · δ` for decryption failures, and the summed LWE advantages of the row and block reductions. Every step is checked: the authentication and correctness hops, both hybrid stages with exact reductions, the key `K` and the payload pad, and the joins between the protocol game and the lattice layer. The tag bound by counting keys is checked separately. The encoding of bytes as tag polynomials is checked too. Tested, not proved: that the code builds what the model describes (`tests/test_conformance.py`, [trace](docs/PROOF_TO_CODE.md)). The forgery term is bounded in Lean too, for the envelope tags (`final_tag`). On paper: the tags on public keys and on A ([scope](lean/vcvio/README.md)) | `lake build MaxwellsDemon` in a VCVio clone ([steps](lean/vcvio/README.md#build)) |

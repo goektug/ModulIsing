@@ -101,7 +101,7 @@ def secret(msg):
 work = tempfile.mkdtemp(prefix="md_conf_"); os.chdir(work)
 rng = np.random.default_rng(20261218)              # public test inputs only (A, messages); secrets come from the code
 A = rng.integers(0, Q, size=(N, N), dtype=np.int64) # any valid public matrix: the checks do not depend on how A was made
-md.make_preshared("psk_r.bin", 64); shutil.copy("psk_r.bin", "psk_s.bin")
+md.make_preshared("psk_r.bin", 128); shutil.copy("psk_r.bin", "psk_s.bin")
 PSK = open("psk_r.bin", "rb").read()                # the test's own copy, read before any chunk is zeroed
 recv = md.MaxwellsDemon(A, md.PreShared("psk_r.bin", "journal_r.txt"))
 send = md.Sender(A, md.PreShared("psk_s.bin", "journal_s.txt"))
@@ -144,8 +144,13 @@ def check_envelope(j, msg, key_wire, env, K, smalls, St, label):
     return bool(ok)
 
 # ---------------------------------------------------------------- C1 to C6 over message lengths
-print("C1-C6  honest envelopes, every block-count class")
+print("C1-C6  honest envelopes, every block count from 5 to 64")
+# edge cases of the tag encoding first (7-byte blocks), then one length per envelope block count not yet covered:
+# 16 b - 72 bytes fill b blocks exactly (nb = ceil((|m| + 24 + 48) / 16)); together every count from 5 to MAX_BLOCKS
 lengths = [0, 1, 6, 7, 8, 23, 24, 25, 40, 41, 100, 500, 16 * md.MAX_BLOCKS - 72]
+covered = {-(-(L + 72) // 16) for L in lengths}
+lengths += [16 * b - 72 for b in range(5, md.MAX_BLOCKS + 1) if b not in covered]
+assert {-(-(L + 72) // 16) for L in lengths} == set(range(5, md.MAX_BLOCKS + 1))
 saved = {}
 for idx, L in enumerate(lengths):
     j = idx + 1
@@ -187,7 +192,7 @@ check("genuine envelope: number retired, chunks zeroed in memory and in the file
       and open("psk_r.bin", "rb").read()[48 + 96 * j:48 + 96 * (j + 1)] == bytes(96))
 check("replay of a delivered envelope is refused", recv.open(saved[j][2]) == (False, None))
 
-j = 40
+j = 100
 kw = recv.new_key(j); msg = b"inner tag will fail"
 m, b = secret(msg); env = bytearray(send.seal(kw, m)); b.wipe()
 env[19 + 3 * 6 * (N + ELL) // 2] ^= 1                 # flip a payload bit (6 blocks for 19 bytes) ...
@@ -195,7 +200,7 @@ env[-24:] = ref_tag(chunk(PSK, j, 1), bytes(env[:-24]))  # ... and re-tag it wit
 res = recv.open(bytes(env))
 check("outer tag passes, inner tag fails: refused, number retired anyway", res == (False, None) and j not in recv.keys)
 
-j = 41
+j = 101
 kw = recv.new_key(j); msg = b"bad outer tag"
 m, b = secret(msg); env = send.seal(kw, m); b.wipe()
 res = recv.open(env[:-1] + bytes([env[-1] ^ 1]))
@@ -213,7 +218,7 @@ print("C8  sender: journal, retire, no reuse")
 journal = [int(x) for x in open("journal_s.txt").read().split()]
 check("every sealed number journalled, each once", sorted(journal) == sorted(set(journal)) and 1 in journal)
 check("sender zeroes both chunks of a sealed number", open("psk_s.bin", "rb").read()[48 + 96:48 + 192] == bytes(96))
-kw = recv.new_key(50); m, b = secret(b"x"); send.seal(kw, m)
+kw = recv.new_key(110); m, b = secret(b"x"); send.seal(kw, m)
 try:
     send.seal(kw, m); again = True
 except md.Rejected:
@@ -223,7 +228,7 @@ check("a second seal under the same number is refused", not again)
 
 # ---------------------------------------------------------------- C9 the checks can fail
 print("C9  the checks catch deviations")
-msg, key_wire, env, K, smalls, St = saved[5]           # |m| = 23, 9 blocks
+msg, key_wire, env, K, smalls, St = saved[5]           # |m| = 23, 6 blocks
 j = 5
 def retag(e):
     return e[:-24] + ref_tag(chunk(PSK, j, 1), e[:-24])
@@ -243,7 +248,7 @@ real_centers = md.bytes_to_centers
 def lsb_first(k_u8, out_i64):
     real_centers(k_u8, out_i64)
     out_i64.reshape(16, 8)[:] = out_i64.reshape(16, 8)[:, ::-1].copy()
-j = 60; msg = b"planted bit-order bug"
+j = 120; msg = b"planted bit-order bug"
 kw = recv.new_key(j); m, b = secret(msg)
 md.bytes_to_centers = lsb_first
 try:

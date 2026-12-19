@@ -69,7 +69,7 @@ Even at a million conversations the proven level stays far above 2^128. The 2^18
 
 ## Correctness: one bit per coefficient (version 5)
 
-Each coefficient of v carries one bit: 0 at round(q/8) = 416 (45°) and 1 at round(5q/8) = 2081 (225°), decoded by the half-circle boundaries at 3q/8 and 7q/8. Decryption fails only if the noise term ⟨e, r⟩ + e2 − ⟨s, e1⟩ moves a coefficient by more than about q/4. Computed exactly from the noise distributions with the code's own arithmetic (not simulated): 2^-309.5 per coefficient, at most 2^-302.5 per block and at most 2^-296.46 per 64-block envelope. The earlier 2-bit encoding gave 2^-83.5 per coefficient; it was dropped for this margin.
+Each coefficient of v carries one bit: 0 at round(q/8) = 416 (45°) and 1 at round(5q/8) = 2081 (225°), decoded by the half-circle boundaries at 3q/8 and 7q/8. Decryption fails only if the noise term ⟨e, r⟩ + e2 − ⟨s, e1⟩ moves a coefficient by more than about q/4. Computed exactly from the noise distributions with the code's own arithmetic (not simulated): 2^-309.5 per coefficient, at most 2^-302.46 per block and at most 2^-296.46 per 64-block envelope. The earlier 2-bit encoding gave 2^-83.5 per coefficient; it was dropped for this margin.
 
 ## Which attackers it stops
 

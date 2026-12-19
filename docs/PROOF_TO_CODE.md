@@ -42,8 +42,8 @@ recomputes every byte with plain-Python code written from the model's definition
 | C7 an object that passes the outer tag retires its number (also when the inner tag fails); replay refused; a bad outer tag keeps it; unknown numbers refused | `retire`, `gate` | `open`, `_erase`, `PreShared.retire` |
 | C8 the sender journals j before use, zeroes both chunks after sealing, refuses j again | each number once | `Sender.seal`, `reserve` |
 
-Messages of 0, 1, 6, 7, 8, 23, 24, 25, 40, 41, 100, 500 and 952 bytes (every block-count class, up to the largest
-envelope). C9 shows that the checks can fail: swapped blocks, a flipped payload bit (each re-tagged so the outer tag
+Messages of 0, 1, 6, 7, 8, 23, 24, 25, 40, 41, 100, 500 and 952 bytes (edge cases of the tag encoding), and one length
+for each other envelope block count, so every count from 5 to 64 blocks is checked: 66 lengths in all. C9 shows that the checks can fail: swapped blocks, a flipped payload bit (each re-tagged so the outer tag
 passes), a tag under the wrong chunk, a changed bit of K and a planted sender bug (bits written least significant
 first) are all caught. This is a test, not a proof: it covers the inputs it runs, and Lean still does not read Python.
 
