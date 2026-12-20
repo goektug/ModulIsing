@@ -240,7 +240,7 @@
       <tr><th>Lattice</th><td>n = 768, q = 3329, noise in −2…2</td></tr>
       <tr><th>Estimated attack cost</th><td>about 2<sup>182</sup> classical and 2<sup>165</sup> quantum in the conservative core-SVP model; cheapest estimated attack (dual hybrid) about 2<sup>196</sup>. Our own run of the lattice estimator with 896 samples (<a href="docs/PARAMETERS.md">PARAMETERS.md</a>)</td></tr>
       <tr><th>Proofs</th><td>confidentiality from decision-LWE with an explicit bound; active attackers reduced to it by one-time tags</td></tr>
-      <tr><th>Forging a tag</th><td>at most 2<sup>−139.2</sup> per attempt for the largest envelope, against any computer; at most 2<sup>−122.2</sup> over a key's life</td></tr>
+      <tr><th>Forging a tag</th><td>at most 2<sup>−139.19</sup> per attempt for the largest envelope, against any computer; at most 2<sup>−122.19</sup> over a key's life</td></tr>
       <tr><th>Decryption failure</th><td>at most 2<sup>−296.46</sup> per envelope, computed exactly, and always detected</td></tr>
       <tr><th>Randomness</th><td>measured on each machine by <code>mising.py assess</code>; 0.82 to 0.85 bits per raw bit on the test machine, about what a perfect coin scores on the same estimators; δ ≤ 2<sup>−73</sup> per conversation at the calibrated fold; 188 of 188 NIST SP 800-22 sub-tests passed</td></tr>
       <tr><th>Sizes</th><td>public key 147,493 bytes; envelope 6.8 to 87 kB; public matrix 1.2 MB</td></tr>

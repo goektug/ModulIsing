@@ -123,7 +123,7 @@ Messages go in and come out as numpy views on locked memory (`securemem.SecureBu
 | Lattice | n = 768, q = 3329, noise in −2…2 |
 | Estimated attack cost | about 2^182 classical and 2^165 quantum in the conservative core-SVP model; cheapest estimated attack (dual hybrid) about 2^196 ([PARAMETERS.md](PARAMETERS.md)) |
 | Security proofs | IND-CPA from decision-LWE with an explicit bound; active attacker reduced to it via one-time tags (textbook, Section 7) |
-| Forging a tag | at most 2^-127.9 per attempt (public matrix), 2^-136.9 (public key), 2^-139.2 (largest envelope), any computer; at most 2^-122.2 over a key's life |
+| Forging a tag | at most 2^-127.9 per attempt (public matrix), 2^-136.9 (public key), 2^-139.19 (largest envelope), any computer; at most 2^-122.19 over a key's life |
 | Decryption failure | at most 2^-296.46 per envelope, computed exactly, and detected |
 | Randomness | measured per machine by `mising.py assess`; test machine 0.82–0.85 bits per raw bit, about what a perfect coin scores on these estimators; fold 32 gives δ ≤ 2^-73 per conversation; 188/188 NIST SP 800-22 sub-tests |
 | Test suites | 24/24 attack checks, 12/12 tag cross-checks, 24/24 assessment checks; 0 copies of secrets found in memory |

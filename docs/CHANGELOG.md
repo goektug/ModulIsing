@@ -1,5 +1,9 @@
 # Changelog
 
+### 2026-12-20: envelope forgery figures rounded the safe way
+
+The outer tag covers 87,011 bytes at most (the largest envelope without its tag), so L = 12,431 and log2 of the per-try bound is -139.194; over a key's life, -122.194. These were printed as 2^-139.2 and 2^-122.2, slightly below the computed values; they now read 2^-139.19 and 2^-122.19. The public-key and A figures were already rounded the safe way. A comment in the conformance test named the wrong case: check C9 uses the 8-byte, 5-block envelope. The code is unchanged.
+
 ### 2026-12-19: renamed to ModulIsing
 
 The project is now called ModulIsing, with the subtitle In Theory (In Practice once it has been assessed and tested in an app). The README, the website, the social card, the diagram and the documents use the new name. The code follows: `maxwells_demon.py` is now `modulising.py`, `mdemon.py` is `mising.py`, the class and the Lean namespace are `ModulIsing`, and the repository and website moved to github.com/goektug/ModulIsing and goektug.github.io/ModulIsing (old repository links redirect). Only names changed; what the code does is the same. Earlier entries below keep the name the project had then.

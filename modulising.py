@@ -6,7 +6,7 @@ Changes from version 2:
     is erased after the first genuine envelope, after MAX_FAIL rejected ones, or after KEY_TTL seconds.
     (Version 5, 10 Dec 2026: failed tags are rate-limited per key, FAIL_BURST at once and FAIL_RATE per second after
     that; envelopes over the limit are dropped before the tag check, cost almost nothing and do not touch the key.
-    MAX_FAIL is now 2^17, so forgery over a key's life stays below 2^17 x 2^-139.2 = 2^-122.2.)
+    MAX_FAIL is now 2^17, so forgery over a key's life stays below 2^17 x 2^-139.19 = 2^-122.19.)
   * Inner check: the sender authenticates message + pad with a key carried inside the lattice encryption, so a
     rare decryption failure is detected instead of returning a corrupted message.
   * Pre-shared secret kept in locked memory; conversation numbers journalled to disk (fsync) BEFORE use, so a

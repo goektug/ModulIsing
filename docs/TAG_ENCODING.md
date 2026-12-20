@@ -55,9 +55,9 @@ k = 0, if it is one, at most 4, so the numerator is at most 2d + 2 (this simpler
 when the genuine polynomial is zero. The try is accepted with probability at most 2(d + 1)/p ≤ 2(L + 2)/p per lane. The three lanes have independent keys, and τ on one lane says
 nothing about another, so a try passes all three with probability at most 8·((L + 2)/p)^3 = 8·ε(L).
 
-**What changes.** Every forgery figure is 3 bits weaker: 2^-142.2 per envelope try becomes 2^-139.2, the public
+**What changes.** Every forgery figure is 3 bits weaker: 2^-142.2 per envelope try becomes 2^-139.19, the public
 key's 2^-139.9 becomes 2^-136.9, and A's 2^-130.9 becomes 2^-127.9. The terms of ε_forge (PROOF.md section 4)
-become C · 2^-122.2 + C · 2^-119.9 + Q_A · 2^-127.9. The factor 8 is a crude upper bound; it is not known to be
+become C · 2^-122.19 + C · 2^-119.9 + Q_A · 2^-127.9. The factor 8 is a crude upper bound; it is not known to be
 reached.
 
 **Version 6.** When the pre-shared file is made, any 8-byte value whose 61 bits equal p is drawn again. That makes k

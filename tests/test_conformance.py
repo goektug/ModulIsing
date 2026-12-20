@@ -228,7 +228,7 @@ check("a second seal under the same number is refused", not again)
 
 # ---------------------------------------------------------------- C9 the checks can fail
 print("C9  the checks catch deviations")
-msg, key_wire, env, K, smalls, St = saved[5]           # |m| = 23, 6 blocks
+msg, key_wire, env, K, smalls, St = saved[5]           # key number 5: |m| = 8, 5 blocks
 j = 5
 def retag(e):
     return e[:-24] + ref_tag(chunk(PSK, j, 1), e[:-24])
