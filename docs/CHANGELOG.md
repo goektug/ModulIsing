@@ -2,7 +2,7 @@
 
 ### 2026-12-19: renamed to ModulIsing
 
-The project is now called ModulIsing, with the subtitle In Theory (In Practice once it has been assessed and tested in an app). The README, the website, the social card, the diagram and the documents use the new name. The code follows: `maxwells_demon.py` is now `modulising.py`, `mdemon.py` is `mising.py`, the class and the Lean namespace are `ModulIsing`, and the repository and website moved to github.com/goektug/modulising and goektug.github.io/modulising (old repository links redirect). Only names changed; what the code does is the same. Earlier entries below keep the name the project had then.
+The project is now called ModulIsing, with the subtitle In Theory (In Practice once it has been assessed and tested in an app). The README, the website, the social card, the diagram and the documents use the new name. The code follows: `maxwells_demon.py` is now `modulising.py`, `mdemon.py` is `mising.py`, the class and the Lean namespace are `ModulIsing`, and the repository and website moved to github.com/goektug/ModulIsing and goektug.github.io/ModulIsing (old repository links redirect). Only names changed; what the code does is the same. Earlier entries below keep the name the project had then.
 
 ### 2026-12-19: conformance test covers every block count
 

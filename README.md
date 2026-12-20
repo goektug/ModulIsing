@@ -20,7 +20,7 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 
 *The whole scheme on one page: who does what, the rule that the outer tag is checked first, and why it holds.*
 
-**[Website](https://goektug.github.io/modulising/)** · **[Textbook with the proofs](docs/textbook.pdf)** · **[Full usage guide](docs/USAGE.md)**
+**[Website](https://goektug.github.io/ModulIsing/)** · **[Textbook with the proofs](docs/textbook.pdf)** · **[Full usage guide](docs/USAGE.md)**
 
 ---
 
@@ -92,7 +92,7 @@ This decides nothing yet about how the cost grows: one solver, one instance per 
 Try it on one machine first:
 
 ```bash
-git clone https://github.com/goektug/modulising && cd modulising
+git clone https://github.com/goektug/ModulIsing && cd ModulIsing
 pip install numpy
 python3 mising.py assess --profile demo   # once per machine: measure its randomness (a few minutes)
 python3 example.py                        # one complete encrypted conversation
@@ -175,7 +175,7 @@ The first four rows are from the current code; the crash test, fuzzing and entro
 ## Repository
 
 ```text
-modulising/
+ModulIsing/
 ├── modulising.py   mising.py   jitter.py   entropy.py   securemem.py   example.py
 ├── tests/          attack suite, tag cross-check, assessment tests, memory scan
 ├── tools/          security estimates, lattice attacks on small instances
