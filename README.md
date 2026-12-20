@@ -32,7 +32,7 @@ Public-key encryption written from scratch in Python: plain **LWE** with n = 768
 
 The subtitle says where the project stands. *In Theory*: its security rests on written proofs, machine-checked in Lean, that no outside cryptographer has checked yet. It becomes *In Practice* once it has been assessed and tested in an app.
 
-The project was called ModulIsing before. The code keeps that name while version 5 stays frozen: the files `modulising.py` and `mising.py`, the class `ModulIsing`, the Lean namespace `ModulIsing` and the repository address, so that links and the revisions others have read stay valid.
+The project was not called ModulIsing initially. The code keeps the new name while version 5 stays frozen: the files `modulising.py` and `mising.py`, the class `ModulIsing`, the Lean namespace `ModulIsing` and the repository address, so that links and the revisions others have read stay valid.
 
 ## Two parts, one repository
 
