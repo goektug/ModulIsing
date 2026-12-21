@@ -201,6 +201,58 @@ The time per doubling of conflicts grew from ×2.3 to ×2.9 and then eased to ×
 
 A pilot with one run per dimension shows a lean, not test 10's pre-registered verdict (which uses the median of 3 runs).
 
+
+## Pre-registered test 11: within-3D lattice-size scaling
+
+Test 11 (`experiments/ea_test11.py`, fixed 2026-12-10 before any test run) measures one-step inversion in the 3D escalation setting: coupling \(q=6/27=2/9\), dense root \(p=2/3\), one x–y drive plane, periodic boundaries and the compact SAT encoding. It tests growth with the number of cells **within 3D**, not growth across dimensions. Nine starting lattices were generated for each box, with 50 M conflicts per solver run. CaDiCaL 1.5.3 and Glucose 4 (through python-sat) were run on every instance; found preimages were checked with the reference forward rule.
+
+The starting states came from `jitter.py`, without a seeded pseudorandom generator. For a lattice of \(n\) cells, the script requests `jitter.bits(16*n)`, groups the bits into 16-bit integers and sets each cell alive when its integer is below \(p\cdot65536\). The starting states and corresponding targets were saved to `instances.json` before solving and were never redrawn.
+
+| Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
+| --- | ---: | ---: | ---: |
+| 4×4×4 | 64 | 129,475 | 329,209 |
+| 4×4×5 | 80 | 175,625 | 949,489 |
+| 4×5×5 | 100 | 555,255 | 6,850,019 |
+| 5×5×5 | 125 | 959,437 | 25,101,949 |
+| 5×5×6 | 150 | 2,137,751 | ≥ 50 M (censored) |
+| 5×6×6 | 180 | 9,346,717 | ≥ 50 M (censored) |
+| 6×6×6 | 216 | ≥ 50 M (censored) | ≥ 50 M (censored) |
+
+**Verdict:** CaDiCaL: **EXPONENTIAL** under the pre-registered comparison of exponential and polynomial fits. Glucose: **UNDECIDED**, because the larger-size medians are censored. The overall registered verdict is therefore **UNDECIDED**: it requires both solvers to agree. The observed CaDiCaL cost rises sharply over the tested 3D range, but this is solver evidence, not a proof of the asymptotic complexity of the predecessor problem.
+
+## Pre-registered test 12: escalation from 2D to 4D (stopped; no verdict)
+
+Test 12 (`experiments/ea_test12.py`) asked whether the cost increase from 2D to 3D continues when escalating from 3D to 4D. It used side-4 boxes, one forward step, periodic boundaries and compact encoding, with dimension-specific coupling and drive-plane settings: 2D \(q=1/8\), 3D \(q=6/27\) with the x–y plane, and 4D \(q=4/27\) with x–y and z–w drive planes. The dense-root densities were used in each dimension. Five starting instances per dimension were generated from the physical jitter source without a seeded generator and saved before solving. Solvers were CaDiCaL 1.5.3 and Glucose 4.
+
+| Dimension | Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
+| --- | --- | ---: | ---: | ---: |
+| 2D | 4×4 | 16 | 0 | 58 |
+| 3D | 4×4×4 | 64 | 190,332 | 520,426 |
+| 4D | 4×4×4×4 | 256 | No confirmed median | No confirmed median |
+
+The registered 2D/3D budget was 512 M conflicts per run. The proposed 4D budget was scaled as \(C_3^2/C_2\), with a 512 M minimum; because the 2D CaDiCaL median was at the solver floor (zero conflicts), the report used a floor of one conflict for the calculation. This produced a 36.2 billion-conflict CaDiCaL budget and a 4.67 billion-conflict Glucose budget, beyond the practical 13-day run window. The report `ea_test12_stopped.md` records that the test was stopped before the 4D phase and therefore has **no verdict**.
+
+**Data-reconciliation note:** a later CSV review was reported to show three completed 4D CaDiCaL runs, which conflicts with the stopped report's statement that no 4D runs were started. The 4D status and any corresponding raw results must be reconciled against the actual `results.csv` before treating this table as final. Until then, no 4D median or conclusion is asserted.
+
+## Pre-registered test 13: within-4D lattice-size scaling
+
+Test 13 (`experiments/ea_test13.py`, fixed 2026-12-18) measures one-step inversion across six lattice volumes in 4D. It uses coupling \(q=4/27\), dense-root density \(p\approx0.819\), two drive planes (x–y and z–w), periodic boundaries and compact encoding. Nine starting lattices per size were generated using the physical jitter source without a seeded pseudorandom generator and saved to `instances.json` before solving. CaDiCaL 1.5.3 and Glucose 4 (python-sat) were each run on every instance, with a 100 M conflict budget per run. A result hitting the budget is censored. MapleChrono was excluded after a pilot run failed to finish within the pilot limit.
+
+| Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
+| --- | ---: | ---: | ---: |
+| 3×3×3×3 | 81 | 39,371 | 63,477 |
+| 3×3×3×4 | 108 | 145,551 | 229,945 |
+| 3×3×3×5 | 135 | 435,743 | 583,090 |
+| 3×3×4×4 | 144 | 857,899 | 2,880,642 |
+| 3×3×3×6 | 162 | 654,013 | 1,076,008 |
+| 3×4×4×4 | 192 | 11,060,190 | Incomplete: 2 of 9 runs solved |
+
+**Verdict at the reported snapshot:** CaDiCaL: **EXPONENTIAL** under the pre-registered fit comparison. Glucose: **UNDECIDED / incomplete**; at 192 cells, two runs had completed and seven remained unfinished at the snapshot. Thus no overall two-solver exponential verdict is claimed.
+
+The 162-cell median is lower than the 144-cell median for both solvers. This is a non-monotonic observation, not evidence by itself of a shape effect: the boxes differ in shape as well as volume (3×3×3×6 versus 3×3×4×4). Matched-volume comparisons would be needed to isolate shape.
+
+As in tests 11 and 12, these are empirical costs for particular SAT solvers, encodings, instance distributions and hardware. They do not establish an exponential lower bound for the underlying predecessor problem.
+
 ## Background and earlier sweeps
 
 **Question.** Is it hard, given the lattice after T steps, to find any starting lattice that leads to it? If so, the automaton would be a candidate one-way function and could carry part of the security (for example in one-time signatures); if not, it cannot. Random constraint problems become hard exactly where their transition turns first-order (Monasson, Zecchina et al., *Nature* 1999), so the first-order points sin²(π/8) and cos²(π/8) were tested alongside β_c.
