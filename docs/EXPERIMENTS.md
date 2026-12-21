@@ -2,9 +2,9 @@
 
 Equation Automata carries no security in ModulIsing, which rests on LWE and the one-time tags alone. These experiments test, separately, whether the automaton could become a source of hardness. Every verdict below was fixed in its script before the runs. Scripts and raw results are in [`experiments/`](../experiments/).
 
-## The machine, and what it rules out
+## The machines, and what they rule out
 
-Every run here used one cloud machine with **2 CPU cores and 8 GB of memory**. That limits what could be tested:
+Tests 1–10 used one cloud machine with **2 CPU cores and 8 GB of memory**. Tests 11–13 were separate follow-up experiments run on the author's **Intel Mac with 8 physical CPU cores**; their execution settings are documented in the test sections below. The machine limits the earlier cloud experiments:
 - **Memory caps the formula size.** Holding the 2D formula as Python lists ran out of memory at 128² and 160² (test 5 was restarted with a leaner encoder). In 4D, 4⁴ needs about 1.4 million variables per step; 5⁴ about 2.4 times more; **5D (4⁵, about 17 million variables) does not fit at all**, and 3⁵ is degenerate.
 - **Two cores cap the number of runs.** At about 0.3 ms per conflict, a run with a 10 M conflict budget takes about an hour, so five instances at two sizes take a night. Week-long runs (4⁴ to test 7d's bar would need about 68 M conflicts) are out of reach, and so are full 4D size series.
 - **The session stops background work when idle,** and the machine restarted once mid-test (test 8). Runs were resumed on the same fixed-seed instances, and each script records it.
@@ -202,11 +202,65 @@ The time per doubling of conflicts grew from ×2.3 to ×2.9 and then eased to ×
 A pilot with one run per dimension shows a lean, not test 10's pre-registered verdict (which uses the median of 3 runs).
 
 
-## Pre-registered test 11: within-3D lattice-size scaling
+## Follow-up solver experiments: Tests 11–13
 
-Test 11 (`experiments/ea_test11.py`, fixed 2026-12-10 before any test run) measures one-step inversion in the 3D escalation setting: coupling \(q=6/27=2/9\), dense root \(p=2/3\), one x–y drive plane, periodic boundaries and the compact SAT encoding. It tests growth with the number of cells **within 3D**, not growth across dimensions. Nine starting lattices were generated for each box, with 50 M conflicts per solver run. CaDiCaL 1.5.3 and Glucose 4 (through python-sat) were run on every instance; found preimages were checked with the reference forward rule.
+Tests 11–13 are separate, later experiments. They use physical CPU-timing jitter to generate fixed instances, the compact SAT encoding, and two SAT solvers. Their measured costs are **empirical solver costs**, not proofs of the asymptotic complexity of the predecessor problem.
 
-The starting states came from `jitter.py`, without a seeded pseudorandom generator. For a lattice of \(n\) cells, the script requests `jitter.bits(16*n)`, groups the bits into 16-bit integers and sets each cell alive when its integer is below \(p\cdot65536\). The starting states and corresponding targets were saved to `instances.json` before solving and were never redrawn.
+### Solver versions, encoding, and verification
+
+| Component | Version / setting |
+| --- | --- |
+| CaDiCaL | 1.5.3 (`cadical153`) |
+| Glucose | Glucose 4 (`glucose4`) |
+| Python interface | `python-sat`, `pysat.solvers.Solver` |
+| Encoding | Compact SAT encoding (`compact_step`) |
+| Verification | Reference forward rule (`drive_step`) |
+| Other solver | MapleChrono excluded from Test 13 after a pilot run failed to finish within the pilot's practical time window |
+
+The instance-generation and reuse procedure is:
+
+1. Generate a random starting lattice using the physical-jitter source, `jitter.bits`.
+2. Convert the generated bits into cell states using the experiment's density parameter \(p\).
+3. Calculate the target configuration by applying the forward automaton rule (`drive_step`).
+4. Save the starting and target configurations in `instances.json`.
+5. Give both solvers the same saved instances.
+
+**Seed policy:** no deterministic PRNG seed was specified. The instances were generated before solving, saved, and never redrawn. Independent comparisons should therefore use the supplied `instances.json` files rather than regenerate the instances. The `jitter.py` source is in the repository root. Physical timing jitter and its health tests do not, by themselves, constitute a proof of entropy or cryptographic randomness; exact reproducibility comes from preserving the generated instances and the source/version used to create them.
+
+### Experiment-wide settings
+
+| Setting | Test 11 | Test 12 | Test 13 |
+| --- | --- | --- | --- |
+| Dimension | 3D | 2D, 3D, 4D | 4D |
+| Instances per size/dimension | 9 | 5 | 9 |
+| Boundary conditions | Periodic | Periodic | Periodic |
+| Encoding | Compact | Compact | Compact |
+| Coupling | 3D setting, \(K_3=2/9\) | Dimension-dependent | \(K_4=4/27\) |
+| Density | Dense root, \(p=2/3\) | Dense root of \(p(1-p)=K_d\) | Dense root, \(p=0.819\) |
+| Density source | Physical jitter | Physical jitter | Physical jitter |
+| Solvers | CaDiCaL 1.5.3, Glucose 4 | Same | Same |
+
+### Test 11: 3D within-dimension scaling
+
+Test 11 measures solver cost as the 3D lattice volume increases, with the dimension fixed at three.
+
+| Parameter | Setting |
+| --- | --- |
+| Jitter source | `jitter.py`, via `jitter.bits` |
+| Random seed | None; saved instances are reused |
+| Bits requested | 16 per cell |
+| Alive probability | \(p=2/3\) |
+| Instances | 9 per lattice size |
+| Lattice sizes | \(4×4×4\), \(4×4×5\), \(4×5×5\), \(5×5×5\), \(5×5×6\), \(5×6×6\), \(6×6×6\) (64–216 cells) |
+| Solvers | CaDiCaL 1.5.3, Glucose 4 |
+| Conflict budget | 50,000,000 per run |
+| Encoding | Compact (`compact_step`) |
+| Boundaries | Periodic |
+| Verification | Reference rule (`drive_step`) |
+| Machine | Author's Intel Mac, 8 physical cores |
+| Workers | `T11_WORKERS`, default 3 |
+
+One forward step is used. The drive is the x-y plane. Each starting instance is generated once and saved before solving. Runs reaching the conflict budget are censored; a size's median is censored if fewer than a majority of its nine runs solve within budget.
 
 | Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
 | --- | ---: | ---: | ---: |
@@ -214,29 +268,61 @@ The starting states came from `jitter.py`, without a seeded pseudorandom generat
 | 4×4×5 | 80 | 175,625 | 949,489 |
 | 4×5×5 | 100 | 555,255 | 6,850,019 |
 | 5×5×5 | 125 | 959,437 | 25,101,949 |
-| 5×5×6 | 150 | 2,137,751 | ≥ 50 M (censored) |
-| 5×6×6 | 180 | 9,346,717 | ≥ 50 M (censored) |
-| 6×6×6 | 216 | ≥ 50 M (censored) | ≥ 50 M (censored) |
+| 5×5×6 | 150 | 2,137,751 | ≥50,000,000 (censored) |
+| 5×6×6 | 180 | 9,346,717 | ≥50,000,000 (censored) |
+| 6×6×6 | 216 | ≥50,000,000 (censored) | ≥50,000,000 (censored) |
 
-**Verdict:** CaDiCaL: **EXPONENTIAL** under the pre-registered comparison of exponential and polynomial fits. Glucose: **UNDECIDED**, because the larger-size medians are censored. The overall registered verdict is therefore **UNDECIDED**: it requires both solvers to agree. The observed CaDiCaL cost rises sharply over the tested 3D range, but this is solver evidence, not a proof of the asymptotic complexity of the predecessor problem.
+**Registered verdict:** CaDiCaL: exponential under the test's pre-registered comparison; Glucose: undecided because of censoring. The combined two-solver verdict remains undecided because the solvers do not both meet the criterion.
 
-## Pre-registered test 12: escalation from 2D to 4D (stopped; no verdict)
+### Test 12: dimensional escalation, 2D → 3D → 4D
 
-Test 12 (`experiments/ea_test12.py`) asked whether the cost increase from 2D to 3D continues when escalating from 3D to 4D. It used side-4 boxes, one forward step, periodic boundaries and compact encoding, with dimension-specific coupling and drive-plane settings: 2D \(q=1/8\), 3D \(q=6/27\) with the x–y plane, and 4D \(q=4/27\) with x–y and z–w drive planes. The dense-root densities were used in each dimension. Five starting instances per dimension were generated from the physical jitter source without a seeded generator and saved before solving. Solvers were CaDiCaL 1.5.3 and Glucose 4.
+Test 12 asks whether the escalation from 3D to 4D maintains the cost increase observed from 2D to 3D. Side length is four, one forward step is used, and boundaries are periodic.
 
-| Dimension | Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
-| --- | --- | ---: | ---: | ---: |
-| 2D | 4×4 | 16 | 0 | 58 |
-| 3D | 4×4×4 | 64 | 190,332 | 520,426 |
-| 4D | 4×4×4×4 | 256 | No confirmed median | No confirmed median |
+| Parameter | Setting |
+| --- | --- |
+| Side length | 4 |
+| Dimensions | 2D, 3D, 4D |
+| Coupling | 2D: \(1/8\); 3D: \(6/27\); 4D: \(4/27\) |
+| Drive planes | 2D: x-y; 3D: x-y; 4D: x-y and z-w |
+| Density | Dense root of \(p(1-p)=K_d\) |
+| Starting configurations | 5 per dimension |
+| Solvers | CaDiCaL 1.5.3, Glucose 4 |
+| 2D/3D conflict budget | 512,000,000 per run |
+| 4D conflict budget | Per solver, \(\max(512{,}000{,}000,\lceil C_3^2/C_2\rceil)\) |
+| 4D time limit | 13 days after budgets were fixed |
+| Execution | 10-million-conflict chunks; learned clauses retained between chunks |
+| Workers | 6 for 2D/3D; 10 for 4D |
+| Machine / priority | Author's Intel Mac, 8 physical cores; 4D jobs at `nice 19` |
 
-The registered 2D/3D budget was 512 M conflicts per run. The proposed 4D budget was scaled as \(C_3^2/C_2\), with a 512 M minimum; because the 2D CaDiCaL median was at the solver floor (zero conflicts), the report used a floor of one conflict for the calculation. This produced a 36.2 billion-conflict CaDiCaL budget and a 4.67 billion-conflict Glucose budget, beyond the practical 13-day run window. The report `ea_test12_stopped.md` records that the test was stopped before the 4D phase and therefore has **no verdict**.
+The 4D budget was extrapolated from the 2D and 3D costs. The report records a very large calculated 4D budget, especially for CaDiCaL because the 2D reference cost was near zero. Runs are censored when they reach their conflict budget or the 4D deadline.
 
-**Data-reconciliation note:** a later CSV review was reported to show three completed 4D CaDiCaL runs, which conflicts with the stopped report's statement that no 4D runs were started. The 4D status and any corresponding raw results must be reconciled against the actual `results.csv` before treating this table as final. Until then, no 4D median or conclusion is asserted.
+| Dimension | Cells | CaDiCaL median conflicts | Glucose median conflicts |
+| --- | ---: | ---: | ---: |
+| 2D | 16 | 0 | 58 |
+| 3D | 64 | 190,332 | 520,426 |
+| 4D | 256 | No verified median in the report | No verified median in the report |
 
-## Pre-registered test 13: within-4D lattice-size scaling
+**Status and data reconciliation note:** the contemporaneous stopped-test report says the experiment stopped before any 4D runs. A collaborator's inspection of the CSV files, however, identified three completed 4D CaDiCaL runs. These records conflict. The raw Test 12 CSV and run logs must be reconciled before a 4D median or definitive 4D completion status is reported. Until then, Test 12 has no reliable overall verdict.
 
-Test 13 (`experiments/ea_test13.py`, fixed 2026-12-18) measures one-step inversion across six lattice volumes in 4D. It uses coupling \(q=4/27\), dense-root density \(p\approx0.819\), two drive planes (x–y and z–w), periodic boundaries and compact encoding. Nine starting lattices per size were generated using the physical jitter source without a seeded pseudorandom generator and saved to `instances.json` before solving. CaDiCaL 1.5.3 and Glucose 4 (python-sat) were each run on every instance, with a 100 M conflict budget per run. A result hitting the budget is censored. MapleChrono was excluded after a pilot run failed to finish within the pilot limit.
+### Test 13: 4D within-dimension scaling
+
+Test 13 measures volume scaling with dimension fixed at four. It uses coupling \(K_4=4/27\), dense-root density \(p=0.819\), x-y and z-w drive planes, periodic boundaries, and one forward step.
+
+| Parameter | Setting |
+| --- | --- |
+| Dimension | 4D |
+| Coupling | \(K_4=4/27\) |
+| Density | \(p=0.819\), dense root |
+| Drive planes | x-y and z-w |
+| Instances | 9 per lattice size |
+| Conflict budget | 100,000,000 per run |
+| Start deadline | No new run starts later than 120 hours after the first `run`; started runs finish or hit budget |
+| Censoring | Budget reached, or a run not started by the deadline |
+| Median | Across the 9 planned instances; censored if fewer than a majority solve |
+| Machine | Author's Intel Mac, 8 physical cores |
+| Workers | `T13_WORKERS`, default 14; low-priority execution |
+
+MapleChrono was excluded after a pilot in which a 192-cell run did not finish within more than three hours at the pilot's observed speed. The 120-hour deadline is a start deadline: a run started before it is allowed to finish or hit its conflict budget.
 
 | Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
 | --- | ---: | ---: | ---: |
@@ -245,13 +331,18 @@ Test 13 (`experiments/ea_test13.py`, fixed 2026-12-18) measures one-step inversi
 | 3×3×3×5 | 135 | 435,743 | 583,090 |
 | 3×3×4×4 | 144 | 857,899 | 2,880,642 |
 | 3×3×3×6 | 162 | 654,013 | 1,076,008 |
-| 3×4×4×4 | 192 | 11,060,190 | Incomplete: 2 of 9 runs solved |
+| 3×4×4×4 | 192 | 11,060,190 | Incomplete: 2 of 9 solved at the reported snapshot |
 
-**Verdict at the reported snapshot:** CaDiCaL: **EXPONENTIAL** under the pre-registered fit comparison. Glucose: **UNDECIDED / incomplete**; at 192 cells, two runs had completed and seven remained unfinished at the snapshot. Thus no overall two-solver exponential verdict is claimed.
+At the reported snapshot, all CaDiCaL runs had completed. Glucose had completed all runs through 162 cells, but only 2 of 9 runs at 192 cells; **7 of 9 remained unfinished**. The Glucose median at 192 cells is therefore not available.
 
-The 162-cell median is lower than the 144-cell median for both solvers. This is a non-monotonic observation, not evidence by itself of a shape effect: the boxes differ in shape as well as volume (3×3×3×6 versus 3×3×4×4). Matched-volume comparisons would be needed to isolate shape.
+**Registered verdict at that snapshot:** CaDiCaL: exponential under the pre-registered comparison; Glucose: undecided/incomplete. There is no combined two-solver exponential verdict.
 
-As in tests 11 and 12, these are empirical costs for particular SAT solvers, encodings, instance distributions and hardware. They do not establish an exponential lower bound for the underlying predecessor problem.
+The 162-cell median is lower than the 144-cell median despite the larger volume. These are different box shapes (\(3×3×3×6\) versus \(3×3×4×4\)); volume and shape are therefore confounded. This observation motivates matched-volume shape comparisons, but does not by itself establish a shape effect.
+
+### Interpretation boundary
+
+Tests 11 and 13 are within-dimension volume-scaling experiments: Test 11 fixes dimension at 3D, and Test 13 fixes it at 4D. They do **not** establish scaling with the number of dimensions. Test 12 is the dimensional-escalation experiment, but its 4D record requires reconciliation. More generally, an exponential-looking fit over a finite range and under particular solver, encoding, instance, and hardware conditions is evidence about observed solver cost—not a proof of an exponential lower bound for the underlying predecessor problem.
+
 
 ## Background and earlier sweeps
 
