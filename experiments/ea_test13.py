@@ -6,24 +6,26 @@ First run: the author's Mac.
 Question. Test 11's question, asked in 4D: inside four dimensions, does the cost of running the automaton backwards
 grow exponentially or polynomially in the number of cells?
 
-What a verdict means (tenet 9 of HANDOFF.md). It describes how the cost of one SAT solver, CaDiCaL, grows across the
-sizes tested, in this setting. It is not a statement about the complexity of the predecessor problem, it says nothing
+What a verdict means (tenet 9 of HANDOFF.md). It describes how the cost of two SAT solvers, CaDiCaL and Glucose, grows across
+the sizes tested, in this setting. It is not a statement about the complexity of the predecessor problem, it says nothing
 about the encryption (tenet 1), and it concerns growth in cells within 4D, not growth in the number of dimensions.
 
   setting    the escalation setting of experiments/escalation (ea_core.py): 4D, coupling p(1-p) = K_4 = 4/27 with
              the dense root p = 0.819, drive planes x-y and z-w, one step, periodic boundaries; compact encoding
              (compact_step), solutions checked with the reference rule (drive_step).
-  sizes      the boxes in SIDES, 3x3x3x3 (81 cells), 3x3x3x4 (108), 3x3x4x4 (144) and 3x4x4x4 (192), growing one
-             side by one at a time. 4x4x4x4 (256) is out of reach (pilot, below).
+  sizes      the boxes in SIDES: 3x3x3x3 (81 cells), 3x3x3x4 (108), 3x3x3x5 (135), 3x3x4x4 (144), 3x3x3x6 (162)
+             and 3x4x4x4 (192). 135 and 162 lengthen the fourth side, so the shapes differ; the fits use the number
+             of cells, as in test 11. They are there so that each solver has five sizes it can solve even if the
+             192-cell median is not solved. 4x4x4x4 (256) is out of reach (pilot, below).
   instances  RUNS starting lattices per size, each cell alive with probability p, drawn from the physical jitter
              source (no seeded generator), all written to instances.json before any solving, never redrawn.
-  solver     CaDiCaL 1.5.3 (python-sat) only, budget BUDGET conflicts per run; a run that hits it is censored.
-             Glucose and MapleChrono are left out: in the pilot one 192-cell run took them over 10 h and 3 h
-             without solving, so they cannot finish this test on this machine (author's decision, 18 Dec).
+  solvers    CaDiCaL 1.5.3 and Glucose 4 (python-sat), each on every instance, budget BUDGET conflicts per run; a
+             run that hits it is censored. MapleChrono is left out: in the pilot one 192-cell run did not finish in
+             over 3 h at a fifth of its usual speed (author's decision, 18 Dec).
   deadline   no run starts later than DEADLINE_H hours after the first `run`; a run not started by then counts as
              censored at 0 conflicts. A run that has started finishes or hits its budget.
-  measure    per box: the median conflicts over the RUNS instances; censored when fewer than a majority were solved.
-  verdict    on the sizes with uncensored medians (at least 4 such sizes, so all four here, else UNDECIDED):
+  measure    per solver and box: the median conflicts over the RUNS instances; censored when fewer than a majority were solved.
+  verdict    per solver, on the sizes with uncensored medians (at least 4 such sizes, else UNDECIDED):
                fit E: ln C = a + b n        (exponential in cells)
                fit P: ln C = a + k ln n     (polynomial in cells)
              by least squares on ln(median); R = RSS_P / RSS_E.
@@ -32,14 +34,19 @@ about the encryption (tenet 1), and it concerns growth in cells within 4D, not g
                otherwise         -> UNDECIDED
              A censored size can only rule out: if its lower bound exceeds fit P's prediction for that size,
              POLYNOMIAL is excluded and a POLYNOMIAL verdict becomes UNDECIDED.
-  public line if EXPONENTIAL: "In the 4D escalation setting, CaDiCaL's cost grew exponentially with lattice size
-             from 81 to 192 cells (pre-registered test 13, one solver); this is solver evidence, not a proof."
-  known limit, stated before running: the range is 2.4x (test 11: 3.4x), and the verdict needs the 192-cell median
-             to be solved; if it is not, the result is UNDECIDED.
+  reporting  per solver only, no overall verdict (author, 17 Dec): the two verdicts are always reported together,
+             side by side; one is never quoted without the other.
+  public line for a solver whose verdict is EXPONENTIAL, always followed by the other's verdict: "In the 4D
+             escalation setting, [solver]'s cost grew exponentially with lattice size from 81 to 192 cells
+             (pre-registered test 13); [other solver]: [verdict]. This is solver evidence, not a proof."
+  known limit, stated before running: the range is 2.4x (test 11: 3.4x), or 2x if the 192-cell median is not
+             solved (likely for Glucose: its single pilot run there was not solved at 20,000,000 conflicts). Over a
+             short range the two fits can look alike, so UNDECIDED remains possible.
   machine    the author's Mac (Intel, 8 physical cores), WORKERS parallel runs at lowest priority.
 PILOT (size and budget selection only, excluded from the verdict; ea_test13_pilot.md): one instance per box, run on
   17-18 Dec 2026 before this file was fixed. CaDiCaL: 81 cells 70,744 conflicts, 108 190,170, 144 821,198, 192 not
-  solved at 20,000,000 (6.5 h). The budget below is five times that.
+  solved at 20,000,000 (6.5 h). Glucose: 242,857, 370,055, 4,151,731, and 192 not solved at 20,000,000 (10 h).
+  The budget below is five times the pilot's.
 
 Usage: python3 experiments/ea_test13.py draw | run | report     (results in experiments/ea_test13/)
 """
@@ -55,12 +62,12 @@ import ea_core as K
 
 D, Q, PLANES = 4, 4 / 27, ((0, 1), (2, 3))
 P = (1 + math.sqrt(1 - 4 * Q)) / 2                          # dense root: 0.819
-SIDES = [(3, 3, 3, 3), (3, 3, 3, 4), (3, 3, 4, 4), (3, 4, 4, 4)]
+SIDES = [(3, 3, 3, 3), (3, 3, 3, 4), (3, 3, 3, 5), (3, 3, 4, 4), (3, 3, 3, 6), (3, 4, 4, 4)]
 RUNS = 9
 BUDGET = 100_000_000
 DEADLINE_H = 120
-SOLVERS = ["cadical153"]
-WORKERS = int(os.environ.get("T13_WORKERS", 9))
+SOLVERS = ["cadical153", "glucose4"]
+WORKERS = int(os.environ.get("T13_WORKERS", 14))
 OUT = os.environ.get("T13_OUT", os.path.join(HERE, "ea_test13"))
 if os.environ.get("T13_SMOKE"):                            # self-test only: tiny budget
     SIDES, RUNS, BUDGET = [(3, 3, 3, 3), (3, 3, 3, 4)], 2, 20_000
@@ -198,7 +205,7 @@ def report():
         for ln in lines or []:
             print(ln)
         print(f"  verdict {s}: {v}")
-    print("\nVERDICT (CaDiCaL, the only solver):", per["cadical153"])
+    print("\nVERDICTS, per solver, always reported together: " + "; ".join(f"{k}: {v}" for k, v in per.items()))
 
 
 if __name__ == "__main__":
