@@ -165,7 +165,7 @@ The bound also explains test 8's shape effect: a stretched box has a thin direct
 
 ## Pre-registered test 9: cubes against the ceiling
 
-TEST9_PLACEHOLDER
+Fixed on 2026-12-05 at 01:13 Berlin, before any run, in `experiments/ea_test9.py`. Cubes only (4³, 5³, 6³) on test 8's rule and instances, budget 10 M conflicts: does the cost on cubes climb toward the one-step ceiling (ln C growing like L²) or stay polynomial (ln C growing like ln L)? **Stopped** on 2026-12-05 at 02:26 at the author's request, to move to test 10: neither first run (5³ and 6³, run 0) had finished after 72 minutes. **Verdict: none (no size complete).**
 
 ## Pre-registered test 10: escalating dimensions, 4² → 4³ → 4⁴ → 4⁵
 
@@ -302,7 +302,7 @@ The 4D budget was extrapolated from the 2D and 3D costs. The report records a ve
 | 3D | 64 | 190,332 | 520,426 |
 | 4D | 256 | No verified median in the report | No verified median in the report |
 
-**Status and data reconciliation note:** the contemporaneous stopped-test report says the experiment stopped before any 4D runs. A collaborator's inspection of the CSV files, however, identified three completed 4D CaDiCaL runs. These records conflict. The raw Test 12 CSV and run logs must be reconciled before a 4D median or definitive 4D completion status is reported. Until then, Test 12 has no reliable overall verdict.
+**Status and data reconciliation note:** the stopped-test report (`ea_test12_stopped.md`) says the experiment stopped before any 4D run, but the CSV files contain three completed 4D CaDiCaL rows. A likely explanation: worker processes kept running after the main program was stopped (seven such orphaned workers, started on 17 Dec in the experiments folder, were found and ended on 20 Dec), and wrote those rows. Their timestamps are to be checked against the stop time before they are reported. Either way the test has no verdict: it was stopped, and its 4D budget could not have been reached.
 
 ### Test 13: 4D within-dimension scaling
 
@@ -326,22 +326,56 @@ MapleChrono was excluded after a pilot in which a 192-cell run did not finish wi
 
 | Lattice | Cells | CaDiCaL median conflicts | Glucose median conflicts |
 | --- | ---: | ---: | ---: |
-| 3×3×3×3 | 81 | 39,371 | 63,477 |
-| 3×3×3×4 | 108 | 145,551 | 229,945 |
+| 3×3×3×3 | 81 | 39,371 | 62,475 |
+| 3×3×3×4 | 108 | 140,491 | 229,945 |
 | 3×3×3×5 | 135 | 435,743 | 583,090 |
 | 3×3×4×4 | 144 | 857,899 | 2,880,642 |
 | 3×3×3×6 | 162 | 654,013 | 1,076,008 |
-| 3×4×4×4 | 192 | 11,060,190 | Incomplete: 2 of 9 solved at the reported snapshot |
+| 3×4×4×4 | 192 | 12,433,450 | ≥ 100,000,045 (censored: 7 of 9 reached the budget) |
 
-At the reported snapshot, all CaDiCaL runs had completed. Glucose had completed all runs through 162 cells, but only 2 of 9 runs at 192 cells; **7 of 9 remained unfinished**. The Glucose median at 192 cells is therefore not available.
+All 108 runs have ended. Every CaDiCaL run was solved and verified. Glucose solved every run up to 162 cells and 2 of 9 at 192 cells (13,526,382 and 23,758,387 conflicts); the other 7 reached the 100 M-conflict budget between 21 and 23 December and are censored observations, kept with their conflict counts and elapsed times.
 
-**Registered verdict at that snapshot:** CaDiCaL: exponential under the pre-registered comparison; Glucose: undecided/incomplete. There is no combined two-solver exponential verdict.
+Fits through the medians, as pre-registered (R = RSS_P / RSS_E; a censored size enters only as a lower bound):
+
+| Solver | Exponential fit, ln C = a + b·n | Polynomial fit, ln C = a + k·ln n | R | Censored size |
+| --- | --- | --- | ---: | --- |
+| CaDiCaL | 6.594 + 0.04774 n (RSS 1.275) | −15.994 + 5.966 ln n (RSS 2.082) | 1.633 | none |
+| Glucose | 7.856 + 0.04150 n (RSS 1.625) | −10.427 + 4.890 ln n (RSS 1.409) | 0.867 | 192 cells: lower bound 100,000,045 exceeds the polynomial fit's prediction, which excludes the polynomial model |
+
+**Registered verdicts, reported together: CaDiCaL: UNDECIDED; Glucose: UNDECIDED.** For CaDiCaL the exponential fit is better but by less than the registered factor of 2. For Glucose the censored 192-cell size rules out the polynomial model, but the five solved sizes do not establish the exponential one. Neither solver gives an exponential verdict, and there is no combined verdict.
+
+The 144-cell sizes stand out: 3×3×4×4 costs more than the larger 3×3×3×6 for both solvers (CaDiCaL 857,899 vs 654,013; Glucose 2,880,642 vs 1,076,008). Shape and volume are confounded here, which is what Test 14 takes up.
+
+*Execution note:* from 18 to 20 December, seven worker processes left over from an earlier stopped run (started 17 Dec, parent process gone) shared the CPU with test 13 until they were ended on 20 Dec at 09:49. Conflict counts, the measure of the verdict, are unaffected; elapsed times in that period are longer than on an otherwise idle machine.
 
 The 162-cell median is lower than the 144-cell median despite the larger volume. These are different box shapes (\(3×3×3×6\) versus \(3×3×4×4\)); volume and shape are therefore confounded. This observation motivates matched-volume shape comparisons, but does not by itself establish a shape effect.
 
 ### Interpretation boundary
 
 Tests 11 and 13 are within-dimension volume-scaling experiments: Test 11 fixes dimension at 3D, and Test 13 fixes it at 4D. They do **not** establish scaling with the number of dimensions. Test 12 is the dimensional-escalation experiment, but its 4D record requires reconciliation. More generally, an exponential-looking fit over a finite range and under particular solver, encoding, instance, and hardware conditions is evidence about observed solver cost—not a proof of an exponential lower bound for the underlying predecessor problem.
+
+
+
+## Test 14: fixed-volume 4D geometry comparison (draft)
+
+**Status: protocol agreed, to be frozen and dated before instances are drawn; not yet run.** The executable draft is `experiments/ea_test14.py`; the detailed protocol is `ea_test14_protocol.md`. Freeze and date the protocol before generating instances.
+
+Test 14 asks whether lattice geometry affects SAT solver performance when cell count is held fixed. It is not a scaling-law test and will not calculate an exponential/polynomial verdict.
+
+| Pair | Geometry A | Geometry B | Cells | Intended contrast |
+| --- | --- | --- | ---: | --- |
+| A | 3×3×4×4 | 3×4×3×4 | 144 | Moves a side length of 4 from axis 2 to axis 1, across the x-y / z-w drive-plane partition. |
+| B | 3×3×3×8 | 3×3×4×6 | 216 | Changes the shape within the z-w axis pair while holding volume fixed. |
+
+The fixed setting is inherited from Test 13: 4D, \(K_4=4/27\), dense-root density \(p\approx0.819\), x-y and z-w drive planes, one forward step, periodic boundaries, compact encoding (`compact_step`), and reference-rule verification (`drive_step`). Solvers are CaDiCaL 1.5.3 and Glucose 4. The proposed conflict budget is 100,000,000 per run, matching Test 13.
+
+The instance design is paired by volume. For each replicate, one starting-state bitstring is drawn from `jitter.bits` (16 bits per cell, no deterministic PRNG seed) and reused for both geometries in that pair. The target is recomputed separately for each shape. Starting states and targets are saved before solving; both solvers use the same saved instances.
+
+Proposed sample sizes are 9 paired configurations for the 144-cell comparison and 3 paired configurations for the 216-cell comparison. The latter is an exploratory pilot only, reflecting the long Test 13 Glucose runs at 192 cells. Any larger 216-cell confirmatory study should be separately preregistered before generating additional instances.
+
+Primary measurements are verified completion proportion and median conflicts; a median is reported as exact, as a lower bound or as an interval, depending on where its censored and stopped runs could lie. Execution time is secondary. The script also records encoding time, CNF variable count, encoding-clause count, target-imposing clause count, and total clause count. Paired conflict ratios are reported only for replicates completed and verified in both geometries. No scaling fit is performed; censored runs are reported as lower bounds, not exact costs.
+
+Agreed with Raymond Chang: 9 runs at 144 cells, 3 pilot runs at 216 cells, 100 million conflicts per run, two stages (144 cells, then the 216-cell pilot) each with its own 120-hour start window, and 8 workers fixed within each stage, subject to a resource check after Test 13. Test 14 is a combined geometry comparison: in the 144-cell pair, the drive plane and the write order change together. The 216-cell pilot must not be presented as a confirmatory geometry result.
 
 
 ## Background and earlier sweeps
