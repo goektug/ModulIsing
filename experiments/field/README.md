@@ -1,0 +1,139 @@
+# External field: exploratory experiments F1 and F2
+
+Does a uniform static field change the cost of running the Ising automaton one step backwards?
+Exploratory only. No growth verdict, no claim about the scheme. Separate from Test 14, which stays unchanged.
+
+Suggested by Raymond Chang (Codebat Technologies), who also checked the F1 results.
+
+## Background
+
+Barahona (1982, [doi:10.1088/0305-4470/15/10/028](https://doi.org/10.1088/0305-4470/15/10/028)) showed that finding
+ground states of particular Ising spin-glass problems is polynomial in 2D without a field and NP-hard with one, and
+NP-hard in 3D. That concerns those spin-glass problems, not the automaton's predecessor problem; it motivates the 2D
+against 3D comparison and predicts nothing for this rule.
+
+## The field
+
+`ea_field2.py` adds the field to the escalation rule (`experiments/escalation/ea_core.py`; 2D q = 1/8, 3D q = 6/27,
+plane (0, 1)). With g the Moore count and B = 2·3^(d−1) (6 in 2D, 18 in 3D):
+
+- a dead cell is born iff g > B − δ
+- a live cell stays alive iff g ≤ B + δ
+
+δ = 0 is the original rule exactly. The field is scaled as f = δ/B, so 2D and 3D get the same relative field.
+`python3 ea_field2.py check` confirms both: δ = 0 equals the original forward step, and the SAT encoding inverts the
+field step.
+
+## F1: common-start pilot (done, 23 Dec 2026)
+
+- Sizes 16², 32², 4³, 5³; arms f = −2/3, −1/3, −1/6, 0, +1/6, +1/3, +2/3; 3 instances per size.
+- Each starting lattice (rule density p, seed 20261223 + 1000d + 10L + r) is stepped forward under every arm, so arms
+  differ only by the field.
+- CaDiCaL 1.5.3 (pysat), 2,000,000 conflicts, every predecessor verified by running it forward.
+- Result (`field_pilot.csv`, `field_pilot_report.txt`): 82 of 84 found and verified, 2 at the budget (5³, f = 0).
+  Zero field was the hardest arm at every size. The field also moved the target density from 0.34–0.66 to
+  0.06–0.97, so field and density are confounded.
+
+## F2: zero-field baseline at matched density (frozen and run 23 Dec 2026)
+
+**Question.** Is a field instance easier than a zero-field instance with the same target density?
+
+**Feasibility, checked before fixing the design** (forward steps only, separate seeds, no solver). At zero field the
+mean target density observed over starting densities 0.02 to 0.98 stays below about 0.54 in 2D and 0.62 in 3D; single
+F1 instances reached 0.7031 (4³) and 0.6800 (5³). These are observed ranges, not proven bounds. The positive arms
+reached 0.66–0.97 in F1, beyond what zero field reaches in practice, so F2 covers the negative arms only; the positive
+arms are reported as unmatched.
+
+**Design.**
+
+| Item | Value |
+| --- | --- |
+| Sizes | 16², 32², 4³, 5³ |
+| Field arms | f = −2/3, −1/3, −1/6 |
+| Instances | 5 fresh per size and arm (60 field instances), rule density p, seed 20261224 + 1000d + 10L + 100a + r |
+| Partner | one zero-field instance per field instance; start density read from a zero-field calibration curve (rising branch, p ≤ 0.5); candidates drawn until the target density is within 0.02 (absolute); first match used; at most 500 candidates, else reported unmatched and not solved |
+| Attacker | CaDiCaL 1.5.3, 2,000,000 conflicts; every predecessor verified |
+| Measure | conflicts (primary); seconds recorded, not compared |
+
+**Drawn instances** (`matched_instances.json`): all 60 field instances found a partner, after 1 to 20 candidates
+(median 2). The draw is deterministic: `python3 ea_field_matched.py draw` rebuilds the same file.
+`matched_pairs.json` (`python3 ea_field_matched.py pairs`, no solver) holds the zero-field calibration curve per size
+and, for every pair, both target densities and their difference: all 60 within 0.02, largest |difference| 0.0195.
+
+**Report rules** (agreed with Raymond Chang before the run):
+
+- A verified solution is an exact cost; a run at the budget is a lower bound (≥ its count); a missing count is
+  unknown, never 0.
+- Unverified solutions and UNSAT results are excluded from all comparisons and listed separately. Every target has a
+  known predecessor, so an UNSAT result would point to the encoding.
+- Medians are computed with censored runs at their bound and at infinity: exact only if both agree, otherwise shown
+  as a lower bound or an interval. The paired ratio field / zero field the same way; a ratio with a zero denominator
+  is undefined and omitted.
+- Sign test, two-sided, on pairs whose direction is established (exact against exact, or a bound that settles it) and
+  not tied. With five pairs per arm even 5 of 5 gives p = 0.0625, so the analysis stays exploratory.
+- Per size and arm the report gives: usable pairs, the median conflicts of field instances and of their partners,
+  the median paired ratio, pairs where the field is cheaper / dearer / tied / not established, and the sign test.
+  No verdict.
+- A rerun resumes: a slot already in the CSV is never run again, and the report refuses a CSV with duplicate slots.
+
+**Reading.** Field arms still clearly cheaper at matched density: the field does something beyond density. Similar
+costs: F1's effect was mostly density. Either way, matching density does not match spatial correlations or the
+structure of the predecessor set, so this narrows the question without settling it.
+
+**Result (run 23 Dec 2026, 17:42–17:46 CET, cloud machine, 2 workers; `field_matched.csv`, `f2_run.log`,
+`field_matched_report.txt`).** All 120 runs found a predecessor and all were verified; none hit the budget, none
+UNSAT, nothing excluded. The frozen files were unchanged after the run.
+
+| Size | f | Field median | Matched zero-field median | Median ratio field / zero | Field cheaper / dearer | Sign test p |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16² | −2/3 | 1,182 | 5,033 | 0.256 | 5 / 0 | 0.0625 |
+| 16² | −1/3 | 1,348 | 5,017 | 0.274 | 5 / 0 | 0.0625 |
+| 16² | −1/6 | 7,820 | 5,996 | 0.941 | 3 / 2 | 1.0000 |
+| 32² | −2/3 | 1,644 | 23,672 | 0.069 | 5 / 0 | 0.0625 |
+| 32² | −1/3 | 1,940 | 19,894 | 0.083 | 5 / 0 | 0.0625 |
+| 32² | −1/6 | 48,040 | 32,470 | 1.381 | 0 / 5 | 0.0625 |
+| 4³ | −2/3 | 2,795 | 43,806 | 0.064 | 5 / 0 | 0.0625 |
+| 4³ | −1/3 | 7,571 | 11,265 | 0.672 | 4 / 1 | 0.3750 |
+| 4³ | −1/6 | 25,400 | 31,786 | 1.359 | 2 / 3 | 1.0000 |
+| 5³ | −2/3 | 7,238 | 138,743 | 0.048 | 5 / 0 | 0.0625 |
+| 5³ | −1/3 | 1,835 | 137,267 | 0.013 | 5 / 0 | 0.0625 |
+| 5³ | −1/6 | 61,436 | 182,223 | 0.272 | 5 / 0 | 0.0625 |
+
+All medians are exact; no ties and no open pairs.
+
+**Reading (exploratory).** For the stronger fields (f = −1/3 and −2/3), the field instances were cheaper than their
+density-matched zero-field partners in 39 of 40 pairs, by 1.5 to 77 times at the median (all but 4³ at f = −1/3 by 3.6 times or more). So F1's effect is not
+explained by density alone: low density at zero field is not easy here (5³ partners near 0.15 needed about 137,000
+conflicts). The weak field (f = −1/6) has no consistent direction: dearer in all 5 pairs at 32², cheaper in all 5 at
+5³, mixed at 16² and 4³. Limits: five pairs per arm, so no single arm can reach p < 0.0625; density matching does not
+match spatial correlations; and the partners start from sparse lattices (p ≈ 0.05–0.34) while the field instances
+start at the rule's density, so the planted predecessors differ in kind, not only the field.
+
+**After F2**, and only if it motivates it: a quenched random field (mean-zero, δ_i = ±1), then larger sizes, each fixed
+in writing before its first run.
+
+## Fixed files (sha256)
+
+| File | sha256 |
+| --- | --- |
+| ea_field2.py | 8abfecabba9aa55dfe56b831527ffd78e832f405aafd27b76312e959178f70d9 |
+| ea_field_pilot.py | ad1d7336c60628cc00a0c13cc31330f4291557c77e5842207c9656d8f07d6f9f |
+| ea_field_matched.py | ffded36c3ee0ea0d6f5a093cef7fec3e374e6991ecc2fe2f4be136fa0788bd9d |
+| matched_instances.json | d4244bbac9b5ecfcfb6da9dc1d1fc953d6b5ecdf65d58e66dcbfa4119b8cbe5b |
+| matched_pairs.json | a50864c9b87a7d1f81897bbde1bd2396b6976a745b85dcc1b4c58e0a76fdea25 |
+| field_matched.csv (F2 results) | 279035989998f7d509a6c028eb11251076b506878dc04094ff7a238f46f095d3 |
+| field_matched_report.txt (F2 report) | 44e911fe6fa6135c07cd9ced84067712fb5701c4d71cd4df4c3f741744e673e2 |
+| field_pilot.csv (F1 results) | 3e8f3eee54e065616cc2e1d32ed7206dc8ba6216f8fad70834e17e27d4212044 |
+| ../escalation/ea_core.py (unchanged) | ec506a30740889a4c46cae0cbfa5face67c7923a6b11f8e44e961f19acbbe9af |
+
+## Commands
+
+```bash
+cd experiments/field
+python3 ea_field2.py check                        # the field rule and its encoding
+python3 ea_field_pilot.py report field_pilot.csv  # F1 table
+python3 ea_field_matched.py run field_matched.csv # F2: run (2 workers; minutes)
+python3 ea_field_matched.py report field_matched.csv
+```
+
+F2 uses 2 worker processes. Do not run it on the machine running Test 14.
