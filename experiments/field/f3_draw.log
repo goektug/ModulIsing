@@ -1,0 +1,181 @@
+16^2 f= -2/3 s= 1/8 r0: start 32/256, target 0.172; matched after 1
+16^2 f= -2/3 s= 1/8 r1: start 32/256, target 0.164; matched after 1
+16^2 f= -2/3 s= 1/8 r2: start 32/256, target 0.145; matched after 2
+16^2 f= -2/3 s= 1/8 r3: start 32/256, target 0.148; matched after 1
+16^2 f= -2/3 s= 1/8 r4: start 32/256, target 0.156; matched after 1
+16^2 f= -2/3 s=3/16 r0: start 48/256, target 0.203; matched after 8
+16^2 f= -2/3 s=3/16 r1: start 48/256, target 0.223; matched after 3
+16^2 f= -2/3 s=3/16 r2: start 48/256, target 0.234; matched after 1
+16^2 f= -2/3 s=3/16 r3: start 48/256, target 0.203; matched after 1
+16^2 f= -2/3 s=3/16 r4: start 48/256, target 0.230; matched after 2
+16^2 f= -2/3 s= 1/4 r0: start 64/256, target 0.250; matched after 7
+16^2 f= -2/3 s= 1/4 r1: start 64/256, target 0.277; matched after 1
+16^2 f= -2/3 s= 1/4 r2: start 64/256, target 0.219; UNMATCHED
+16^2 f= -2/3 s= 1/4 r3: start 64/256, target 0.262; matched after 3
+16^2 f= -2/3 s= 1/4 r4: start 64/256, target 0.230; matched after 16
+16^2 f= -1/3 s= 1/8 r0: start 32/256, target 0.176; matched after 1
+16^2 f= -1/3 s= 1/8 r1: start 32/256, target 0.156; matched after 1
+16^2 f= -1/3 s= 1/8 r2: start 32/256, target 0.168; matched after 1
+16^2 f= -1/3 s= 1/8 r3: start 32/256, target 0.160; matched after 1
+16^2 f= -1/3 s= 1/8 r4: start 32/256, target 0.168; matched after 1
+16^2 f= -1/3 s=3/16 r0: start 48/256, target 0.215; matched after 2
+16^2 f= -1/3 s=3/16 r1: start 48/256, target 0.230; matched after 1
+16^2 f= -1/3 s=3/16 r2: start 48/256, target 0.234; matched after 2
+16^2 f= -1/3 s=3/16 r3: start 48/256, target 0.227; matched after 2
+16^2 f= -1/3 s=3/16 r4: start 48/256, target 0.230; matched after 2
+16^2 f= -1/3 s= 1/4 r0: start 64/256, target 0.293; matched after 1
+16^2 f= -1/3 s= 1/4 r1: start 64/256, target 0.344; matched after 6
+16^2 f= -1/3 s= 1/4 r2: start 64/256, target 0.301; matched after 1
+16^2 f= -1/3 s= 1/4 r3: start 64/256, target 0.285; matched after 1
+16^2 f= -1/3 s= 1/4 r4: start 64/256, target 0.328; matched after 11
+16^2 f= -1/6 s= 1/8 r0: start 32/256, target 0.137; matched after 4
+16^2 f= -1/6 s= 1/8 r1: start 32/256, target 0.168; matched after 1
+16^2 f= -1/6 s= 1/8 r2: start 32/256, target 0.148; matched after 1
+16^2 f= -1/6 s= 1/8 r3: start 32/256, target 0.148; matched after 2
+16^2 f= -1/6 s= 1/8 r4: start 32/256, target 0.172; matched after 1
+16^2 f= -1/6 s=3/16 r0: start 48/256, target 0.234; matched after 1
+16^2 f= -1/6 s=3/16 r1: start 48/256, target 0.258; matched after 3
+16^2 f= -1/6 s=3/16 r2: start 48/256, target 0.258; matched after 3
+16^2 f= -1/6 s=3/16 r3: start 48/256, target 0.297; matched after 77
+16^2 f= -1/6 s=3/16 r4: start 48/256, target 0.227; matched after 1
+16^2 f= -1/6 s= 1/4 r0: start 64/256, target 0.301; matched after 1
+16^2 f= -1/6 s= 1/4 r1: start 64/256, target 0.309; matched after 1
+16^2 f= -1/6 s= 1/4 r2: start 64/256, target 0.270; matched after 2
+16^2 f= -1/6 s= 1/4 r3: start 64/256, target 0.340; matched after 5
+16^2 f= -1/6 s= 1/4 r4: start 64/256, target 0.309; matched after 5
+32^2 f= -2/3 s= 1/8 r0: start 128/1024, target 0.164; matched after 1
+32^2 f= -2/3 s= 1/8 r1: start 128/1024, target 0.165; matched after 1
+32^2 f= -2/3 s= 1/8 r2: start 128/1024, target 0.156; matched after 1
+32^2 f= -2/3 s= 1/8 r3: start 128/1024, target 0.148; matched after 1
+32^2 f= -2/3 s= 1/8 r4: start 128/1024, target 0.155; matched after 1
+32^2 f= -2/3 s=3/16 r0: start 192/1024, target 0.203; matched after 38
+32^2 f= -2/3 s=3/16 r1: start 192/1024, target 0.216; matched after 2
+32^2 f= -2/3 s=3/16 r2: start 192/1024, target 0.220; matched after 1
+32^2 f= -2/3 s=3/16 r3: start 192/1024, target 0.228; matched after 1
+32^2 f= -2/3 s=3/16 r4: start 192/1024, target 0.229; matched after 1
+32^2 f= -2/3 s= 1/4 r0: start 256/1024, target 0.264; matched after 14
+32^2 f= -2/3 s= 1/4 r1: start 256/1024, target 0.286; matched after 1
+32^2 f= -2/3 s= 1/4 r2: start 256/1024, target 0.259; matched after 3
+32^2 f= -2/3 s= 1/4 r3: start 256/1024, target 0.250; matched after 171
+32^2 f= -2/3 s= 1/4 r4: start 256/1024, target 0.262; matched after 22
+32^2 f= -1/3 s= 1/8 r0: start 128/1024, target 0.159; matched after 1
+32^2 f= -1/3 s= 1/8 r1: start 128/1024, target 0.163; matched after 1
+32^2 f= -1/3 s= 1/8 r2: start 128/1024, target 0.166; matched after 1
+32^2 f= -1/3 s= 1/8 r3: start 128/1024, target 0.175; matched after 1
+32^2 f= -1/3 s= 1/8 r4: start 128/1024, target 0.151; matched after 1
+32^2 f= -1/3 s=3/16 r0: start 192/1024, target 0.243; matched after 1
+32^2 f= -1/3 s=3/16 r1: start 192/1024, target 0.255; matched after 1
+32^2 f= -1/3 s=3/16 r2: start 192/1024, target 0.234; matched after 1
+32^2 f= -1/3 s=3/16 r3: start 192/1024, target 0.241; matched after 1
+32^2 f= -1/3 s=3/16 r4: start 192/1024, target 0.238; matched after 1
+32^2 f= -1/3 s= 1/4 r0: start 256/1024, target 0.270; matched after 6
+32^2 f= -1/3 s= 1/4 r1: start 256/1024, target 0.286; matched after 1
+32^2 f= -1/3 s= 1/4 r2: start 256/1024, target 0.282; matched after 1
+32^2 f= -1/3 s= 1/4 r3: start 256/1024, target 0.297; matched after 1
+32^2 f= -1/3 s= 1/4 r4: start 256/1024, target 0.275; matched after 4
+32^2 f= -1/6 s= 1/8 r0: start 128/1024, target 0.158; matched after 1
+32^2 f= -1/6 s= 1/8 r1: start 128/1024, target 0.152; matched after 1
+32^2 f= -1/6 s= 1/8 r2: start 128/1024, target 0.153; matched after 2
+32^2 f= -1/6 s= 1/8 r3: start 128/1024, target 0.170; matched after 1
+32^2 f= -1/6 s= 1/8 r4: start 128/1024, target 0.159; matched after 1
+32^2 f= -1/6 s=3/16 r0: start 192/1024, target 0.253; matched after 1
+32^2 f= -1/6 s=3/16 r1: start 192/1024, target 0.230; matched after 1
+32^2 f= -1/6 s=3/16 r2: start 192/1024, target 0.238; matched after 1
+32^2 f= -1/6 s=3/16 r3: start 192/1024, target 0.229; matched after 1
+32^2 f= -1/6 s=3/16 r4: start 192/1024, target 0.244; matched after 1
+32^2 f= -1/6 s= 1/4 r0: start 256/1024, target 0.286; matched after 1
+32^2 f= -1/6 s= 1/4 r1: start 256/1024, target 0.271; matched after 1
+32^2 f= -1/6 s= 1/4 r2: start 256/1024, target 0.315; matched after 1
+32^2 f= -1/6 s= 1/4 r3: start 256/1024, target 0.333; matched after 6
+32^2 f= -1/6 s= 1/4 r4: start 256/1024, target 0.311; matched after 1
+4^3 f= -2/3 s= 1/8 r0: start 8/64, target 0.109; matched after 1
+4^3 f= -2/3 s= 1/8 r1: start 8/64, target 0.109; matched after 1
+4^3 f= -2/3 s= 1/8 r2: start 8/64, target 0.125; matched after 1
+4^3 f= -2/3 s= 1/8 r3: start 8/64, target 0.109; matched after 1
+4^3 f= -2/3 s= 1/8 r4: start 8/64, target 0.094; matched after 1
+4^3 f= -2/3 s=3/16 r0: start 12/64, target 0.188; matched after 2
+4^3 f= -2/3 s=3/16 r1: start 12/64, target 0.172; matched after 2
+4^3 f= -2/3 s=3/16 r2: start 12/64, target 0.188; matched after 2
+4^3 f= -2/3 s=3/16 r3: start 12/64, target 0.203; matched after 1
+4^3 f= -2/3 s=3/16 r4: start 12/64, target 0.172; matched after 1
+4^3 f= -2/3 s= 1/4 r0: start 16/64, target 0.234; matched after 2
+4^3 f= -2/3 s= 1/4 r1: start 16/64, target 0.234; matched after 2
+4^3 f= -2/3 s= 1/4 r2: start 16/64, target 0.234; matched after 1
+4^3 f= -2/3 s= 1/4 r3: start 16/64, target 0.203; matched after 2
+4^3 f= -2/3 s= 1/4 r4: start 16/64, target 0.281; matched after 7
+4^3 f= -1/3 s= 1/8 r0: start 8/64, target 0.078; matched after 7
+4^3 f= -1/3 s= 1/8 r1: start 8/64, target 0.125; matched after 2
+4^3 f= -1/3 s= 1/8 r2: start 8/64, target 0.078; matched after 4
+4^3 f= -1/3 s= 1/8 r3: start 8/64, target 0.125; matched after 1
+4^3 f= -1/3 s= 1/8 r4: start 8/64, target 0.125; matched after 1
+4^3 f= -1/3 s=3/16 r0: start 12/64, target 0.219; matched after 3
+4^3 f= -1/3 s=3/16 r1: start 12/64, target 0.203; matched after 2
+4^3 f= -1/3 s=3/16 r2: start 12/64, target 0.141; matched after 1
+4^3 f= -1/3 s=3/16 r3: start 12/64, target 0.281; matched after 3
+4^3 f= -1/3 s=3/16 r4: start 12/64, target 0.172; matched after 6
+4^3 f= -1/3 s= 1/4 r0: start 16/64, target 0.156; matched after 14
+4^3 f= -1/3 s= 1/4 r1: start 16/64, target 0.281; matched after 1
+4^3 f= -1/3 s= 1/4 r2: start 16/64, target 0.281; matched after 3
+4^3 f= -1/3 s= 1/4 r3: start 16/64, target 0.234; matched after 1
+4^3 f= -1/3 s= 1/4 r4: start 16/64, target 0.234; matched after 4
+4^3 f= -1/6 s= 1/8 r0: start 8/64, target 0.125; matched after 1
+4^3 f= -1/6 s= 1/8 r1: start 8/64, target 0.109; matched after 1
+4^3 f= -1/6 s= 1/8 r2: start 8/64, target 0.141; matched after 1
+4^3 f= -1/6 s= 1/8 r3: start 8/64, target 0.125; matched after 1
+4^3 f= -1/6 s= 1/8 r4: start 8/64, target 0.109; matched after 1
+4^3 f= -1/6 s=3/16 r0: start 12/64, target 0.188; matched after 1
+4^3 f= -1/6 s=3/16 r1: start 12/64, target 0.203; matched after 2
+4^3 f= -1/6 s=3/16 r2: start 12/64, target 0.156; matched after 2
+4^3 f= -1/6 s=3/16 r3: start 12/64, target 0.203; matched after 1
+4^3 f= -1/6 s=3/16 r4: start 12/64, target 0.219; matched after 5
+4^3 f= -1/6 s= 1/4 r0: start 16/64, target 0.281; matched after 1
+4^3 f= -1/6 s= 1/4 r1: start 16/64, target 0.266; matched after 1
+4^3 f= -1/6 s= 1/4 r2: start 16/64, target 0.188; matched after 18
+4^3 f= -1/6 s= 1/4 r3: start 16/64, target 0.297; matched after 1
+4^3 f= -1/6 s= 1/4 r4: start 16/64, target 0.203; matched after 5
+5^3 f= -2/3 s= 1/8 r0: start 16/125, target 0.104; matched after 2
+5^3 f= -2/3 s= 1/8 r1: start 16/125, target 0.152; matched after 1
+5^3 f= -2/3 s= 1/8 r2: start 16/125, target 0.112; matched after 2
+5^3 f= -2/3 s= 1/8 r3: start 16/125, target 0.112; matched after 5
+5^3 f= -2/3 s= 1/8 r4: start 16/125, target 0.120; matched after 1
+5^3 f= -2/3 s=3/16 r0: start 23/125, target 0.208; matched after 4
+5^3 f= -2/3 s=3/16 r1: start 23/125, target 0.224; matched after 17
+5^3 f= -2/3 s=3/16 r2: start 23/125, target 0.160; matched after 4
+5^3 f= -2/3 s=3/16 r3: start 23/125, target 0.208; matched after 10
+5^3 f= -2/3 s=3/16 r4: start 23/125, target 0.168; matched after 2
+5^3 f= -2/3 s= 1/4 r0: start 31/125, target 0.256; matched after 4
+5^3 f= -2/3 s= 1/4 r1: start 31/125, target 0.264; matched after 2
+5^3 f= -2/3 s= 1/4 r2: start 31/125, target 0.272; matched after 1
+5^3 f= -2/3 s= 1/4 r3: start 31/125, target 0.224; matched after 1
+5^3 f= -2/3 s= 1/4 r4: start 31/125, target 0.152; matched after 358
+5^3 f= -1/3 s= 1/8 r0: start 16/125, target 0.096; matched after 7
+5^3 f= -1/3 s= 1/8 r1: start 16/125, target 0.144; matched after 1
+5^3 f= -1/3 s= 1/8 r2: start 16/125, target 0.136; matched after 1
+5^3 f= -1/3 s= 1/8 r3: start 16/125, target 0.096; matched after 1
+5^3 f= -1/3 s= 1/8 r4: start 16/125, target 0.120; matched after 1
+5^3 f= -1/3 s=3/16 r0: start 23/125, target 0.176; matched after 1
+5^3 f= -1/3 s=3/16 r1: start 23/125, target 0.168; matched after 3
+5^3 f= -1/3 s=3/16 r2: start 23/125, target 0.160; matched after 1
+5^3 f= -1/3 s=3/16 r3: start 23/125, target 0.208; matched after 1
+5^3 f= -1/3 s=3/16 r4: start 23/125, target 0.224; matched after 1
+5^3 f= -1/3 s= 1/4 r0: start 31/125, target 0.256; matched after 2
+5^3 f= -1/3 s= 1/4 r1: start 31/125, target 0.216; matched after 5
+5^3 f= -1/3 s= 1/4 r2: start 31/125, target 0.288; matched after 7
+5^3 f= -1/3 s= 1/4 r3: start 31/125, target 0.208; matched after 3
+5^3 f= -1/3 s= 1/4 r4: start 31/125, target 0.232; matched after 3
+5^3 f= -1/6 s= 1/8 r0: start 16/125, target 0.136; matched after 2
+5^3 f= -1/6 s= 1/8 r1: start 16/125, target 0.120; matched after 1
+5^3 f= -1/6 s= 1/8 r2: start 16/125, target 0.120; matched after 1
+5^3 f= -1/6 s= 1/8 r3: start 16/125, target 0.120; matched after 1
+5^3 f= -1/6 s= 1/8 r4: start 16/125, target 0.104; matched after 1
+5^3 f= -1/6 s=3/16 r0: start 23/125, target 0.168; matched after 1
+5^3 f= -1/6 s=3/16 r1: start 23/125, target 0.184; matched after 2
+5^3 f= -1/6 s=3/16 r2: start 23/125, target 0.192; matched after 2
+5^3 f= -1/6 s=3/16 r3: start 23/125, target 0.184; matched after 2
+5^3 f= -1/6 s=3/16 r4: start 23/125, target 0.192; matched after 1
+5^3 f= -1/6 s= 1/4 r0: start 31/125, target 0.264; matched after 1
+5^3 f= -1/6 s= 1/4 r1: start 31/125, target 0.304; matched after 10
+5^3 f= -1/6 s= 1/4 r2: start 31/125, target 0.248; matched after 1
+5^3 f= -1/6 s= 1/4 r3: start 31/125, target 0.216; matched after 1
+5^3 f= -1/6 s= 1/4 r4: start 31/125, target 0.240; matched after 1
+saved 180 pairs to /tmp/fpkg/experiments/field/f3_instances.json; unmatched 1

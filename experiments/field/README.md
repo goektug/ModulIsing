@@ -109,8 +109,55 @@ conflicts). The weak field (f = −1/6) has no consistent direction: dearer in a
 match spatial correlations; and the partners start from sparse lattices (p ≈ 0.05–0.34) while the field instances
 start at the rule's density, so the planted predecessors differ in kind, not only the field.
 
-**After F2**, and only if it motivates it: a quenched random field (mean-zero, δ_i = ±1), then larger sizes, each fixed
-in writing before its first run.
+**Disclosure: seed overlap with F1** (found by Raymond Chang after the run, confirmed here). The F2 field seeds
+(20261224 + 1000d + 10L + 100a + r) coincide with the F1 seeds (20261223 + 1000d + 10L + r) when a = 0 (f = −2/3) and
+the F1 run number is one higher. So F2 runs 0 and 1 at f = −2/3 are the same field instances as F1 runs 1 and 2, at all
+four sizes: 8 instances, with identical conflict counts and target densities. The zero-field partners use separate
+seeds (30,000,000 and up) and do not overlap. The frozen data stay unchanged; both result sets are reported:
+
+| Set | Pairs where the stronger fields (−1/3, −2/3) were cheaper |
+| --- | --- |
+| All F2 pairs | 39 of 40 (97.5%) |
+| Without the 8 overlapping pairs | 31 of 32 (96.9%) |
+
+At f = −2/3 without the overlap (runs 2 to 4, three pairs per size), the field was cheaper in 3 of 3 pairs at every
+size; median ratios 0.256 (16²), 0.061 (32²), 0.066 (4³), 0.057 (5³); sign test p = 0.25 each. Later experiments take
+their seeds from separate, named ranges so that no two experiments can share an instance.
+
+**Starting densities** (Raymond Chang, from the lattice bits in `matched_instances.json`): the field instances start
+at 51.6–89.1% live cells and their zero-field partners at 4.7–37.5%, with no overlap. F2 matched the target density
+only; the next step looks at the starting density.
+
+**After F2:** F3, matching starting and target density together (below), before any random-field arm; then larger
+sizes. Each step is fixed in writing before its first solver run.
+
+## F3: matching starting and target density (step 1 done; design open, nothing solved)
+
+**Step 1, forward map** (`ea_field_map.py`, `field_map.csv`, `field_map_overlap.txt`; forward steps only). For each
+size and field (f = 0, −1/6, −1/3, −2/3), lattices with an exact number of live cells (33 counts from 0 to n, 20
+lattices each, seeds from the named range `F3-map`) were stepped forward. Leaving out the trivial all-dead and
+all-alive starts, field and zero field reach overlapping target densities from the same starting count only at low
+starting densities: up to about 0.25–0.38 for f = −2/3, 0.38–0.50 for f = −1/3 and 0.50–0.59 for f = −1/6, plus a thin
+band near full lattices in 3D. At the rule's own starting density (0.85 in 2D, 0.67 in 3D) there is no overlap.
+
+**Where the field acts** (`ea_field_active.py`, `field_active.txt`). On the same starting lattice, the share of target
+cells the field changes (median of 10 lattices):
+
+| Start density | f = −2/3 | f = −1/3 | f = −1/6 |
+| --- | --- | --- | --- |
+| 1/8 to 1/4 | 0–3% | 0% | 0% |
+| 3/8 | 9–11% | 0–3% | 0–1% |
+| 1/2 | 22–26% | 12–16% | 1–5% |
+| 5/8 | 34–42% | 24–41% | 13–26% |
+| 3/4 | 27–38% | 27–34% | 22–28% |
+
+So the region where both densities can be matched and the region where the field changes the step barely overlap:
+where a zero-field partner exists, the field has hardly acted; where it acts, zero field does not reach the same
+densities. A drawn F3 at starting densities 1/8, 3/16 and 1/4 (`ea_field_f3.py`, `f3_instances.json`,
+`f3_pairs.json`; seeds from the named range `F3`, exact equal live counts, tolerance 0.02, at most 500 candidates)
+matched 179 of 180 pairs, mostly at the first candidate (one pair at 16², f = −2/3 unmatched). Because the field
+barely acts there, those pairs would compare the two rules' backward problems on targets the field hardly shaped,
+not field-shaped targets against zero-field ones. How to continue is open; nothing has been solved.
 
 ## Fixed files (sha256)
 
