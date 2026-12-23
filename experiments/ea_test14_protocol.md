@@ -1,6 +1,6 @@
 # Test 14 — fixed-volume 4D geometry effects
 
-**Status: draft protocol.** Freeze and date this document before running `draw`. The script is `experiments/ea_test14.py`.
+**Status: frozen on 23 December 2026, before any instance was drawn,** after review by Raymond Chang. The commit that adds this line pins the protocol and the script, `experiments/ea_test14.py`; neither changes after `draw`. Any later change is a deviation, disclosed in the report.
 
 ## Research question
 
@@ -102,15 +102,23 @@ A median is computed only when every planned run of a geometry and solver has a 
 
 **Recovery.** On every `run`, start markers are first reconciled with `results.csv`: a marker whose run already has a row (the program stopped between writing the row and removing the marker) is removed and not recorded again. Interrupted runs are kept as `interrupted` and never retried automatically, so completion rates stay comparable.
 
+**Data checks.** Every read of `results.csv` checks each row before it can enter a median or a ratio:
+- *Truncated rows:* rows are written with flush and fsync. A last line left without its newline by a crash is moved to `results.truncated.txt` (kept, never deleted) at the next `run`; the run's start marker then records it as `interrupted`.
+- *Header:* the CSV must have exactly the protocol's columns, in order. Any other header (an extra, missing or renamed column) stops `run` and `report` with an error; nothing in the file is read.
+- *Duplicate records:* duplicates are checked first, over every row whose run slot can be read, valid or not. If one run (pair, geometry, solver, run number) has more than one row, every copy is untrusted, even one that would pass on its own. The run is not started again, and its geometry and solver get no median.
+- *Invalid conflict counts:* a count must be a whole number where the status has one (`found`, `censored`, `stopped`) and empty where it has none; `censored` must be at least the budget and `stopped` below it; `found` must be verified; the budget must match the protocol. Every number must be written as the script writes it: whole numbers as plain ASCII digits, at most 15 of them (so characters such as ² that pass `isdigit()` are refused, and so are very long integers), times as plain non-negative decimals. The four CNF counts are present together or absent together, and present wherever the status has a conflict count. A fuzz test of 300 randomly damaged files found no input that crashes the report. A row that fails is untrusted, as is a row with missing or extra fields, an unknown status, or an unknown pair, geometry, solver or run number.
+- Untrusted rows are listed in the report with their reason, and the median of their geometry and solver is withheld.
+- *Zero denominators:* a paired conflict ratio is computed only where the denominator is above zero; pairs left out for 0 conflicts are counted in the report.
+
 **Smoke checks** (`experiments/ea_test14_smoke.sh`) use their own folders and are not experimental data: resources at 8 workers, the STOP file, and a hard kill followed by a resume.
 
 ## Interpretation
 
 Analyze each fixed-volume pair separately and report both solvers side by side. Do not pool the 144- and 216-cell pairs into one scaling fit. Differences in conflicts, completion proportions, time, or CNF size can indicate geometry sensitivity under this particular update rule, encoding, solver pair, and instance-generation procedure. They do not by themselves establish a universal geometry law or change the asymptotic complexity of the predecessor problem.
 
-## Proposed defaults requiring approval before execution
+## Settings agreed before freezing
 
-Raymond Chang proposed the two comparisons, the fixed settings (density, update rule, encoding, conflict budget) and the measurements. The following are design defaults carried over or proposed for implementation and should be confirmed before treating Test 14 as preregistered:
+Raymond Chang proposed the two comparisons, the fixed settings (density, update rule, encoding, conflict budget) and the measurements. Agreed with Raymond Chang:
 
 - 9 matched replicates for 144 cells.
 - 3 exploratory pilot replicates for 216 cells.

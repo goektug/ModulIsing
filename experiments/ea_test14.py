@@ -1,5 +1,6 @@
 """
-Draft protocol for Test 14: fixed-volume geometry effects on 4D SAT solver performance.
+Test 14: fixed-volume geometry effects on 4D SAT solver performance.
+FROZEN on 23 December 2026, before any instance was drawn (protocol: ea_test14_protocol.md).
 
 Design:
   Pair A (144 cells): 3x3x4x4 versus 3x4x3x4.
@@ -10,8 +11,8 @@ Design:
 This is a combined geometry comparison: in pair A, moving the length-4 axis changes both its drive plane and
 the raster write order, and Test 14 does not separate the two (a follow-up can). It is NOT a lattice-size
 scaling test. No exponential /
-polynomial fit or complexity verdict is calculated. Confirm the proposed sample sizes,
-budget and deadline, then freeze this protocol before running `draw`.
+polynomial fit or complexity verdict is calculated.
+Sample sizes, budget, stages, start windows and workers were agreed before the freeze.
 
 The 144-cell comparison uses 9 paired starting configurations.
 The 216-cell comparison is an explicitly exploratory pilot of 3 paired starting
@@ -61,6 +62,7 @@ Fixed setting inherited from Test 13:
 """
 
 import csv
+import re
 import json
 import math
 import multiprocessing as mp
@@ -301,11 +303,138 @@ def solve_one(solver_name, L, target_bits, stop_path):
     }
 
 
-def read_rows(path):
-    if not os.path.exists(path):
-        return []
+STATUSES = {"found", "invalid", "unsat", "censored", "stopped", "interrupted", "not_started_deadline",
+            "not_started_stop"}
+WITH_COUNT = {"found", "censored", "stopped"}
+
+
+_WHOLE = re.compile(r"[0-9]{1,15}")                 # ASCII digits only, at most 15 (isdigit() also takes ², ३ ...)
+_SECONDS = re.compile(r"[0-9]{1,12}(\.[0-9]{1,6})?")
+
+
+def whole(v):
+    """A plain whole number as the script writes it, or None. Never raises."""
+    return int(v) if isinstance(v, str) and _WHOLE.fullmatch(v) else None
+
+
+def slot(x):
+    run = whole(x["run"])
+    if run is None:
+        raise ValueError("run is not a plain whole number")
+    return (x["pair"], x["geometry"], x["solver"], run)
+
+
+def row_problem(x):
+    """Why a row cannot be trusted, or None. Checked on every read, so a bad row never enters a median."""
+    if None in x or any(x.get(k) is None for k in FIELDS):
+        return "wrong number of fields"
+    if x["pair"] not in PAIRS or x["geometry"] not in [name(L) for L in PAIRS[x["pair"]]]:
+        return "unknown pair or geometry"
+    if x["solver"] not in SOLVERS or whole(x["run"]) is None or whole(x["run"]) >= RUNS[x["pair"]]:
+        return "unknown solver or run"
+    if x["status"] not in STATUSES:
+        return "unknown status"
+    if x["budget"] != str(BUDGET):
+        return "budget differs from the protocol's"
+    c = x["conflicts"]
+    if x["status"] in WITH_COUNT:
+        if whole(c) is None:
+            return "conflict count missing or not a whole number"
+        if x["status"] == "censored" and int(c) < BUDGET:
+            return "censored below the budget"
+        if x["status"] == "stopped" and int(c) >= BUDGET:
+            return "stopped at or above the budget"
+        if x["status"] == "found" and x["verified"] != "1":
+            return "found but not verified"
+    elif c != "":
+        return "a conflict count where none is known"
+    cnf = ("variables", "encoding_clauses", "target_clauses", "total_clauses")
+    for k in cnf:
+        if x[k] != "" and whole(x[k]) is None:
+            return f"{k} not a plain whole number of at most 15 digits"
+    present = [x[k] != "" for k in cnf]
+    if any(present) and not all(present):
+        return "CNF counts only partly present"
+    if x["status"] in WITH_COUNT and not all(present):
+        return "CNF counts missing"
+    for k in ("solve_seconds", "encode_seconds"):
+        if x[k] != "" and not _SECONDS.fullmatch(x[k]):
+            return f"{k} not a plain non-negative number"
+    return None
+
+
+def check_header(path):
+    """The CSV must have exactly the protocol's columns, in order; otherwise nothing in it is trusted."""
     with open(path, newline="") as f:
-        return list(csv.DictReader(f))
+        header = next(csv.reader(f), None)
+    if header != FIELDS:
+        sys.exit(f"{path}: header differs from the protocol's columns; nothing read. Expected {FIELDS}, "
+                 f"found {header}")
+
+
+def read_rows(path, bad=None):
+    """Rows that pass row_problem and occupy their slot once. Rows that fail, and every copy of a slot that
+    appears more than once, go to `bad` as (row, reason); none of them enters a median or a ratio."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return []
+    check_header(path)
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    bad = [] if bad is None else bad
+    # Duplicates first, over every row with a readable slot, valid or not: a slot with two rows is untrusted
+    # whole, even if one of its rows would pass on its own.
+    seen = {}
+    for x in rows:
+        try:
+            k = slot(x)
+        except (KeyError, TypeError, ValueError):
+            bad.append((x, "run slot unreadable"))
+            continue
+        seen.setdefault(k, []).append(x)
+    good = []
+    for k, xs in seen.items():
+        if len(xs) > 1:
+            bad.extend((x, f"duplicate record ({len(xs)} rows for one run)") for x in xs)
+            continue
+        why = row_problem(xs[0])
+        if why:
+            bad.append((xs[0], why))
+        else:
+            good.append(xs[0])
+    return good
+
+
+def recorded_slots(path):
+    """Every slot that has any row, valid or not: such a run is never started again."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return set()
+    check_header(path)
+    out = set()
+    with open(path, newline="") as f:
+        for x in csv.DictReader(f):
+            try:
+                out.add(slot(x))
+            except (KeyError, TypeError, ValueError):
+                pass
+    return out
+
+
+def repair_truncated(path):
+    """A crash while writing can leave a last line without its newline. Move that fragment to
+    results.truncated.txt (never deleted) and cut it from results.csv; the run's start marker is still there,
+    so the run is then recorded as interrupted."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return
+    with open(path, "rb") as f:
+        data = f.read()
+    if data.endswith(b"\n"):
+        return
+    cut = data.rfind(b"\n") + 1
+    with open(os.path.join(os.path.dirname(path), "results.truncated.txt"), "ab") as f:
+        f.write(time.strftime("%Y-%m-%d %H:%M:%S").encode() + b"  " + data[cut:] + b"\n")
+    with open(path, "r+b") as f:
+        f.truncate(cut)
+    print(f"results.csv: truncated last line moved to results.truncated.txt", flush=True)
 
 
 def append_row(path, row):
@@ -315,6 +444,8 @@ def append_row(path, row):
         if needs_header:
             writer.writeheader()
         writer.writerow(row)
+        f.flush()
+        os.fsync(f.fileno())
 
 
 def marker_name(pair, geom, solver_name, run_id):
@@ -366,6 +497,7 @@ def run(stage):
         sys.exit("STOP exists; remove it to run")
     os.makedirs(os.path.join(OUT, "running"), exist_ok=True)
     result_path = os.path.join(OUT, "results.csv")
+    repair_truncated(result_path)
 
     # This stage's own start window and worker count, fixed at its first run.
     started_path = os.path.join(OUT, f"started_{stage}.json")
@@ -380,7 +512,7 @@ def run(stage):
     # Runs left in progress by an earlier program (crash, power cut, kill): record them once, count unknown.
     # A marker whose row was already written (the program stopped between writing the row and removing the
     # marker) is only removed, never recorded a second time.
-    recorded = {(x["pair"], x["geometry"], x["solver"], int(x["run"])) for x in read_rows(result_path)}
+    recorded = recorded_slots(result_path)
     for m in sorted(os.listdir(os.path.join(OUT, "running"))):
         if not m.startswith(stage + "_"):
             continue
@@ -395,7 +527,7 @@ def run(stage):
                              "started": started, "clock": time.strftime("%Y-%m-%d %H:%M:%S"),
                              "_marker": os.path.join(OUT, "running", m)})
 
-    done = {(x["pair"], x["geometry"], x["solver"], int(x["run"])) for x in read_rows(result_path)}
+    done = recorded_slots(result_path)
     jobs = []
     shapes = PAIRS[stage]
     for run_id, instance in payload["pairs"][stage].items():
@@ -415,8 +547,10 @@ def run(stage):
     report()
 
 
-def summarize_geometry(data, pair, L, solver_name, planned):
+def summarize_geometry(data, pair, L, solver_name, planned, bad=()):
     geom = name(L)
+    nbad = sum(1 for x, _ in bad if x.get("pair") == pair and x.get("geometry") == geom
+               and x.get("solver") == solver_name)
     rows = [
         x for x in data
         if x["pair"] == pair and x["geometry"] == geom and x["solver"] == solver_name
@@ -430,7 +564,8 @@ def summarize_geometry(data, pair, L, solver_name, planned):
     # A median exists only when every planned run returned a known count: found (exact) or censored/stopped
     # (lower bounds). Interrupted, not-started and anomalous runs leave it unavailable; they are never zeros.
     all_started = (
-        len(rows) == planned
+        nbad == 0
+        and len(rows) == planned
         and all(x["status"] in ("found", "censored", "stopped") and x["conflicts"] != "" for x in rows)
     )
     counts = [int(x["conflicts"]) for x in rows if x["conflicts"] != ""]
@@ -464,14 +599,18 @@ def summarize_geometry(data, pair, L, solver_name, planned):
         "formula": formula_summary,
         "invalid": invalid,
         "unknown": unknown,
+        "bad": nbad,
     }
 
 
 def report():
     path = os.path.join(OUT, "results.csv")
-    data = read_rows(path)
+    bad = []
+    data = read_rows(path, bad)
     print("\nTEST 14 — FIXED-VOLUME GEOMETRY REPORT")
     print("No scaling-law fit or exponential/polynomial verdict is calculated.")
+    for x, why in bad:
+        print(f"  UNTRUSTED ROW ({why}): " + ",".join(str(x.get(k, "")) for k in FIELDS[:6]))
     for pair, shapes in PAIRS.items():
         planned = RUNS[pair]
         print(f"\n{pair}-cell pair; {planned} paired starting configurations")
@@ -479,7 +618,7 @@ def report():
         for solver_name in SOLVERS:
             print(f"  Solver: {solver_name}")
             for L in shapes:
-                s = summarize_geometry(data, pair, L, solver_name, planned)
+                s = summarize_geometry(data, pair, L, solver_name, planned, bad)
                 summaries[(solver_name, name(L))] = s
                 lo, hi = s["median"], s["median_hi"]
                 med_text = (
@@ -493,6 +632,7 @@ def report():
                     f"median conflicts {med_text}; {s['formula']}"
                     + (f"; {s['unknown']} unknown (interrupted or not started)" if s["unknown"] else "")
                     + (f"; {s['invalid']} anomalous" if s["invalid"] else "")
+                    + (f"; {s['bad']} untrusted row(s), median withheld" if s["bad"] else "")
                 )
 
             # Paired ratios are calculated only for replicate IDs solved and
@@ -513,15 +653,21 @@ def report():
                 and x["status"] == "found" and x["verified"] == "1"
             }
             common = sorted(set(lmap) & set(rmap))
-            if common:
-                ratios = [lmap[i] / max(rmap[i], 1) for i in common]
+            # A ratio needs a nonzero denominator; a pair with 0 conflicts there is left out and counted.
+            usable = [i for i in common if rmap[i] > 0]
+            zero = len(common) - len(usable)
+            if usable:
+                ratios = [lmap[i] / rmap[i] for i in usable]
                 print(
                     f"    paired {left}/{right} conflict ratio: "
                     f"median {statistics.median(ratios):.3f} "
-                    f"({len(common)} complete matched pairs)"
+                    f"({len(usable)} complete matched pairs"
+                    + (f"; {zero} left out, 0 conflicts in {right})" if zero else ")")
                 )
             else:
-                print("    paired conflict ratio: unavailable (no complete matched pairs)")
+                print("    paired conflict ratio: unavailable ("
+                      + (f"{zero} matched pairs with 0 conflicts in {right})" if zero
+                         else "no complete matched pairs)"))
 
         if pair == "216":
             print("  NOTE: this is a 3-pair exploratory pilot, not a confirmatory comparison.")

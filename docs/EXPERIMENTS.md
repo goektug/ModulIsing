@@ -358,7 +358,7 @@ Tests 11 and 13 are within-dimension volume-scaling experiments: Test 11 fixes d
 
 ## Test 14: fixed-volume 4D geometry comparison (draft)
 
-**Status: protocol agreed, to be frozen and dated before instances are drawn; not yet run.** The executable draft is `experiments/ea_test14.py`; the detailed protocol is `ea_test14_protocol.md`. Freeze and date the protocol before generating instances.
+**Status: protocol frozen on 23 December 2026, before any instance was drawn; stage 1 (144 cells) next.** The executable draft is `experiments/ea_test14.py`; the detailed protocol is `ea_test14_protocol.md`. Freeze and date the protocol before generating instances.
 
 Test 14 asks whether lattice geometry affects SAT solver performance when cell count is held fixed. It is not a scaling-law test and will not calculate an exponential/polynomial verdict.
 
