@@ -131,7 +131,7 @@ only; the next step looks at the starting density.
 **After F2:** F3, matching starting and target density together (below), before any random-field arm; then larger
 sizes. Each step is fixed in writing before its first solver run.
 
-## F3: matching starting and target density (step 1 done; design open, nothing solved)
+## F3: matching starting and target density (low-activity control; drawn, not solved)
 
 **Step 1, forward map** (`ea_field_map.py`, `field_map.csv`, `field_map_overlap.txt`; forward steps only). For each
 size and field (f = 0, −1/6, −1/3, −2/3), lattices with an exact number of live cells (33 counts from 0 to n, 20
@@ -157,7 +157,36 @@ densities. A drawn F3 at starting densities 1/8, 3/16 and 1/4 (`ea_field_f3.py`,
 `f3_pairs.json`; seeds from the named range `F3`, exact equal live counts, tolerance 0.02, at most 500 candidates)
 matched 179 of 180 pairs, mostly at the first candidate (one pair at 16², f = −2/3 unmatched). Because the field
 barely acts there, those pairs would compare the two rules' backward problems on targets the field hardly shaped,
-not field-shaped targets against zero-field ones. How to continue is open; nothing has been solved.
+not field-shaped targets against zero-field ones. Agreed with Raymond Chang: these pairs are kept as a low-activity control, run under the F2 report rules
+alongside F4. The narrow window (start 3/8 for f = −2/3, 1/2 for f = −1/3) is left for a possible supplementary
+study; at 32² its smallest observed target-density gaps in the map were 0.06055 and 0.07617, above the tolerance.
+`field_active.csv` keeps all 960 individual measurements behind the activity table (Hamming distance per lattice and
+field), not only their medians.
+
+## F4: reciprocal same-target comparison (proposed by Raymond Chang; drawn, not solved)
+
+**Question.** Separating reachability from inversion cost: can a target made by one rule be produced by the other at
+all, and where both rules can produce the same target, which one is cheaper to invert?
+
+**Design** (`ea_field_recip.py`; Raymond Chang's figure of the four tasks):
+
+| Item | Value |
+| --- | --- |
+| Lattices | sizes 16², 32², 4³, 5³; f = −2/3, −1/3, −1/6; starting density s = 1/2, 5/8, 3/4 (where the field acts); 5 per cell: 180 lattices, exactly round(s·n) live cells, seeds from the named range `F4` |
+| Targets | from each starting lattice x: y_f = T_f(x) and y_0 = T_0(x); the Hamming distance is recorded per lattice |
+| Tasks | A: y_f under T_f (native); B: y_f under T_0 (cross); C: y_0 under T_f (cross); D: y_0 under T_0 (native). Identical (target, rule) tasks are solved once and keep every provenance |
+| Attacker | CaDiCaL 1.5.3, 2,000,000 conflicts; every SAT answer verified by stepping the predecessor forward under the task's rule |
+| UNSAT | cross tasks run with a DRAT proof, checked by drat-trim (commit 2e3b2dc0ecf938addbd779d42877b6ed69d9a985, 3,600 s limit). An UNSAT decided by the encoding before solving is recorded with the cell and reported separately, not as validated |
+| Outcomes | sat-verified, sat-unverified, unsat-validated, unsat-unvalidated, unsat-encoding, unknown (budget reached: no reachability result) |
+| Report 1 | reachability: outcome counts of B and C per size, arm and s; native tasks that are not sat-verified listed as possible faults |
+| Report 2 | inversion cost of the same target under both rules, only where both are sat-verified (A with B, C with D): medians, paired ratios, sign test on established, untied pairs. Exploratory; no verdict |
+
+**Drawn** (`f4_instances.json`, forward steps only): 180 lattices and 716 distinct tasks of 720 (two lattices give the
+same target under both rules). The field changes a median of 26% of target cells (0% to 52%).
+
+**Pipeline check, before any study run** (separate seeds `F4-smoke`, 12² and 4³, one lattice per cell, 72 tasks): all
+native tasks sat-verified; all 15 cross-task UNSATs accepted by drat-trim. drat-trim refused a real proof with half the
+target removed, an empty proof, and a fake proof of a satisfiable formula.
 
 ## Fixed files (sha256)
 
@@ -171,6 +200,10 @@ not field-shaped targets against zero-field ones. How to continue is open; nothi
 | field_matched.csv (F2 results) | 279035989998f7d509a6c028eb11251076b506878dc04094ff7a238f46f095d3 |
 | field_matched_report.txt (F2 report) | 44e911fe6fa6135c07cd9ced84067712fb5701c4d71cd4df4c3f741744e673e2 |
 | field_pilot.csv (F1 results) | 3e8f3eee54e065616cc2e1d32ed7206dc8ba6216f8fad70834e17e27d4212044 |
+| ea_field_recip.py (F4, draft) | f1eb39667c0f887823ba8813f4d34f1023a44467c2ca42a27bcecc2a562a3f9d |
+| f4_instances.json (F4 draw) | ade06b620e82458ed92ea75daa1cedaedf019f4f805c0a0ac1293f4ecec29a09 |
+| ea_field_active.py | 0e59683f6d6f83f409ec4883e3fee8b4359a90d63a6dce0e21fec8b5c484e6ef |
+| field_active.csv | dfa8446240b7d1d2a4458ca0310cfe28715526b7ba2c9c21a3e82b25d09a692c |
 | ../escalation/ea_core.py (unchanged) | ec506a30740889a4c46cae0cbfa5face67c7923a6b11f8e44e961f19acbbe9af |
 
 ## Commands
@@ -181,6 +214,9 @@ python3 ea_field2.py check                        # the field rule and its encod
 python3 ea_field_pilot.py report field_pilot.csv  # F1 table
 python3 ea_field_matched.py run field_matched.csv # F2: run (2 workers; minutes)
 python3 ea_field_matched.py report field_matched.csv
+python3 ea_field_active.py                       # activity check, every measurement to field_active.csv
+python3 ea_field_recip.py draw                    # F4 lattices and tasks (forward only)
+DRAT_TRIM=/path/to/drat-trim python3 ea_field_recip.py run field_recip.csv   # F4 (after agreement)
 ```
 
 F2 uses 2 worker processes. Do not run it on the machine running Test 14.
