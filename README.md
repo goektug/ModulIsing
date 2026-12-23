@@ -303,4 +303,4 @@ Feedback is not an endorsement or a formal security validation of the constructi
 
 **Equation Automata:** [2D](https://github.com/goektug/Equation-Automata) · [3D](https://github.com/goektug/Equation-Automata-3D) · [paper](https://arxiv.org/abs/2607.23167)
 
-Göktuğ İslamoğlu. Built with Claude Opus 5.5 (Anthropic), with feedback from Mistral AI's Le Chat ([acknowledgements](docs/ACKNOWLEDGEMENTS.md), [changelog](docs/CHANGELOG.md)).
+Göktuğ İslamoğlu. Built with Claude Opus 5.5 and Opus 5.6 (Anthropic), with feedback from Mistral AI's Le Chat ([acknowledgements](docs/ACKNOWLEDGEMENTS.md), [changelog](docs/CHANGELOG.md)).

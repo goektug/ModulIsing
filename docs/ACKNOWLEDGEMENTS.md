@@ -8,7 +8,7 @@ Mayckon Giovani gave independent technical feedback and review comments on an ea
 
 ## Tools and earlier work
 
-Code, experiments and documentation were developed with Claude Opus 5.5 (Anthropic), working with the author.
+Code, experiments and documentation were developed with Claude Opus 5.5 and Opus 5.6 (Anthropic), working with the author.
 
 The Ising automaton behind the planned puzzle gate is human work: the author designed the escalating frustrated Ising automaton and its Garden of Eden puzzle himself, before this project, and published it as [arXiv:2607.23167](https://arxiv.org/abs/2607.23167). The experiment scripts in this repository that test it were written with Claude.
 
