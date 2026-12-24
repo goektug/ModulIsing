@@ -29,7 +29,8 @@ say()  { echo "$@" | tee -a "$LOG"; }
 pass() { say "PASS  $*"; }
 fail() { say "FAIL  $*"; FAILS=$((FAILS + 1)); }
 # ok "description" command...   /   refused "description" "expected text" command...
-ok()      { local d=$1; shift; if "$@" >>"$LOG" 2>&1; then pass "$d"; else fail "$d (exit $?)"; fi; }
+ok()      { local d=$1; shift; local out; out=$("$@" 2>&1); local rc=$?; echo "$out" >>"$LOG"
+            if [ $rc -eq 0 ]; then pass "$d"; else fail "$d (exit $rc: $(echo "$out" | tail -1))"; fi; }
 refused() { local d=$1 want=$2; shift 2; local out; out=$("$@" 2>&1); local rc=$?; echo "$out" >>"$LOG"
             if [ $rc -ne 0 ] && echo "$out" | grep -q -- "$want"; then pass "$d"; else fail "$d (exit $rc)"; fi; }
 check()   { local d=$1; shift; local out; out=$(python3 -I "$S/check.py" "$@" 2>&1); local rc=$?
@@ -285,7 +286,7 @@ say ""; say "== 9. the formal path, in a scratch git repository =="
 G=$(mktemp -d "${TMPDIR:-/tmp}/ea_test15_formal.XXXXXX") || G=""
 if [ -z "$G" ] || [ ! -d "$G" ]; then fail "could not make a scratch folder; section 9 skipped"; else
 mkdir -p "$G/experiments/escalation" "$G/experiments/ea_test14"
-cp jitter.py "$G/"; cp experiments/escalation/ea_core.py "$G/experiments/escalation/"
+cp jitter.py securemem.py "$G/"; cp experiments/escalation/ea_core.py "$G/experiments/escalation/"
 cp experiments/ea_test14/instances.json "$G/experiments/ea_test14/"
 cp experiments/ea_test15.py experiments/ea_test15_protocol.md experiments/ea_test15_smoke.sh "$G/experiments/"
 GIT=(git -C "$G" -c user.name=smoke -c user.email=smoke@localhost)
