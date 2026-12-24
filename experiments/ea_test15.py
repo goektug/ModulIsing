@@ -1,6 +1,7 @@
 """
 Test 15: open axes at fixed volume in 4D.
 DRAFT for checking before the freeze (protocol: ea_test15_protocol.md). Nothing has been drawn or run.
+Revised for review points T15-S01 to T15-S07 and T15-R01 to T15-R05.
 
 Built from the frozen Test 14 script (experiments/ea_test14.py, sha256
 d4eb2befcca7068be3bdb5f7c5b4c314f6c9a95555f4f72bb96bd516e6473546). The rule, encoding, verification, solvers,
@@ -30,14 +31,16 @@ Order of the formal steps, from the repository root (each refuses if the step be
     1. commit the frozen script, protocol and smoke script            (the freeze commit)
     2. python3 experiments/ea_test15.py freeze                          writes experiments/ea_test15_manifest.json
        then commit the manifest
-    3. python3 experiments/ea_test15.py draw                            writes experiments/ea_test15/instances.json
-       then commit instances.json and instances.sha256                    and instances.sha256
+    3. python3 experiments/ea_test15.py draw                            writes experiments/ea_test15/instances.json,
+       then commit instances.json, instances.sha256 and the record        instances.sha256 and the pre-run record
+                                                                          experiments/ea_test15_prerun.json
     4. python3 experiments/ea_test15.py run 216                         Stage 1
     5. python3 experiments/ea_test15.py run 288                         Stage 2; only after Stage 1 has finished
     6. python3 experiments/ea_test15.py report                          at any time; also on a copy, with T15_OUT
 `draw` and `run` check that the frozen files and the manifest are committed and unchanged and that the Python, NumPy
-and python-sat versions are the manifest's; `run` also checks that instances.json and instances.sha256 are committed
-and unchanged. `run` and `report` verify the instances before anything else (T15-S01).
+and python-sat versions are the manifest's; `run` also checks that instances.json, instances.sha256 and the pre-run
+record are committed, unchanged and agree with each other and the manifest. `run` and `report` verify the instances
+before anything else (T15-S01). The pre-run record binds the manifest's sha256 to the instances' sha256 (T15-R04).
 
 Safeguards:
   Instances (T15-S01): before every run, resume and report, instances.json must match instances.sha256, hold exactly
@@ -52,13 +55,28 @@ Safeguards:
       parent) is never mistaken for a crash. Recovery: if `run` says another process holds run.lock, that process is
       alive; let it finish or stop it with STOP. If it says workers are still alive, end those processes (they cannot
       record results; their runs are recorded as interrupted on the next `run`). Nothing else needs clearing.
-      Stage 2 refuses to start while Stage 1 has a fault or untrusted row, until <output>/investigation_216.md exists.
-  Smoke isolation (T15-S04): T15_SMOKE must be unset, 0 or 1. A smoke test needs its own T15_OUT, apart from the
-      formal folder; a formal `draw` or `run` uses only experiments/ea_test15; instances record their smoke flag and
-      the other mode refuses them. Budget, replicates, solvers, workers and smoke flag are fixed at a stage's first
-      `run` and every resume must match them.
-  Fault evidence (T15-S06): an UNSAT result or a failed verification writes <output>/faults/<run>.json with the start,
-      target, returned predecessor, its forward image, the solver, its status and versions, and the commits.
+      Stage 2 refuses to start while Stage 1 has an unresolved fault (see Dispositions).
+  Smoke isolation (T15-S04, T15-R03): T15_SMOKE must be unset, 0 or 1. A smoke test needs its own T15_OUT, apart from
+      the formal folder; a formal `draw` or `run` uses only experiments/ea_test15 and exactly 8 workers; instances
+      record their smoke flag and the other mode refuses them. Budget, replicates, solvers, workers and smoke flag are
+      fixed at a stage's first `run` and every resume must match them. A stage's start record (started_<stage>.json,
+      written atomically) is made only when the stage has left no trace yet: if rows, markers or fault evidence of the
+      stage exist without it, `run` refuses rather than open a new 120-hour window.
+  Fault evidence (T15-S06, T15-R02): an UNSAT result or a failed verification writes <output>/faults/<run>.json with
+      the start, target, returned predecessor, its forward image, the solver, its status, conflicts and versions, and
+      the commits, before the parent records the row. If the parent dies in between, the next `run` records the slot
+      with the fault status from that file, never as an ordinary interruption. Every fault file, every fault row and
+      every left-over partial fault file counts as a fault of its stage, whatever results.csv says, until disposed of.
+  Dispositions (T15-R01): a stage with faults or untrusted rows gives a verdict, and Stage 2 starts after Stage 1,
+      only once <output>/investigation_<stage>.json identifies every one of them by the id and sha256 that `report`
+      prints, with a finding and a conclusion for each, and names a non-empty write-up whose sha256 it records. If
+      every conclusion is confined_to_run, the faulty pairs count as unresolved, as registered. If any is shared_fault
+      (the encoding, the verifier or the script), the stage gives no verdict and Stage 2 never starts. In a formal run
+      the disposition and its write-up must be committed.
+  Official and diagnostic reports (T15-R04): `report` issues verdicts only as an OFFICIAL REPORT: formal mode, the
+      formal folder, the manifest matching the files and versions in use, the pre-run record matching the manifest and
+      the instances, and all of these (and any disposition) committed and unchanged. Otherwise it prints an UNVERIFIED
+      DIAGNOSTIC REPORT, says why, and gives readings, not verdicts.
 
 The start window: a run may START only before its stage's deadline (120 hours after the stage's first `run`). A run
 that started before the deadline is never cut off by it: it continues to its own end (solved, UNSAT or the conflict
@@ -79,7 +97,7 @@ A fault, or an untrusted row, makes `report` withhold that stage's verdict until
 (protocol, "Faults"); it is never treated as censoring.
 
 Optional:
-    T15_WORKERS=8
+    T15_WORKERS=8             # formal runs: exactly 8; smoke tests: any number from 1 to 999
     T15_OUT=/path/to/output   # smoke tests and `report` on a copy only
     T15_SMOKE=1               # the real shapes with a tiny budget and two replicates; NOT experimental data
     T15_SMOKE_BUDGET=20000    # smoke tests only
@@ -156,6 +174,9 @@ WORKERS = int(_workers)
 FORMAL_OUT = os.path.join(HERE, "ea_test15")
 OUT = os.path.abspath(os.environ.get("T15_OUT", FORMAL_OUT))
 MANIFEST = os.path.join(HERE, "ea_test15_manifest.json")
+PRERUN = os.path.join(HERE, "ea_test15_prerun.json")
+FORMAL_WORKERS = 8
+CONCLUSIONS = ("confined_to_run", "shared_fault")
 
 # The frozen Test 14 instances, against which every Test 15 starting state is checked.
 T14_INSTANCES = os.path.join(HERE, "ea_test14", "instances.json")
@@ -230,6 +251,17 @@ def sha256_text(s):
 
 def bits(v):
     return "".join("1" if x else "0" for x in v)
+
+
+def write_json_atomic(path, obj):
+    """Write a JSON file so that a crash leaves either the old file or the whole new one, never a part."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=2)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -310,14 +342,24 @@ def git(*args):
     return r.returncode, r.stdout.strip()
 
 
-def require_committed(paths, what):
+def uncommitted(paths):
+    """None if every path is committed and unchanged; otherwise why not."""
     for p in paths:
         rc, _ = git("ls-files", "--error-unmatch", "--", p)
         if rc:
-            sys.exit(f"{p} is not committed; {what} needs it committed first. Nothing was done.")
+            return f"{p} is not committed"
     rc, out = git("status", "--porcelain", "--", *paths)
-    if rc or out:
-        sys.exit(f"these files differ from the last commit, so {what} refuses:\n{out}\nNothing was done.")
+    if rc:
+        return "git status failed"
+    if out:
+        return "these files differ from the last commit: " + "; ".join(out.splitlines())
+    return None
+
+
+def require_committed(paths, what):
+    why = uncommitted(paths)
+    if why:
+        sys.exit(f"{why}; {what} needs them committed and unchanged. Nothing was done.")
 
 
 def versions():
@@ -350,20 +392,18 @@ def freeze():
         "note": "Recorded after the freeze commit and committed on its own; draw and run compare against it. "
                 "The instances' sha256 is recorded after the draw in experiments/ea_test15/instances.sha256.",
     }
-    with open(MANIFEST, "w") as f:
-        json.dump(manifest, f, indent=2)
-        f.write("\n")
+    write_json_atomic(MANIFEST, manifest)
     print(f"Wrote {MANIFEST} for frozen commit {head}. Commit it on its own before `draw`.")
 
 
-def check_manifest(strict):
-    """strict: draw and run refuse unless the manifest exists and matches; otherwise (report) only say so."""
+def manifest_problems():
+    """(manifest or None, list of differences between it and the files and versions in use)."""
     if not os.path.exists(MANIFEST):
-        if strict:
-            sys.exit(f"{MANIFEST} missing; run `freeze` (after the freeze commit) and commit it first")
-        print("manifest: not present", flush=True)
-        return None
-    m = json.load(open(MANIFEST))
+        return None, ["the freeze manifest does not exist"]
+    try:
+        m = json.load(open(MANIFEST))
+    except (OSError, ValueError):
+        return None, ["the freeze manifest is unreadable"]
     problems = []
     for p, h in file_hashes().items():
         if m.get("files_sha256", {}).get(p) != h:
@@ -371,11 +411,55 @@ def check_manifest(strict):
     for k, v in versions().items():
         if m.get("versions", {}).get(k) != v:
             problems.append(f"{k} {v} differs from the manifest's {m.get('versions', {}).get(k)}")
+    return m, problems
+
+
+def check_manifest(strict):
+    """strict: draw and run refuse unless the manifest exists and matches; otherwise only say so."""
+    m, problems = manifest_problems()
     if problems and strict:
-        sys.exit("the frozen setup has changed since the freeze:\n  " + "\n  ".join(problems) + "\nNothing was done.")
+        sys.exit("the frozen setup differs from the freeze manifest:\n  " + "\n  ".join(problems)
+                 + "\nRun `freeze` after the freeze commit if it has not been run. Nothing was done.")
     print("manifest: " + ("matches the files and versions in use" if not problems
                           else "DIFFERS: " + "; ".join(problems)), flush=True)
     return m
+
+
+def prerun_problems(inst_digest):
+    """The pre-run record must bind this manifest to these instances (T15-R04)."""
+    if not os.path.exists(PRERUN):
+        return ["the pre-run record does not exist"]
+    try:
+        r = json.load(open(PRERUN))
+    except (OSError, ValueError):
+        return ["the pre-run record is unreadable"]
+    out = []
+    if not os.path.exists(MANIFEST) or r.get("manifest_sha256") != sha256_file(MANIFEST):
+        out.append("the pre-run record names another manifest")
+    if r.get("instances_sha256") != inst_digest:
+        out.append("the pre-run record names other instances")
+    return out
+
+
+def formal_paths():
+    rel = lambda q: os.path.relpath(q, ROOT)
+    return FROZEN + [rel(MANIFEST), rel(PRERUN), rel(os.path.join(FORMAL_OUT, "instances.json")),
+                     rel(os.path.join(FORMAL_OUT, "instances.sha256"))]
+
+
+def official_problems(inst_digest):
+    """Why a report cannot be official (T15-R04); empty if it can."""
+    if SMOKE:
+        return ["smoke test"]
+    why = []
+    if os.path.realpath(OUT) != os.path.realpath(FORMAL_OUT):
+        why.append(f"results read from {OUT}, not the formal folder")
+    why += manifest_problems()[1]
+    why += prerun_problems(inst_digest)
+    u = uncommitted(formal_paths())
+    if u:
+        why.append(u)
+    return why
 
 
 def provenance(manifest):
@@ -443,7 +527,8 @@ def draw():
         require_committed(FROZEN + [os.path.relpath(MANIFEST, ROOT)], "the draw")
     take_lock("draw")
     path = os.path.join(OUT, "instances.json")
-    if os.path.exists(path) or os.path.exists(os.path.join(OUT, "instances.sha256")):
+    if (os.path.exists(path) or os.path.exists(os.path.join(OUT, "instances.sha256"))
+            or (not SMOKE and os.path.exists(PRERUN))):
         sys.exit("instances already exist; instances are never redrawn")
 
     old = test14_starts()
@@ -500,10 +585,22 @@ def draw():
     with open(os.path.join(OUT, "instances.sha256"), "w") as f:
         f.write(f"{digest}  instances.json\n")
     verify_instances()
+    if not SMOKE:
+        rc, head = git("rev-parse", "HEAD")
+        write_json_atomic(PRERUN, {
+            "test": "Test 15: pre-run record",
+            "manifest_sha256": sha256_file(MANIFEST),
+            "frozen_commit": manifest["frozen_commit"],
+            "manifest_commit": head if rc == 0 else "unknown",
+            "instances_sha256": digest,
+            "drawn_at": payload["drawn"],
+            "note": "Written by draw; committed with instances.json and instances.sha256 before any run.",
+        })
     print(f"Saved {sum(RUNS.values())} paired starting states to {path}; none repeats a Test 14 or Test 15 state")
     print(f"instances.json sha256 {digest}")
     if not SMOKE:
-        print("Next: commit experiments/ea_test15/instances.json and instances.sha256, then `run 216`.")
+        print("Next: commit experiments/ea_test15/instances.json, instances.sha256 and "
+              "experiments/ea_test15_prerun.json together, then `run 216`.")
 
 
 def verify_instances():
@@ -756,6 +853,11 @@ def row_problem(x):
             return "stopped at or above the budget"
         if x["status"] == "found" and x["verified"] != "1":
             return "found but not verified"
+    elif x["status"] in FAULTS:
+        # An UNSAT result or a failed verification may carry the count it reached: kept as fault evidence, never
+        # used in a median, a ratio or a sign test.
+        if c != "" and whole(c) is None:
+            return "fault's conflict count not a whole number"
     elif c != "":
         return "a conflict count where none is known"
     cnf = ("variables", "encoding_clauses", "target_clauses", "total_clauses")
@@ -900,15 +1002,19 @@ def work(job):
     result = solve_one(solver_name, L, target_bits, stop_path)
     evidence = result.pop("_evidence", None)
     if evidence is not None:
-        write_evidence(out, job_id, {
-            "slot": {"pair": pair, "geometry": name(L), "solver": solver_name, "run": run_id},
-            "status": result["status"], **evidence,
-            "conflicts": result["conflicts"], "budget": BUDGET,
-            "solver": SOLVER_NAMES[solver_name], "start": start_bits, "target": target_bits,
-            "cnf": {k: result[k] for k in ("variables", "encoding_clauses", "target_clauses", "total_clauses")},
-            "provenance": prov, "started": started, "clock": time.strftime("%Y-%m-%d %H:%M:%S %z"),
-            "note": "The CNF is rebuilt exactly from `target` by build_formula (deterministic compact_step).",
-        })
+        try:
+            write_evidence(out, job_id, {
+                "slot": {"pair": pair, "geometry": name(L), "solver": solver_name, "run": run_id},
+                "status": result["status"], **evidence,
+                "conflicts": result["conflicts"], "budget": BUDGET,
+                "solver": SOLVER_NAMES[solver_name], "start": start_bits, "target": target_bits,
+                "cnf": {k: result[k] for k in ("variables", "encoding_clauses", "target_clauses", "total_clauses")},
+                "provenance": prov, "started": started, "clock": time.strftime("%Y-%m-%d %H:%M:%S %z"),
+                "note": "The CNF is rebuilt exactly from `target` by build_formula (deterministic compact_step).",
+            })
+        except OSError as e:
+            # The row still records the fault, so it still withholds the verdict; the missing file is reported.
+            print(f"{job_id}: fault evidence could not be written ({e})", file=sys.stderr, flush=True)
     return {**base, **result, "started": started, "clock": time.strftime("%Y-%m-%d %H:%M:%S"), "_marker": marker}
 
 
@@ -927,39 +1033,197 @@ def stage_slots(stage):
     return {(stage, name(L), s, r) for L in PAIRS[stage] for s in SOLVERS[stage] for r in range(RUNS[stage])}
 
 
-def stage_problems(stage, data, bad):
-    """Faults and untrusted rows that bear on a stage: its own, and any row that cannot be assigned to a stage."""
-    out = [f"{x['geometry']} {x['solver']} run {x['run']}: {x['status']}" for x in data
-           if x["pair"] == stage and x["status"] in FAULTS]
+def slot_id(pair, geom, solver_name, run_id):
+    return f"{pair}_{geom}_{solver_name}_{run_id}"
+
+
+def parse_slot_id(sid):
+    parts = sid.split("_")
+    if len(parts) != 4 or not re.fullmatch(r"[0-9]{1,3}", parts[3]):
+        return None
+    return (parts[0], parts[1], parts[2], int(parts[3]))
+
+
+def planned(k):
+    return k is not None and k[0] in PAIRS and k in stage_slots(k[0])
+
+
+def fault_files():
+    """Every file in faults/: complete evidence (<slot>.json), partial evidence (<slot>.json.tmp, left by a worker
+    that died while writing) and anything else."""
+    folder = os.path.join(OUT, "faults")
+    out = []
+    if not os.path.isdir(folder):
+        return out
+    for f in sorted(os.listdir(folder)):
+        path = os.path.join(folder, f)
+        if f.endswith(".json"):
+            kind, sid = "evidence", f[:-len(".json")]
+        elif f.endswith(".json.tmp"):
+            kind, sid = "partial", f[:-len(".json.tmp")]
+        else:
+            kind, sid = "unexpected", None
+        out.append({"name": f, "path": path, "sha256": sha256_file(path) if os.path.isfile(path) else None,
+                    "slot": parse_slot_id(sid) if sid else None, "kind": kind})
+    return out
+
+
+def read_evidence(path, payload):
+    """(evidence, slot) if the file is complete and agrees with the instances; otherwise None."""
+    try:
+        ev = json.load(open(path))
+        sl = ev["slot"]
+        k = (sl["pair"], sl["geometry"], sl["solver"], int(sl["run"]))
+        inst = payload["pairs"][k[0]][str(k[3])]
+        cnf = ev["cnf"]
+        ok = (planned(k) and os.path.basename(path) == slot_id(*k) + ".json" and ev["status"] in FAULTS
+              and ev["start"] == inst["start"] and ev["target"] == inst["targets"][k[1]]
+              and all(isinstance(cnf[c], int) for c in ("variables", "encoding_clauses", "target_clauses",
+                                                         "total_clauses"))
+              and (ev["conflicts"] == "" or isinstance(ev["conflicts"], int)))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (ev, k) if ok else None
+
+
+def row_sha(x):
+    return sha256_text(json.dumps({str(k): v for k, v in x.items()}, sort_keys=True))
+
+
+def problems(stage, data, bad, payload):
+    """T15-R02. Every fault and untrusted row that bears on a stage, each with the id and sha256 that its disposition
+    must name. A fault is a fault row in results.csv or a fault-evidence file, whatever results.csv says about it;
+    files and rows that belong to no planned run bear on every stage."""
+    out = {}
+
+    def add(pid, sha, detail):
+        out[pid] = {"id": pid, "sha256": sha, "detail": detail}
+
+    rows = {(x["pair"], x["geometry"], x["solver"], int(x["run"])): x for x in data}
+    evidence = {}
+    for f in fault_files():
+        k = f["slot"]
+        if f["kind"] == "unexpected" or not planned(k):
+            add(f"file:{f['name']}", f["sha256"], "a file in faults/ that belongs to no planned run")
+        elif f["kind"] == "partial":
+            if k[0] == stage:
+                add(f"file:{f['name']}", f["sha256"], "partial fault evidence: a worker died while writing it")
+        else:
+            evidence[k] = f
+    slots = ({k for k, x in rows.items() if k[0] == stage and x["status"] in FAULTS}
+             | {k for k in evidence if k[0] == stage})
+    for k in sorted(slots):
+        x = rows.get(k)
+        f = evidence.get(k)
+        shown = x["status"] if x else "no row"
+        if f:
+            detail = f"results.csv: {shown}; evidence faults/{f['name']}"
+            if read_evidence(f["path"], payload) is None:
+                detail += " (incomplete, or it does not match the instances)"
+            if x is None or x["status"] not in FAULTS:
+                detail += "; the CSV row does not show the fault"
+            add(f"fault:{slot_id(*k)}", f["sha256"], detail)
+        else:
+            add(f"fault:{slot_id(*k)}", None, f"results.csv: {shown}; no evidence file")
     for x, why in bad:
         p = x.get("pair")
-        if p == stage:
-            out.append(f"untrusted row ({why})")
-        elif p not in PAIRS:
-            out.append(f"untrusted row that belongs to no stage ({why})")
-    return out
+        if p == stage or p not in PAIRS:
+            h = row_sha(x)
+            add(f"row:{h[:16]}", h, f"untrusted row ({why})" + ("" if p == stage else "; it belongs to no stage"))
+    return [out[k] for k in sorted(out)]
+
+
+def disposition(stage, probs, committed):
+    """T15-R01. Returns (state, messages): 'clear' (no faults), 'none' or 'invalid' (faults not disposed of),
+    'confined' (every fault confined to its run) or 'shared' (a fault in the encoding, the verifier or the script).
+    `committed`: the disposition and its write-up must also be committed and unchanged (formal runs)."""
+    if not probs:
+        return "clear", []
+    path = os.path.join(OUT, f"investigation_{stage}.json")
+    if not os.path.exists(path):
+        return "none", [f"{os.path.basename(path)} does not exist"]
+    try:
+        d = json.load(open(path))
+        assert isinstance(d, dict)
+    except (OSError, ValueError, AssertionError):
+        return "invalid", [f"{os.path.basename(path)} is not a JSON object"]
+    msgs = []
+    if d.get("stage") != stage:
+        msgs.append(f"stage is {d.get('stage')!r}, not {stage!r}")
+    w = d.get("writeup")
+    wpath = os.path.join(OUT, w) if isinstance(w, str) and w and os.sep not in w and w not in (".", "..") else None
+    if wpath is None or not os.path.isfile(wpath):
+        msgs.append("writeup must name an existing file in the output folder")
+        wpath = None
+    elif not open(wpath, errors="replace").read().strip():
+        msgs.append(f"the write-up {w} is empty")
+    elif d.get("writeup_sha256") != sha256_file(wpath):
+        msgs.append(f"writeup_sha256 differs from the sha256 of {w}")
+    want = {p["id"]: p["sha256"] for p in probs}
+    got = {}
+    items = d.get("items")
+    if not isinstance(items, list) or not items:
+        msgs.append("items must list every fault")
+        items = []
+    for it in items:
+        if not isinstance(it, dict) or not isinstance(it.get("id"), str):
+            msgs.append("an item without an id")
+            continue
+        pid = it["id"]
+        if pid in got:
+            msgs.append(f"{pid} is listed twice")
+        got[pid] = it
+        if pid not in want:
+            msgs.append(f"{pid} is not a current fault of this stage")
+            continue
+        if it.get("sha256") != want[pid]:
+            msgs.append(f"{pid}: sha256 differs from the current evidence ({want[pid]})")
+        if it.get("conclusion") not in CONCLUSIONS:
+            msgs.append(f"{pid}: conclusion must be one of {', '.join(CONCLUSIONS)}")
+        if not isinstance(it.get("finding"), str) or not it["finding"].strip():
+            msgs.append(f"{pid}: finding is missing")
+    msgs += [f"{pid} is not covered" for pid in want if pid not in got]
+    if committed and not msgs:
+        why = uncommitted([os.path.relpath(path, ROOT), os.path.relpath(wpath, ROOT)])
+        if why:
+            msgs.append(why)
+    if msgs:
+        return "invalid", msgs
+    if any(got[pid]["conclusion"] == "shared_fault" for pid in want):
+        return "shared", [f"{pid}: {got[pid]['finding'].strip()}" for pid in want
+                          if got[pid]["conclusion"] == "shared_fault"]
+    return "confined", []
+
+
+def fault_lines(probs):
+    return [f"{p['id']}  sha256 {p['sha256'] or '(none)'}  {p['detail']}" for p in probs]
 
 
 def run(stage):
     check_out("run")
     if stage not in PAIRS:
         sys.exit(f"stage must be one of {sorted(PAIRS)}")
+    if not SMOKE and WORKERS != FORMAL_WORKERS:
+        sys.exit(f"a formal run uses exactly {FORMAL_WORKERS} workers, not {WORKERS}; nothing was done")
     manifest = None
     if not SMOKE:
         manifest = check_manifest(strict=True)
-        require_committed(FROZEN + [os.path.relpath(p, ROOT) for p in
-                                    (MANIFEST, os.path.join(OUT, "instances.json"),
-                                     os.path.join(OUT, "instances.sha256"))], "a formal run")
+        require_committed(formal_paths(), "a formal run")
     take_lock(f"run {stage}")
     payload, inst_digest = verify_instances()
+    if not SMOKE:
+        why = prerun_problems(inst_digest)
+        if why:
+            sys.exit("; ".join(why) + "; nothing was done")
     if os.path.exists(os.path.join(OUT, "STOP")):
         sys.exit("STOP exists; remove it to run")
     os.makedirs(os.path.join(OUT, "running"), exist_ok=True)
     result_path = os.path.join(OUT, "results.csv")
     repair_truncated(result_path)
 
-    # Stage 2 starts only after Stage 1 has finished: every Stage 1 run recorded, none still running, and no fault
-    # or untrusted row left uninvestigated (it might lie in the shared encoding or verifier).
+    # Stage 2 starts only after Stage 1 has finished: every Stage 1 run recorded, none still running, and every fault
+    # or untrusted row disposed of as confined to its run (T15-R01; a fault might lie in the shared encoding or
+    # verifier).
     if stage == "288":
         missing = stage_slots("216") - recorded_slots(result_path)
         left = [m for m in os.listdir(os.path.join(OUT, "running")) if m.startswith("216_")]
@@ -967,19 +1231,35 @@ def run(stage):
             sys.exit(f"Stage 1 not finished ({len(missing)} runs unrecorded, {len(left)} markers); "
                      f"run 216 first")
         bad = []
-        problems = stage_problems("216", read_rows(result_path, bad), bad)
-        if problems and not os.path.exists(os.path.join(OUT, "investigation_216.md")):
-            sys.exit("Stage 1 has faults or untrusted rows; investigate them and write investigation_216.md "
-                     "in the output folder before Stage 2:\n  " + "\n  ".join(problems))
+        probs = problems("216", read_rows(result_path, bad), bad, payload)
+        state, msgs = disposition("216", probs, committed=not SMOKE)
+        if state == "shared":
+            sys.exit("The Stage 1 investigation found a shared fault (encoding, verifier or script), so Stage 2 never "
+                     "starts; a corrected test needs fresh registration:\n  " + "\n  ".join(msgs))
+        if state in ("none", "invalid"):
+            sys.exit("Stage 1 has faults or untrusted rows that are not disposed of; Stage 2 waits for "
+                     "investigation_216.json (protocol, \"Faults\"):\n  " + "\n  ".join(fault_lines(probs))
+                     + "\nDisposition: " + "; ".join(msgs))
 
-    # This stage's own start window and configuration, fixed at its first run; every resume must match it.
+    # This stage's own start window and configuration, fixed at its first run; every resume must match it. The start
+    # record is made only for a stage that has left no trace yet, so a lost record never opens a new window (T15-R03).
     config = {"workers": WORKERS, "budget": BUDGET, "runs": RUNS[stage], "solvers": SOLVERS[stage],
               "smoke_test": SMOKE, "instances_sha256": inst_digest}
     started_path = os.path.join(OUT, f"started_{stage}.json")
     if not os.path.exists(started_path):
-        with open(started_path, "w") as f:
-            json.dump({"start": time.time(), **config}, f)
-    stage_info = json.load(open(started_path))
+        traces = ([k for k in recorded_slots(result_path) if k[0] == stage]
+                  + [m for m in os.listdir(os.path.join(OUT, "running")) if m.startswith(stage + "_")]
+                  + [f["name"] for f in fault_files() if f["slot"] and f["slot"][0] == stage])
+        if traces:
+            sys.exit(f"stage {stage} has rows, markers or fault evidence but no start record "
+                     f"(started_{stage}.json); a new one would open a new 120-hour window, so nothing was done. "
+                     f"Restore the record from a backup, or treat it as a fault of the run.")
+        write_json_atomic(started_path, {"start": time.time(), **config})
+    try:
+        stage_info = json.load(open(started_path))
+        float(stage_info["start"])
+    except (OSError, ValueError, KeyError, TypeError):
+        sys.exit(f"started_{stage}.json is unreadable; nothing was done")
     changed = [f"{k}: {stage_info.get(k)!r} at the first run, now {v!r}" for k, v in config.items()
                if stage_info.get(k) != v]
     if changed:
@@ -1000,10 +1280,22 @@ def run(stage):
             print(f"marker {m}: row already recorded, marker removed", flush=True)
             continue
         t0, started = open(os.path.join(OUT, "running", m)).read().split("\n")[:2]
-        record(result_path, {"pair": p_, "geometry": geom, "solver": solver_name, "run": int(run_id),
-                             "budget": BUDGET, "workers": WORKERS, **EMPTY, "status": "interrupted",
-                             "started": started, "clock": time.strftime("%Y-%m-%d %H:%M:%S"),
-                             "_marker": os.path.join(OUT, "running", m)})
+        row = {"pair": p_, "geometry": geom, "solver": solver_name, "run": int(run_id), "budget": BUDGET,
+               "workers": WORKERS, **EMPTY, "status": "interrupted", "started": started,
+               "clock": time.strftime("%Y-%m-%d %H:%M:%S"), "_marker": os.path.join(OUT, "running", m)}
+        # T15-R02: a worker that found a fault wrote its evidence before the parent could record the row. The slot is
+        # then recorded with the fault, never as an ordinary interruption; the evidence file stays a fault either way.
+        ev_path = os.path.join(OUT, "faults", m[:-len(".start")] + ".json")
+        found = read_evidence(ev_path, payload) if os.path.exists(ev_path) else None
+        if found and found[1] == (p_, geom, solver_name, int(run_id)):
+            ev = found[0]
+            row.update({"status": ev["status"], "conflicts": ev["conflicts"],
+                        "verified": "0" if ev["status"] == "invalid" else "", **ev["cnf"]})
+            print(f"marker {m}: recorded as {ev['status']} from its fault evidence", flush=True)
+        elif os.path.exists(ev_path):
+            print(f"marker {m}: its fault evidence is incomplete; recorded as interrupted, and the evidence file "
+                  f"still counts as a fault", flush=True)
+        record(result_path, row)
 
     prov = provenance(manifest)
     prov["instances_sha256"] = inst_digest
@@ -1093,11 +1385,12 @@ def sign_p(k, n):
     return min(1.0, 2 * sum(math.comb(n, i) for i in range(t, n + 1)) / 2 ** n)
 
 
-def classify(few, more, untrusted):
+def classify(few, more, flagged):
     """One pair, one solver. Returns (class, detail); class is 'more' (the more-open shape cost more: the
-    prediction), 'fewer' (the opposite), 'fault' or 'unresolved'. `few` and `more` are rows or None."""
-    if untrusted:
-        return "fault", "untrusted row"
+    prediction), 'fewer' (the opposite), 'fault' or 'unresolved'. `few` and `more` are rows or None; `flagged`: a
+    run of the pair has an untrusted row or fault evidence."""
+    if flagged:
+        return "fault", "fault evidence or untrusted row"
     if few is None or more is None:
         return "unresolved", "run missing"
     sf, sm = few["status"], more["status"]
@@ -1141,37 +1434,40 @@ def fmt_count(x):
 
 def report():
     check_out("report")
-    check_manifest(strict=False)
-    payload, _ = verify_instances()
+    payload, inst_digest = verify_instances()
     instances = payload["pairs"]
+    # T15-R04: verdicts only in an official report; anything else is a diagnostic reading.
+    why_not = official_problems(inst_digest)
+    official = not why_not
     path = os.path.join(OUT, "results.csv")
     bad = []
     data = read_rows(path, bad)
-    print("\nTEST 15 - OPEN AXES AT FIXED VOLUME, REPORT" + (" (SMOKE TEST, NOT DATA)" if SMOKE else ""))
+    print("\nTEST 15 - OPEN AXES AT FIXED VOLUME, " + ("OFFICIAL REPORT" if official else
+          "UNVERIFIED DIAGNOSTIC REPORT, NOT A VERDICT" + (" (SMOKE TEST, NOT DATA)" if SMOKE else "")))
+    if not official:
+        print("  Not official because: " + "; ".join(why_not))
     print("No scaling-law fit, exponential/polynomial verdict or complexity verdict is calculated.")
-    # T15-S02: an untrusted row withholds its stage's verdict, or every verdict if it belongs to no stage.
-    withheld_all = False
     for x, why in bad:
         print(f"  UNTRUSTED ROW ({why}): " + ",".join(str(x.get(k, "")) for k in FIELDS[:6]))
-        if x.get("pair") not in PAIRS:
-            withheld_all = True
-    if withheld_all:
-        print("  REPORT WITHHELD: an untrusted row cannot be assigned to a stage, so no stage's verdict is issued "
-              "until it has been investigated.")
+    stray = [f for f in fault_files() if f["kind"] == "unexpected" or not planned(f["slot"])]
+    if any(x.get("pair") not in PAIRS for x, _ in bad) or stray:
+        print("  REPORT WITHHELD: an untrusted row or a fault file belongs to no stage, so no stage's verdict is "
+              "issued until it has been investigated and disposed of in every stage.")
     bad_slots = set()
     for x, _ in bad:
         try:
             bad_slots.add(slot(x))
         except (KeyError, TypeError, ValueError):
             pass
-    fault_files = sorted(os.listdir(os.path.join(OUT, "faults"))) if os.path.isdir(os.path.join(OUT, "faults")) else []
 
     for pair, shapes in PAIRS.items():
-        planned = RUNS[pair]
+        planned_n = RUNS[pair]
         few_L, more_L = shapes
         left, right = name(few_L), name(more_L)
+        probs = problems(pair, data, bad, payload)
+        flagged = bad_slots | {parse_slot_id(p["id"][len("fault:"):]) for p in probs if p["id"].startswith("fault:")}
         print(f"\nStage {STAGE_NO[pair]} ({pair} cells): {left} (m = {open_axes(few_L)}) versus {right} "
-              f"(m = {open_axes(more_L)}); {planned} paired starting configurations")
+              f"(m = {open_axes(more_L)}); {planned_n} paired starting configurations")
         for L in shapes:
             i = shape_info(L)
             print(f"  {name(L)}: aspect ratio {i['aspect_ratio']:.3f}; drive-plane sides "
@@ -1180,20 +1476,20 @@ def report():
         for solver_name in SOLVERS[pair]:
             print(f"  Solver: {solver_name}")
             for L in shapes:
-                s = summarize_geometry(data, pair, L, solver_name, planned, bad)
-                lo, hi = s["median"], s["median_hi"]
+                s_ = summarize_geometry(data, pair, L, solver_name, planned_n, bad)
+                lo, hi = s_["median"], s_["median_hi"]
                 med_text = (
                     "not yet available" if lo is None
-                    else f"{lo:,.0f} (exact)" if not s["median_censored"]
+                    else f"{lo:,.0f} (exact)" if not s_["median_censored"]
                     else f">= {lo:,.0f} (lower bound)" if hi == math.inf
                     else f"between {lo:,.0f} and {hi:,.0f}"
                 )
                 print(
-                    f"    {name(L)}: {s['completed']}/{planned} verified; "
-                    f"median conflicts {med_text}; {s['formula']}"
-                    + (f"; {s['unknown']} unknown (interrupted or not started)" if s["unknown"] else "")
-                    + (f"; {s['faults']} FAULT(S)" if s["faults"] else "")
-                    + (f"; {s['bad']} untrusted row(s), median withheld" if s["bad"] else "")
+                    f"    {name(L)}: {s_['completed']}/{planned_n} verified; "
+                    f"median conflicts {med_text}; {s_['formula']}"
+                    + (f"; {s_['unknown']} unknown (interrupted or not started)" if s_["unknown"] else "")
+                    + (f"; {s_['faults']} FAULT(S)" if s_["faults"] else "")
+                    + (f"; {s_['bad']} untrusted row(s), median withheld" if s_["bad"] else "")
                 )
 
             # Per pair: class, counts, ratio (exact counts only), target densities.
@@ -1202,14 +1498,13 @@ def report():
             tally = {"more": 0, "fewer": 0, "fault": 0, "unresolved": 0}
             ratios = []
             print(f"    pair  {left:>24}  {right:>24}  ratio {left}/{right}  target density  class")
-            for r in range(planned):
+            for r in range(planned_n):
                 f_, m_ = get(left, r), get(right, r)
-                untrusted = ((pair, left, solver_name, r) in bad_slots
-                             or (pair, right, solver_name, r) in bad_slots)
-                cls, detail = classify(f_, m_, untrusted)
+                is_flagged = ((pair, left, solver_name, r) in flagged or (pair, right, solver_name, r) in flagged)
+                cls, detail = classify(f_, m_, is_flagged)
                 tally[cls] += 1
                 ratio = ""
-                if (f_ and m_ and f_["status"] == "found" and m_["status"] == "found"
+                if (not is_flagged and f_ and m_ and f_["status"] == "found" and m_["status"] == "found"
                         and int(m_["conflicts"]) > 0):
                     ratio_v = int(f_["conflicts"]) / int(m_["conflicts"])
                     ratios.append(ratio_v)
@@ -1225,15 +1520,16 @@ def report():
             verdict, p = direction_verdict(tally["more"], tally["fewer"])
             # Conservative sensitivity: every pair that is not decisive counted against the direction the decisive
             # pairs favour, over all planned pairs. Reported alongside; never changes the verdict.
-            others = planned - n_dec
+            others = planned_n - n_dec
             if tally["more"] >= tally["fewer"]:
-                sens_p = sign_p(tally["more"], planned)
-                sens_ok = sens_p < ALPHA and tally["more"] > planned - tally["more"]
-                sens_text = f"{tally['more']} of {planned}, the remaining {others} counted against the prediction"
+                sens_p = sign_p(tally["more"], planned_n)
+                sens_ok = sens_p < ALPHA and tally["more"] > planned_n - tally["more"]
+                sens_text = f"{tally['more']} of {planned_n}, the remaining {others} counted against the prediction"
             else:
-                sens_p = sign_p(tally["fewer"], planned)
-                sens_ok = sens_p < ALPHA and tally["fewer"] > planned - tally["fewer"]
-                sens_text = f"{tally['fewer']} of {planned} against the prediction, the remaining {others} counted for it"
+                sens_p = sign_p(tally["fewer"], planned_n)
+                sens_ok = sens_p < ALPHA and tally["fewer"] > planned_n - tally["fewer"]
+                sens_text = (f"{tally['fewer']} of {planned_n} against the prediction, the remaining {others} "
+                             f"counted for it")
             print(f"    decisive pairs {n_dec} ({tally['more']} as predicted, {tally['fewer']} against); "
                   f"unresolved {tally['unresolved']}; faults {tally['fault']}")
             print(f"    two-sided sign test on decisive pairs: p = {p:.7g} -> {verdict}")
@@ -1244,7 +1540,6 @@ def report():
                       f"({len(ratios)} pairs; below 1 means the more-open shape cost more)")
             results[solver_name] = (verdict, tally)
 
-        problems = stage_problems(pair, data, bad)
         verdicts = [v for v, _ in results.values()]
         recorded = {(x["pair"], x["geometry"], x["solver"], int(x["run"])) for x in data} | bad_slots
         unrecorded = len(stage_slots(pair) - recorded)
@@ -1254,22 +1549,32 @@ def report():
             stage_v = "REVERSED"
         else:
             stage_v = "UNDECIDED"
-        evid = [f for f in fault_files if f.startswith(pair + "_")]
-        if evid:
-            print(f"  fault evidence: " + ", ".join(f"faults/{f}" for f in evid))
-        if unrecorded == len(stage_slots(pair)) and not problems:
-            print(f"  STAGE {STAGE_NO[pair]}: not yet run")
-        elif problems:
-            print(f"  STAGE {STAGE_NO[pair]} VERDICT WITHHELD: {len(problems)} fault(s) or untrusted row(s): "
-                  + "; ".join(problems) + ". Investigate before any verdict is issued (protocol, \"Faults\"). "
-                  f"Under the registered rule, with faulty pairs unresolved, it would read {stage_v}; not to be "
-                  f"issued until the investigation is written up.")
+        n = STAGE_NO[pair]
+        state, msgs = disposition(pair, probs, committed=official)
+        if probs:
+            print(f"  Faults and untrusted rows of this stage (a disposition names each by id and sha256):")
+            for line in fault_lines(probs):
+                print(f"    {line}")
+            print(f"  Disposition: {state}" + (": " + "; ".join(msgs) if msgs else ""))
+        rule = "both solvers" if len(SOLVERS[pair]) > 1 else "CaDiCaL"
+        head = f"STAGE {n} VERDICT" if official else f"STAGE {n} READING, NOT A VERDICT"
+        if unrecorded == len(stage_slots(pair)) and not probs:
+            print(f"  STAGE {n}: not yet run")
+        elif state == "shared":
+            print(f"  STAGE {n}: NO VERDICT. The investigation found a shared fault (encoding, verifier or script); "
+                  f"a corrected test needs fresh registration.")
+        elif state in ("none", "invalid"):
+            print(f"  STAGE {n} {'VERDICT ' if official else ''}WITHHELD: {len(probs)} fault(s) or untrusted row(s) not "
+                  f"disposed of. Investigate before any verdict is issued (protocol, \"Faults\"). Under the "
+                  f"registered rule, with faulty pairs unresolved, it would read {stage_v}; not to be issued until "
+                  f"the disposition is complete.")
         elif unrecorded:
-            print(f"  STAGE {STAGE_NO[pair]}: {unrecorded} run(s) not yet recorded; no verdict until every planned "
+            print(f"  STAGE {n}: {unrecorded} run(s) not yet recorded; no verdict until every planned "
                   f"run has a row (so far, under the registered rule, it would read {stage_v})")
         else:
-            rule = "both solvers" if len(SOLVERS[pair]) > 1 else "CaDiCaL"
-            print(f"  STAGE {STAGE_NO[pair]} VERDICT ({rule}, p < {ALPHA}): {stage_v}")
+            note = (f"; {len(probs)} fault(s) confined to their runs, those pairs unresolved "
+                    f"(investigation_{pair}.json)" if state == "confined" else "")
+            print(f"  {head} ({rule}, p < {ALPHA}{note}): {stage_v}")
         print("  CONFIRMED means the more-open shape cost more for these solvers, sizes and instances only.")
         print("  UNDECIDED does not rule out an open-axis effect: with nine pairs the power is limited.")
 

@@ -1,18 +1,24 @@
 #!/bin/bash
-# Test 15 smoke checks: NOT experimental data. Every check uses its own folder under the smoke folder, never
-# experiments/ea_test15/. Each check prints PASS or FAIL; the script exits with the number of failures.
+# Test 15 smoke checks: NOT experimental data. Every check uses its own folder under the smoke folder, or a scratch
+# git repository in a temporary folder; none touches experiments/ea_test15/. Each check prints PASS or FAIL; the
+# script exits with the number of failures. The log begins with the commit, the file hashes and the versions tested.
 #   0. modes and folders: bad T15_SMOKE values, a smoke test without its own folder or inside the formal folder,
-#      a formal draw outside the formal folder, a smoke budget in formal mode: all refused
+#      a formal draw outside the formal folder, a formal run without 8 workers, a smoke budget in formal mode
 #   1. resources: stages 216 and 288 at 8 workers with a tiny budget; peak memory and time; every slot once
 #   2. instances: a changed target, then a changed target with every hash recomputed: run and report refuse
-#   3. untrusted rows: one in Stage 2, one in Stage 1, one that belongs to no stage: the verdicts are withheld
-#   4. resume with another configuration (workers, budget): refused
-#   5. Stage 2 gate: a Stage 1 fault stops Stage 2 until investigation_216.md exists
+#   3. untrusted rows: one in Stage 2, one in Stage 1, one that belongs to no stage: the readings are withheld
+#   4. resume with another configuration (workers, budget), or without the stage's start record: refused
+#   5. Stage 2 gate, fault row without evidence: refused until a complete disposition confines the fault
 #   6. STOP and the lock: a second run and a draw while a run is active are refused; STOP ends Glucose with its
 #      count; nothing new starts
 #   7. kill and resume, one budget throughout: the parent killed while workers solve; a new run refuses while
 #      they live; after they are ended it records them as interrupted, keeps every earlier row, finishes every
 #      slot once and leaves no marker; a marker for a recorded slot is removed, not recorded twice
+#   8. a parent crash after a worker wrote fault evidence: the slot is recorded as the fault, not as interrupted;
+#      the reading is withheld; Stage 2 is refused for no disposition, an empty one, a wrong evidence hash, an empty
+#      write-up and a shared fault, and runs after a complete disposition confining the fault
+#   9. the formal path, in a scratch git repository: each step refuses until the one before it is committed; an
+#      official report needs the manifest, the pre-run record and the commits to match, else it is diagnostic
 # Usage, from the repository root:  bash experiments/ea_test15_smoke.sh   (about 6 minutes)
 set -u
 cd "$(dirname "$0")/.."
@@ -28,15 +34,29 @@ refused() { local d=$1 want=$2; shift 2; local out; out=$("$@" 2>&1); local rc=$
             if [ $rc -ne 0 ] && echo "$out" | grep -q -- "$want"; then pass "$d"; else fail "$d (exit $rc)"; fi; }
 check()   { local d=$1; shift; local out; out=$(python3 -I "$S/check.py" "$@" 2>&1); local rc=$?
             echo "$out" >>"$LOG"; if [ $rc -eq 0 ]; then pass "$d${out:+: $out}"; else fail "$d: $out"; fi; }
+# report_expect "description" DIR "regex that must not appear" "regex that must appear" ...
+# The report must exit 0, be marked as a diagnostic report and show both stages.
+report_expect() {
+  local d=$1 dir=$2 exc=$3; shift 3; local out; out=$(T15_OUT="$dir" python3 $T report 2>&1); local rc=$?
+  echo "$out" >>"$LOG"; local why=""
+  [ $rc -eq 0 ] || why="exit $rc"
+  echo "$out" | grep -q "UNVERIFIED DIAGNOSTIC REPORT" || why="$why; not marked diagnostic"
+  echo "$out" | grep -q "^Stage 1 (216 cells)" && echo "$out" | grep -q "^Stage 2 (288 cells)" || why="$why; a stage missing"
+  for inc in "$@"; do echo "$out" | grep -qE -- "$inc" || why="$why; no '$inc'"; done
+  [ -n "$exc" ] && echo "$out" | grep -qE -- "$exc" && why="$why; shows '$exc'"
+  if [ -z "$why" ]; then pass "$d"; else fail "$d ($why)"; fi
+}
 
 cat >"$S/check.py" <<'PY'
-import csv, glob, hashlib, json, os, sys
+import csv, glob, hashlib, json, os, re, subprocess, sys
 cmd, d = sys.argv[1], sys.argv[2]
 def rows():
     p = os.path.join(d, "results.csv")
     return list(csv.DictReader(open(p))) if os.path.exists(p) else []
 def die(msg):
     print(msg); sys.exit(1)
+def sha(p):
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
 if cmd == "final":                       # final DIR N: N rows, one per slot, no marker left
     n = int(sys.argv[3]); r = rows()
     slots = [(x["pair"], x["geometry"], x["solver"], x["run"]) for x in r]
@@ -68,25 +88,75 @@ elif cmd == "tamper":                    # tamper DIR MODE: change one target; M
         one["target_density"][g] = t.count("1") / len(t)
     json.dump(inst, open(p, "w"), indent=2)
     if sys.argv[3] == "rehash":
-        h = hashlib.sha256(open(p, "rb").read()).hexdigest()
-        open(os.path.join(d, "instances.sha256"), "w").write(f"{h}  instances.json\n")
+        open(os.path.join(d, "instances.sha256"), "w").write(f"{sha(p)}  instances.json\n")
 elif cmd == "addrow":                    # addrow DIR PAIR GEOMETRY SOLVER RUN: append a well-formed found row
     r = rows(); x = dict(r[0])
     x.update(pair=sys.argv[3], geometry=sys.argv[4], solver=sys.argv[5], run=sys.argv[6])
     with open(os.path.join(d, "results.csv"), "a", newline="") as f:
         csv.DictWriter(f, fieldnames=list(r[0])).writerow(x)
-elif cmd == "fault":                     # fault DIR: turn the first Stage 1 row into an UNSAT fault
+elif cmd == "fault":                     # fault DIR: turn the first Stage 1 row into an UNSAT fault (no evidence)
     r = rows(); i = next(i for i, x in enumerate(r) if x["pair"] == "216")
-    r[i].update(status="unsat", conflicts="", solve_seconds="", verified="")
+    r[i].update(status="unsat", solve_seconds="", verified="")
     with open(os.path.join(d, "results.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r)
 elif cmd == "stage":                     # stage DIR PAIR: keep only that stage's rows
     r = [x for x in rows() if x["pair"] == sys.argv[3]]
     with open(os.path.join(d, "results.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r)
+elif cmd == "evidence":                  # evidence DIR: plant fault evidence for the first left-over marker, as a
+    m = sorted(glob.glob(os.path.join(d, "running", "*.start")))[0]   # worker does before its parent records the row
+    sid = os.path.basename(m)[:-len(".start")]; pair, geom, solver, run = sid.split("_")
+    inst = json.load(open(os.path.join(d, "instances.json")))["pairs"][pair][run]
+    tgt = inst["targets"][geom]
+    ev = {"slot": {"pair": pair, "geometry": geom, "solver": solver, "run": int(run)}, "status": "invalid",
+          "unsat_by": None, "predecessor": inst["start"],
+          "forward_image": ("0" if tgt[0] == "1" else "1") + tgt[1:], "conflicts": 1234, "budget": 0,
+          "solver": solver, "start": inst["start"], "target": tgt,
+          "cnf": {"variables": 1, "encoding_clauses": 1, "target_clauses": 1, "total_clauses": 2},
+          "provenance": {"note": "planted by the smoke script"}, "started": "", "clock": ""}
+    os.makedirs(os.path.join(d, "faults"), exist_ok=True)
+    json.dump(ev, open(os.path.join(d, "faults", sid + ".json"), "w"), indent=2)
+    print(sid)
+elif cmd == "dispose":                   # dispose DIR STAGE MODE SCRIPT: write investigation_<STAGE>.json from the
+    stage, mode, script = sys.argv[3:6]   # ids and hashes that the report prints
+    out = subprocess.run([sys.executable, script, "report"], capture_output=True, text=True,
+                         env={**os.environ, "T15_OUT": d}).stdout
+    items, cur = [], None
+    for line in out.splitlines():
+        h = re.match(r"^Stage \d \((\d+) cells\)", line)
+        if h:
+            cur = h.group(1)
+        f = re.match(r"^    ((?:fault|file|row):\S+)  sha256 (\S+)  ", line)
+        if f and cur == stage:
+            items.append({"id": f.group(1), "sha256": None if f.group(2) == "(none)" else f.group(2),
+                          "conclusion": "shared_fault" if mode == "shared" else "confined_to_run",
+                          "finding": "smoke test: fault planted by the smoke script"})
+    if mode == "wronghash":
+        for it in items:
+            it["sha256"] = "0" * 64
+    w = os.path.join(d, f"investigation_{stage}.md")
+    open(w, "w").write("" if mode == "emptywriteup" else "Smoke test: the fault was planted by the smoke script.\n")
+    json.dump({"stage": stage, "writeup": os.path.basename(w), "writeup_sha256": sha(w), "items": items},
+              open(os.path.join(d, f"investigation_{stage}.json"), "w"), indent=2)
+    print(f"{len(items)} item(s), {mode}")
+elif cmd == "skew":                      # skew MANIFEST: change a recorded version in the manifest
+    m = json.load(open(d)); m["versions"]["numpy"] = "0.0.0"; json.dump(m, open(d, "w"), indent=2)
 PY
 
-say "Test 15 smoke checks, $(date '+%Y-%m-%d %H:%M:%S'), $(uname -sm), $(python3 --version 2>&1). Not experimental data."
+say "Test 15 smoke checks, $(date '+%Y-%m-%d %H:%M:%S'), $(uname -sm). Not experimental data."
+python3 - "$T" >>"$LOG" 2>&1 <<'PY'
+import hashlib, platform, subprocess, sys
+import numpy, pysat
+files = ["experiments/ea_test15.py", "experiments/ea_test15_protocol.md", "experiments/ea_test15_smoke.sh",
+         "experiments/escalation/ea_core.py", "jitter.py"]
+g = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+print("commit:", g("rev-parse", "HEAD") or "unknown",
+      "| changed since the commit:", g("status", "--porcelain", "--", *files) or "none")
+for f in files:
+    print(f"sha256 {hashlib.sha256(open(f, 'rb').read()).hexdigest()}  {f}")
+print(f"python {platform.python_version()} | numpy {numpy.__version__} | python-sat {pysat.__version__}")
+PY
+tail -7 "$LOG"
 export T15_WORKERS=8
 
 say ""; say "== 0. modes and folders =="
@@ -96,6 +166,7 @@ refused "smoke test without its own T15_OUT refused" "needs its own T15_OUT" env
 refused "smoke test in the formal folder refused" "overlaps the formal folder" env T15_SMOKE=1 T15_OUT=experiments/ea_test15 python3 $T draw
 refused "smoke test in a folder holding the formal one refused" "overlaps the formal folder" env T15_SMOKE=1 T15_OUT=experiments python3 $T draw
 refused "formal draw outside the formal folder refused" "uses only" env -u T15_SMOKE T15_OUT="$S/formal" python3 $T draw
+refused "formal run with 2 workers refused" "exactly 8 workers" env -u T15_SMOKE -u T15_OUT T15_WORKERS=2 python3 $T run 216
 refused "smoke budget in formal mode refused" "smoke tests only" env -u T15_SMOKE T15_SMOKE_BUDGET=5 python3 $T report
 [ ! -e experiments/ea_test15 ] && pass "formal folder untouched" || say "note: experiments/ea_test15 exists (from a formal draw)"
 
@@ -108,11 +179,11 @@ elif [ -x /usr/bin/time ]; then TIMEV=(/usr/bin/time -v); else TIMEV=(); fi
 T0=$(date +%s)
 ok "run 216" "${TIMEV[@]}" python3 $T run 216
 ok "run 288" "${TIMEV[@]}" python3 $T run 288
-say "both stages took $(( $(date +%s) - T0 )) s; peak memory of the parent (each worker's is similar):"
+say "both stages took $(( $(date +%s) - T0 )) s; maximum resident set size reported by time (the run, not the sum over workers):"
 grep -iE "maximum resident" "$LOG" | tail -2 | tee -a "$LOG" >/dev/null
 check "every slot once" final "$R" 12
-python3 $T report >"$S/report_resources.txt" 2>&1
-grep -q "UNTRUSTED\|WITHHELD" "$S/report_resources.txt" && fail "report has untrusted rows" || pass "report: every row trusted"
+report_expect "report: both stages read, every row trusted" "$R" "UNTRUSTED|WITHHELD" \
+  "STAGE 1 READING, NOT A VERDICT" "STAGE 2 READING, NOT A VERDICT"
 
 say ""; say "== 2. instances =="
 for mode in plain rehash; do
@@ -124,26 +195,28 @@ for mode in plain rehash; do
 done
 
 say ""; say "== 3. untrusted rows =="
-for c in "288 3x3x4x8 glucose4 0|STAGE 2 VERDICT WITHHELD" "216 3x3x3x9 cadical153 0|STAGE 1 VERDICT WITHHELD" \
+for c in "288 3x3x4x8 glucose4 0|STAGE 2 WITHHELD" "216 3x3x3x9 cadical153 0|STAGE 1 WITHHELD" \
          "999 3x3x3x8 cadical153 0|REPORT WITHHELD"; do
   X="$S/untrusted_$(echo "$c" | cut -d' ' -f1-3 | tr ' ' _)"; cp -R "$R" "$X"; rm -f "$X/run.lock" "$X/workers.lock"
   python3 -I "$S/check.py" addrow "$X" ${c%%|*}
-  out=$(T15_OUT="$X" python3 $T report 2>&1); echo "$out" >>"$LOG"
-  echo "$out" | grep -q "${c##*|}" && pass "row '${c%%|*}': ${c##*|}" || fail "row '${c%%|*}': not withheld"
+  report_expect "row '${c%%|*}': ${c##*|}" "$X" "" "${c##*|}" "UNTRUSTED ROW"
 done
 
-say ""; say "== 4. resume with another configuration =="
+say ""; say "== 4. resume with another configuration, or without its start record =="
 refused "other worker count refused" "workers" env T15_WORKERS=2 python3 $T run 216
 refused "other budget refused" "conflict_budget" env T15_SMOKE_BUDGET=30000 python3 $T run 216
+X="$S/nostart"; cp -R "$R" "$X"; rm -f "$X/run.lock" "$X/workers.lock" "$X/started_216.json"
+refused "resume without the stage's start record refused" "no start record" env T15_OUT="$X" python3 $T run 216
+[ ! -e "$X/started_216.json" ] && pass "no new start record made" || fail "a new start record was made"
 
-say ""; say "== 5. Stage 2 gate =="
+say ""; say "== 5. Stage 2 gate, a fault row without evidence =="
 X="$S/gate"; mkdir -p "$X"; cp "$R"/instances.json "$R"/instances.sha256 "$R"/started_216.json "$R"/results.csv "$X"/
 python3 -I "$S/check.py" stage "$X" 216; python3 -I "$S/check.py" fault "$X"
-refused "Stage 2 refused after a Stage 1 fault" "investigation_216.md" env T15_OUT="$X" python3 $T run 288
-echo "smoke test: fault planted by the smoke script" >"$X/investigation_216.md"
-ok "Stage 2 runs once investigation_216.md exists" env T15_OUT="$X" python3 $T run 288
-out=$(T15_OUT="$X" python3 $T report 2>&1); echo "$out" >>"$LOG"
-echo "$out" | grep -q "STAGE 1 VERDICT WITHHELD" && pass "Stage 1 verdict still withheld" || fail "Stage 1 verdict not withheld"
+refused "Stage 2 refused after a Stage 1 fault" "not disposed of" env T15_OUT="$X" python3 $T run 288
+check "disposition written from the report" dispose "$X" 216 confined "$T"
+ok "Stage 2 runs once a complete disposition confines the fault" env T15_OUT="$X" python3 $T run 288
+report_expect "Stage 1 read with the fault's pair unresolved" "$X" "WITHHELD" "STAGE 1 READING.*confined to their runs" \
+  "FAULT \(fault evidence or untrusted row\)"
 
 say ""; say "== 6. STOP and the lock (budget 50 M, 2 workers) =="
 X="$S/stop"; export T15_OUT="$X" T15_WORKERS=2 T15_SMOKE_BUDGET=50000000
@@ -175,12 +248,73 @@ ok "resume with the same budget" python3 $T run 216
 check "the killed runs recorded as interrupted" count "$X" interrupted "$M" "$M"
 check "earlier rows kept" kept "$X" "$S/kill_rows.json"
 check "every slot once" final "$X" 8
-python3 $T report >"$S/report_kill.txt" 2>&1
-grep -q "UNTRUSTED" "$S/report_kill.txt" && fail "report has untrusted rows" || pass "report: every row trusted"
+report_expect "report: Stage 1 read, every row trusted" "$X" "UNTRUSTED|WITHHELD" "STAGE 1 READING, NOT A VERDICT"
 R1=$(awk -F, 'NR==2{print $1"_"$2"_"$3"_"$4}' "$X/results.csv"); touch "$X/running/$R1.start"
-out=$(python3 $T run 216 2>&1); echo "$out" >>"$LOG"
-echo "$out" | grep -q "row already recorded, marker removed" && pass "marker for a recorded slot removed" || fail "marker not handled"
+out=$(python3 $T run 216 2>&1); rc=$?; echo "$out" >>"$LOG"
+[ $rc -eq 0 ] && echo "$out" | grep -q "row already recorded, marker removed" && pass "marker for a recorded slot removed" || fail "marker not handled (exit $rc)"
 check "still every slot once" final "$X" 8
+
+say ""; say "== 8. parent crash after a worker wrote fault evidence (budget 150,000, 2 workers) =="
+X="$S/crash"; export T15_OUT="$X"
+ok "draw" python3 $T draw
+python3 $T run 216 >>"$LOG" 2>&1 &
+RUN=$!; sleep 12
+KIDS=$(pgrep -P $RUN | tr '\n' ' '); kill -9 $RUN; wait $RUN 2>/dev/null; kill -9 $KIDS 2>/dev/null; sleep 2
+M=$(python3 -I "$S/check.py" markers "$X")
+check "fault evidence planted for a run in progress" evidence "$X"
+ok "resume" python3 $T run 216
+check "that slot recorded as the fault" count "$X" invalid 1 1
+check "the other killed runs recorded as interrupted" count "$X" interrupted $((M - 1)) $((M - 1))
+check "every slot once" final "$X" 8
+report_expect "Stage 1 withheld, the fault listed by its evidence" "$X" "" "STAGE 1 WITHHELD" "fault:216_.*sha256 [0-9a-f]{64}"
+refused "Stage 2 refused: no disposition" "not disposed of" python3 $T run 288
+: >"$X/investigation_216.json"
+refused "Stage 2 refused: empty disposition file" "not a JSON object" python3 $T run 288
+python3 -I "$S/check.py" dispose "$X" 216 wronghash "$T" >>"$LOG"
+refused "Stage 2 refused: wrong evidence hash" "sha256 differs from the current evidence" python3 $T run 288
+python3 -I "$S/check.py" dispose "$X" 216 emptywriteup "$T" >>"$LOG"
+refused "Stage 2 refused: empty write-up" "is empty" python3 $T run 288
+python3 -I "$S/check.py" dispose "$X" 216 shared "$T" >>"$LOG"
+refused "Stage 2 refused: shared fault" "found a shared fault" python3 $T run 288
+report_expect "Stage 1 gives no verdict after a shared fault" "$X" "" "STAGE 1: NO VERDICT"
+python3 -I "$S/check.py" dispose "$X" 216 confined "$T" >>"$LOG"
+ok "Stage 2 runs once a complete disposition confines the fault" python3 $T run 288
+report_expect "Stage 1 read with the fault's pair unresolved" "$X" "WITHHELD" "STAGE 1 READING.*confined to their runs"
+
+say ""; say "== 9. the formal path, in a scratch git repository =="
+G=$(mktemp -d "${TMPDIR:-/tmp}/ea_test15_formal.XXXXXX") || G=""
+if [ -z "$G" ] || [ ! -d "$G" ]; then fail "could not make a scratch folder; section 9 skipped"; else
+mkdir -p "$G/experiments/escalation" "$G/experiments/ea_test14"
+cp jitter.py "$G/"; cp experiments/escalation/ea_core.py "$G/experiments/escalation/"
+cp experiments/ea_test14/instances.json "$G/experiments/ea_test14/"
+cp experiments/ea_test15.py experiments/ea_test15_protocol.md experiments/ea_test15_smoke.sh "$G/experiments/"
+GIT=(git -C "$G" -c user.name=smoke -c user.email=smoke@localhost)
+"${GIT[@]}" init -q && "${GIT[@]}" add -A && "${GIT[@]}" commit -qm "freeze (scratch)"
+F=(env -u T15_SMOKE -u T15_OUT -u T15_SMOKE_BUDGET T15_WORKERS=8 python3 "$G/experiments/ea_test15.py")
+say "scratch repository: $G"
+refused "formal draw refused before the freeze" "manifest does not exist" "${F[@]}" draw
+ok "freeze" "${F[@]}" freeze
+refused "formal draw refused before the manifest is committed" "not committed" "${F[@]}" draw
+"${GIT[@]}" add experiments/ea_test15_manifest.json && "${GIT[@]}" commit -qm "manifest (scratch)"
+ok "formal draw" "${F[@]}" draw
+refused "formal run refused before the instances and pre-run record are committed" "not committed" "${F[@]}" run 216
+"${GIT[@]}" add experiments/ea_test15 experiments/ea_test15_prerun.json && "${GIT[@]}" commit -qm "instances (scratch)"
+touch "$G/experiments/ea_test15/STOP"
+refused "formal run passes every check and stops only at STOP" "STOP exists" "${F[@]}" run 216
+rm -f "$G/experiments/ea_test15/STOP"
+out=$("${F[@]}" report 2>&1); rc=$?; echo "$out" >>"$LOG"
+[ $rc -eq 0 ] && echo "$out" | grep -q "OFFICIAL REPORT" && echo "$out" | grep -q "STAGE 1: not yet run" && pass "official report when everything matches" || fail "official report (exit $rc)"
+cp "$G/experiments/ea_test15_manifest.json" "$S/manifest.json"; python3 -I "$S/check.py" skew "$G/experiments/ea_test15_manifest.json"
+out=$("${F[@]}" report 2>&1); rc=$?; echo "$out" >>"$LOG"
+[ $rc -eq 0 ] && echo "$out" | grep -q "UNVERIFIED DIAGNOSTIC REPORT" && echo "$out" | grep -q "differs from the manifest" && ! echo "$out" | grep -q "STAGE . VERDICT" && pass "mismatched manifest: diagnostic report, no verdict" || fail "mismatched manifest (exit $rc)"
+refused "mismatched manifest: formal run refused" "differs" "${F[@]}" run 216
+cp "$S/manifest.json" "$G/experiments/ea_test15_manifest.json"
+echo "# changed" >>"$G/experiments/escalation/ea_core.py"
+out=$("${F[@]}" report 2>&1); echo "$out" >>"$LOG"
+echo "$out" | grep -q "UNVERIFIED DIAGNOSTIC REPORT" && pass "changed ea_core.py: diagnostic report" || fail "changed ea_core.py: report still official"
+refused "changed ea_core.py: formal run refused" "differs from the manifest" "${F[@]}" run 216
+rm -rf "$G"
+fi
 
 say ""; say "$FAILS failure(s); full log: $LOG"
 exit $FAILS

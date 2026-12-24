@@ -1,7 +1,7 @@
 # Test 15: open axes at fixed volume in 4D (draft protocol)
 
-**Status: draft, 24 December 2026, with its script `ea_test15.py`, revised after Raymond Chang's review of the
-implementation (points T15-S01 to T15-S07) and waiting for his check before the freeze. Nothing has been frozen, drawn
+**Status: draft, 24 December 2026, with its script `ea_test15.py`, revised after Raymond Chang's two reviews of the
+implementation (points T15-S01 to T15-S07 and T15-R01 to T15-R05) and waiting for his check before the freeze. Nothing has been frozen, drawn
 or run.** The protocol, the script and the smoke script are frozen together in one commit; the freeze is then
 recorded in a separate manifest (see "Freeze and order of steps"), and only then are the instances drawn.
 
@@ -43,11 +43,14 @@ at 288 cells is likewise left to a separately registered follow-up.
   This is recorded, not separated: the conclusion is limited to these exact geometries.
 - **Write order, frozen:** the raster order of `ea_test14.py`, unchanged.
 - **Budget:** 100,000,000 conflicts per run.
-- **Execution:** the stages run one after the other on the author's Mac with 8 workers; the script refuses to start
-  Stage 2 until every Stage 1 run has a row, none is still running, and any Stage 1 fault or untrusted row has been
-  investigated and written up in `investigation_216.md` in the output folder (it might lie in the shared encoding or
-  verifier). Workers, budget, replicates, solvers and the smoke flag are fixed at a stage's first `run`; a resume
-  with any of them changed is refused.
+- **Execution:** the stages run one after the other on the author's Mac with exactly 8 workers (the script refuses
+  any other number in a formal run); the script refuses to start Stage 2 until every Stage 1 run has a row, none is
+  still running, and every Stage 1 fault or untrusted row has a complete disposition concluding that it was confined
+  to its run (see Faults; it might otherwise lie in the shared encoding or verifier). Workers, budget, replicates,
+  solvers and the smoke flag are fixed at a stage's first `run`; a resume with any of them changed is refused.
+- **Start record:** a stage's 120-hour window starts at its first `run`, recorded in `started_<stage>.json`, which is
+  written atomically. If that record is missing while rows, start markers or fault evidence of the stage exist, `run`
+  refuses rather than open a new window.
 - **One process at a time:** `draw` and `run` hold an exclusive lock on the output folder, and every solver worker
   holds a shared lock for its whole life. The operating system releases these locks when their processes end, so a
   crashed run's start markers are recognised as left over (and recorded as interrupted) only when no process of it is
@@ -131,16 +134,37 @@ not surviving it.
 withholds the verdict of the stage it names; a row that cannot be assigned to a stage withholds every verdict. Either
 way the row is investigated as a fault.
 
+**Official report:** a verdict is issued only in an official report, which needs formal mode, the formal output
+folder, the freeze manifest matching the files and versions in use, the pre-run record matching the manifest and the
+instances, and all of these committed and unchanged. Anything else, such as a report on a copy of the results or with
+another Python version, is printed as an unverified diagnostic report: it gives readings, not verdicts, and says why
+it is not official.
+
 ## Faults
 
 Every target has a known predecessor, so an UNSAT result or a failed verification is unexpected; so is a row the
 script cannot trust (a duplicate, a malformed row). None of these is treated as censoring. If a stage has one, the
 script withholds that stage's verdict and prints what the registered rule would give with the faulty pairs
-unresolved, marked as not to be issued. Before any verdict is issued the fault is investigated and the investigation
+unresolved, marked as not to be issued. A fault keeps the conflict count it reached, as evidence; the count never
+enters a median, a ratio or a sign test.
+
+A fault is recognised from its evidence file as well as from results.csv. The worker writes the evidence before the
+parent records the row; if the parent dies in between, the next `run` records the slot with the fault status from the
+evidence file, not as an interruption. Whatever results.csv says, every fault-evidence file, every fault row and any
+partial evidence file left by a worker that died while writing counts as a fault of its stage until it is disposed of. Before any verdict is issued the fault is investigated and the investigation
 written up with the results: the instance, the solver's output, and a check of the encoding and the verifier on that
 instance. If the investigation finds a fault in the encoding, the verifier or the script, the stage gives no verdict,
 and a corrected test needs fresh registration. If it finds the fault confined to that run, the verdict is issued with
 the pair unresolved, as registered; any re-solve made during the investigation is reported but never counted.
+
+**Disposition.** The investigation's conclusion is recorded in `investigation_<stage>.json` in the output folder,
+next to its write-up, and committed. It names the stage, the write-up file and the write-up's sha256, and, for every
+fault and untrusted row of the stage, the id and sha256 that `report` prints for it (the sha256 of its evidence file,
+or of the untrusted row), a finding, and one of two conclusions: `confined_to_run` or `shared_fault`. The script
+accepts it only if it covers exactly the current faults, every hash matches and the write-up is not empty. If every
+conclusion is `confined_to_run`, the verdict is issued with those pairs unresolved and, after Stage 1, Stage 2 may
+start. If any is `shared_fault`, the stage gives no verdict and Stage 2 never starts. An empty or incomplete
+disposition releases nothing.
 
 The original evidence is kept, so the investigation does not rest on a re-solve: an UNSAT result or a failed
 verification writes `faults/<run>.json` in the output folder with the starting state, the target, the returned
@@ -182,13 +206,20 @@ Stage 1, the decision rule above in `report`, and the safeguards described under
 the instance check, the lock, smoke isolation, fixed configuration on resume, the Stage 2 gate and the fault evidence.
 Workers are started the same way on macOS and Linux (`spawn`).
 
-`ea_test15_smoke.sh` is not data. It runs both stages with a tiny budget in its own folder and checks each safeguard
-with an explicit PASS or FAIL, exiting with the number of failures: refused modes and folders; every slot recorded
-once; a changed target, with and without recomputed hashes, refused by `run` and `report`; untrusted rows withholding
-a stage's verdict or the whole report; a resume with another worker count or budget refused; the Stage 2 gate; a
-second process refused while a run is active; STOP; and a kill with one budget throughout, in which the parent dies
-while workers solve, a new `run` is refused while they live, and after they are ended the killed runs are recorded as
-interrupted, every earlier row is kept, every slot ends with one row and no marker is left.
+`ea_test15_smoke.sh` is not data. Its log begins with the commit, the sha256 of the frozen files and the Python,
+NumPy and python-sat versions tested. It runs both stages with a tiny budget in its own folder and checks each
+safeguard with an explicit PASS or FAIL, exiting with the number of failures; a check of a report requires its exit
+status and its expected lines, not only the absence of a word. It covers: refused modes and folders, including a
+formal run without 8 workers; every slot recorded once; a changed target, with and without recomputed hashes, refused
+by `run` and `report`; untrusted rows withholding a stage's verdict or the whole report; a resume with another worker
+count or budget, or without its start record, refused; the Stage 2 gate; a second process refused while a run is
+active; STOP; a kill with one budget throughout, in which the parent dies while workers solve, a new `run` is refused
+while they live, and after they are ended the killed runs are recorded as interrupted, every earlier row is kept,
+every slot ends with one row and no marker is left; a parent crash after a worker wrote fault evidence, with Stage 2
+refused for no disposition, an empty one, a wrong evidence hash, an empty write-up and a shared fault; and the formal
+path in a scratch git repository, with an official report only when manifest, pre-run record and commits match. The
+memory it reports is the maximum resident set size of the process that `time` measured, not the combined peak of
+all workers, and says nothing about the full 100,000,000-conflict budget.
 
 ## Freeze and order of steps
 
@@ -199,10 +230,12 @@ The freeze is recorded outside the protocol, so that no file has to contain its 
    writes `experiments/ea_test15_manifest.json`: the freeze commit, the time, the sha256 of those five files, and the
    Python, NumPy and python-sat versions with the two solvers. The manifest is committed on its own.
 3. `draw` refuses unless the manifest is committed and the files and versions in use match it. It writes
-   `instances.json` and `instances.sha256`, which are committed before solving.
-4. `run 216`, then `run 288`, each refusing unless the files and versions match the manifest and the manifest and the
-   instance files are committed and unchanged.
-5. `report` can run at any time, also on a copy (it then says whether the manifest matches).
+   `instances.json`, `instances.sha256` and the **pre-run record** `experiments/ea_test15_prerun.json`, which binds
+   the manifest's sha256 to the instances' sha256. All three are committed together before solving.
+4. `run 216`, then `run 288`, each refusing unless the files and versions match the manifest, the pre-run record
+   matches the manifest and the instances, and all of them are committed and unchanged.
+5. `report` can run at any time. It is official only under the conditions above (see Decision rule); otherwise, for
+   example on a copy of the results, it is an unverified diagnostic report with readings, not verdicts.
 
 ## Agreed changes
 
@@ -219,3 +252,10 @@ exclusive lock with documented recovery, and no Stage 2 while a Stage 1 fault is
 kept apart, the mode parsed explicitly and the configuration fixed on resume (T15-S04); one budget throughout the
 smoke kill-and-resume check, with explicit assertions (T15-S05); the original evidence of a fault kept (T15-S06); the
 freeze recorded in a separate manifest (T15-S07); the effective starting probability and the power table recorded.
+
+From his second review: Stage 2 released after a Stage 1 fault only by a complete, hash-bound disposition that confines
+it to its run, and never after a shared fault (T15-R01); fault evidence reconciled with results.csv and start markers,
+so that a fault survives a parent crash (T15-R02); exactly 8 workers in a formal run and no new start window without
+the start record (T15-R03); official reports separated from diagnostic ones, with a pre-run record (T15-R04); smoke
+checks that require exit status and expected output, fault counts kept as evidence, the tested commit, hashes and
+versions at the head of each smoke log, and checks for the new cases (T15-R05).
