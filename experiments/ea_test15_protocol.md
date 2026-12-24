@@ -1,8 +1,9 @@
 # Test 15: open axes at fixed volume in 4D (draft protocol)
 
-**Status: draft, 24 December 2026, with its script `ea_test15.py`, for checking by Raymond Chang before the freeze.
-Nothing has been drawn or run.** The protocol and the script are frozen together, with their sha256 hashes and the
-freezing commit recorded in this file, and only then are the instances drawn.
+**Status: draft, 24 December 2026, with its script `ea_test15.py`, revised after Raymond Chang's review of the
+implementation (points T15-S01 to T15-S07) and waiting for his check before the freeze. Nothing has been frozen, drawn
+or run.** The protocol, the script and the smoke script are frozen together in one commit; the freeze is then
+recorded in a separate manifest (see "Freeze and order of steps"), and only then are the instances drawn.
 
 ## Hypothesis and where it came from
 
@@ -33,7 +34,9 @@ at 288 cells is likewise left to a separately registered follow-up.
   (`compact_step`), reference-rule verification (`drive_step`), zero field.
 - **Starting density and thresholding, exactly as in Test 14:** p = (1 + √(1 − 4K₄))/2 = 0.8191423692521127 (the
   script refuses to run if its p differs from this value). Each cell takes 16 bits from `jitter.bits`, read as an
-  unsigned 16-bit value u, and is live if and only if u < p · 65536.
+  unsigned 16-bit value u, and is live if and only if u < p · 65536. The threshold p · 65536 = 53683.31431130646
+  accepts 53,684 of the 65,536 values, so with uniform jitter values a cell is live with probability
+  0.81915283203125. This is the same thresholding as in Test 14.
 - **Axis order, frozen:** closed axes first, then open axes in increasing length, exactly as written in the table.
 - **Drive planes, frozen:** x-y = axes (0, 1) and z-w = axes (2, 3). Each pair therefore also changes the side lengths
   inside the drive planes (Stage 1: z-w is 3×8 against 4×6; Stage 2: x-y is 3×3 against 3×4, z-w 4×8 against 4×6).
@@ -41,7 +44,16 @@ at 288 cells is likewise left to a separately registered follow-up.
 - **Write order, frozen:** the raster order of `ea_test14.py`, unchanged.
 - **Budget:** 100,000,000 conflicts per run.
 - **Execution:** the stages run one after the other on the author's Mac with 8 workers; the script refuses to start
-  Stage 2 until every Stage 1 run has a row and none is still running.
+  Stage 2 until every Stage 1 run has a row, none is still running, and any Stage 1 fault or untrusted row has been
+  investigated and written up in `investigation_216.md` in the output folder (it might lie in the shared encoding or
+  verifier). Workers, budget, replicates, solvers and the smoke flag are fixed at a stage's first `run`; a resume
+  with any of them changed is refused.
+- **One process at a time:** `draw` and `run` hold an exclusive lock on the output folder, and every solver worker
+  holds a shared lock for its whole life. The operating system releases these locks when their processes end, so a
+  crashed run's start markers are recognised as left over (and recorded as interrupted) only when no process of it is
+  alive, and a live run, or a worker whose parent was killed, is never mistaken for a crash. If `run` reports another
+  live process, that process is let finish or stopped with STOP; if it reports surviving workers, they are ended
+  (they cannot record results) and `run` is started again. Nothing else needs clearing.
 - **Start window and run length, two separate things.** Each stage has a 120-hour *start* window from its first
   `run`. The window decides only whether a run may begin: a run that starts inside it is never cut off by it and
   continues to its own end (solved, UNSAT or the conflict budget), however long that takes. There is no wall-clock
@@ -58,7 +70,16 @@ at 288 cells is likewise left to a separately registered follow-up.
   physical randomness a repeat is not expected; the check makes it verifiable. (Stage 2's 288-cell states cannot equal
   a Test 14 state, which has 144 or 216 cells; they are still checked against each other.)
 - Starting states, targets, their densities and a sha256 for each are saved in `instances.json` before any solver
-  runs; the file's own sha256 is written to `instances.sha256` and reported.
+  runs; the file's own sha256 is written to `instances.sha256` and reported. Both files are committed before the first
+  `run`, which refuses otherwise.
+- **Integrity before every run, resume and report:** `instances.json` must match `instances.sha256`; hold exactly the
+  registered stages, 18 starting states and 36 targets; record the registered setting (shapes, solvers, budget,
+  replicates, smoke flag); and every start and target must be a bitstring of the right length with its recorded
+  sha256. Every target is recomputed from its start with `drive_step` and must agree; every start must be distinct and
+  absent from Test 14. Any mismatch stops the program before anything is solved or reported.
+- **Smoke tests apart:** a smoke test needs its own output folder, apart from `experiments/ea_test15/`; a formal
+  `draw` or `run` uses only that folder; the instances record whether they are a smoke test, and the other mode
+  refuses them. `T15_SMOKE` must be unset, 0 or 1.
 
 ## Measurements
 
@@ -106,6 +127,10 @@ survives it; per-pair counts, ratios and target densities. Example: six decisive
 unresolved give p = 0.03125 and CONFIRMED, but p = 0.5078125 in the sensitivity analysis, so the result is reported as
 not surviving it.
 
+**Untrusted rows:** a row the script cannot trust (malformed, a duplicate, an unknown geometry, solver or run number)
+withholds the verdict of the stage it names; a row that cannot be assigned to a stage withholds every verdict. Either
+way the row is investigated as a fault.
+
 ## Faults
 
 Every target has a known predecessor, so an UNSAT result or a failed verification is unexpected; so is a row the
@@ -117,11 +142,26 @@ instance. If the investigation finds a fault in the encoding, the verifier or th
 and a corrected test needs fresh registration. If it finds the fault confined to that run, the verdict is issued with
 the pair unresolved, as registered; any re-solve made during the investigation is reported but never counted.
 
+The original evidence is kept, so the investigation does not rest on a re-solve: an UNSAT result or a failed
+verification writes `faults/<run>.json` in the output folder with the starting state, the target, the returned
+predecessor and its actual forward image (for a failed verification), whether the UNSAT came from the solver or from
+a target that contradicts the encoding, the solver and its status, conflict count and CNF dimensions, the Python,
+NumPy and python-sat versions, the sha256 of the script, of `ea_core.py` and of the instances, and the frozen and
+current commits. The CNF itself is rebuilt exactly from the saved target, because the encoding is deterministic.
+
 ## Power
 
-The test's power is limited and is stated with the result. If all nine pairs are decisive and independent, and each
-favours the prediction with probability 0.8, the chance of at least 8 of 9 is about 43.6%; at 0.9 it is about 77.5%.
-Unresolved pairs lower it further. An UNDECIDED result therefore does not rule out an open-axis effect.
+The test's power is limited and is stated with the result. If all nine pairs are decisive and independent, the
+chance of a significant result in the predicted direction (at least 8 of 9) is:
+
+| Probability that a pair favours the prediction | 0.60 | 0.70 | 0.75 | 0.80 | 0.90 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Power | 7.05% | 19.60% | 30.03% | 43.62% | 77.48% |
+
+Unresolved pairs lower it further. An UNDECIDED result therefore does not rule out an open-axis effect. The sign test
+also assumes that whether a pair is unresolved does not depend on the direction of the effect; censoring or stopping
+could make it depend (the dearer shape is the one that reaches the budget), so the counts of unresolved pairs, and
+which shape was censored in each, are reported with the verdict.
 
 **What a verdict does not mean:** CONFIRMED says the more-open shape cost more for these solvers, sizes and instances.
 It is not a scaling result and not a complexity result, and it says nothing about shapes or axis placements not
@@ -136,15 +176,33 @@ at about 2,300 conflicts per second, a run at the full budget takes about 12 hou
 
 `experiments/ea_test15.py`, built from the frozen `ea_test14.py` (sha256 d4eb2bef…). The rule, encoding,
 verification, solvers, budget, random source and thresholding, CSV columns, row checks, STOP handling and crash
-recovery are Test 14's, unchanged. New: the two comparisons and their solver sets, the fresh-instance check, the shape
-measurements, the wait for Stage 1, and the decision rule above in `report`. `ea_test15_smoke.sh` repeats Test 14's
-smoke checks (resources, STOP, kill and resume) for both stages; its output is not data.
+recovery are Test 14's; the core encoding, solving and sampling functions differ from Test 14's only in comments.
+New: the two comparisons and their solver sets, the fresh-instance check, the shape measurements, the wait for
+Stage 1, the decision rule above in `report`, and the safeguards described under Fixed settings, Instances and Faults:
+the instance check, the lock, smoke isolation, fixed configuration on resume, the Stage 2 gate and the fault evidence.
+Workers are started the same way on macOS and Linux (`spawn`).
 
-| File | sha256 |
-| --- | --- |
-| ea_test15.py | (recorded at the freeze) |
-| ea_test15_protocol.md | (recorded at the freeze) |
-| instances.json | (recorded after the draw) |
+`ea_test15_smoke.sh` is not data. It runs both stages with a tiny budget in its own folder and checks each safeguard
+with an explicit PASS or FAIL, exiting with the number of failures: refused modes and folders; every slot recorded
+once; a changed target, with and without recomputed hashes, refused by `run` and `report`; untrusted rows withholding
+a stage's verdict or the whole report; a resume with another worker count or budget refused; the Stage 2 gate; a
+second process refused while a run is active; STOP; and a kill with one budget throughout, in which the parent dies
+while workers solve, a new `run` is refused while they live, and after they are ended the killed runs are recorded as
+interrupted, every earlier row is kept, every slot ends with one row and no marker is left.
+
+## Freeze and order of steps
+
+The freeze is recorded outside the protocol, so that no file has to contain its own hash:
+
+1. The protocol, the script and the smoke script, as agreed, are committed: the **freeze commit**.
+2. `ea_test15.py freeze` refuses unless those files, `ea_core.py` and `jitter.py` are committed and unchanged, and then
+   writes `experiments/ea_test15_manifest.json`: the freeze commit, the time, the sha256 of those five files, and the
+   Python, NumPy and python-sat versions with the two solvers. The manifest is committed on its own.
+3. `draw` refuses unless the manifest is committed and the files and versions in use match it. It writes
+   `instances.json` and `instances.sha256`, which are committed before solving.
+4. `run 216`, then `run 288`, each refusing unless the files and versions match the manifest and the manifest and the
+   instance files are committed and unchanged.
+5. `report` can run at any time, also on a copy (it then says whether the manifest matches).
 
 ## Agreed changes
 
@@ -154,3 +212,10 @@ separately with a conservative sensitivity analysis; Stage 2's criterion revised
 non-overlapping instances; the threshold p < 0.05, two-sided, for Stage 2 as the primary test; faults investigated
 before any verdict; Test 14's exact density and thresholding; the start window kept apart from run length; the power
 stated with the result.
+
+From his review of the implementation: the instances verified before every run, resume and report (T15-S01);
+untrusted rows withholding their stage's verdict, or every verdict when they belong to no stage (T15-S02); an
+exclusive lock with documented recovery, and no Stage 2 while a Stage 1 fault is uninvestigated (T15-S03); smoke tests
+kept apart, the mode parsed explicitly and the configuration fixed on resume (T15-S04); one budget throughout the
+smoke kill-and-resume check, with explicit assertions (T15-S05); the original evidence of a fault kept (T15-S06); the
+freeze recorded in a separate manifest (T15-S07); the effective starting probability and the power table recorded.
