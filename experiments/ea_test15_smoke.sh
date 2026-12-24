@@ -6,9 +6,11 @@
 #      a formal draw outside the formal folder, a formal run without 8 workers, a smoke budget in formal mode
 #   1. resources: stages 216 and 288 at 8 workers with a tiny budget; peak memory and time; every slot once
 #   2. instances: a changed target, then a changed target with every hash recomputed: run and report refuse
-#   3. untrusted rows: one in Stage 2, one in Stage 1, one that belongs to no stage: the readings are withheld
+#   3. untrusted rows: one in Stage 2, one in Stage 1, one that belongs to no stage: the readings are withheld;
+#      partial fault evidence next to a trusted row: that run is excluded and the stage withheld
 #   4. resume with another configuration (workers, budget), or without the stage's start record: refused
-#   5. Stage 2 gate, fault row without evidence: refused until a complete disposition confines the fault
+#   5. Stage 2 gate, fault row without evidence: refused until a complete disposition confines the fault; the
+#      disposition records the missing evidence as null, and a change to the fault row invalidates it
 #   6. STOP and the lock: a second run and a draw while a run is active are refused; STOP ends Glucose with its
 #      count; nothing new starts
 #   7. kill and resume, one budget throughout: the parent killed while workers solve; a new run refuses while
@@ -18,7 +20,9 @@
 #      the reading is withheld; Stage 2 is refused for no disposition, an empty one, a wrong evidence hash, an empty
 #      write-up and a shared fault, and runs after a complete disposition confining the fault
 #   9. the formal path, in a scratch git repository: each step refuses until the one before it is committed; an
-#      official report needs the manifest, the pre-run record and the commits to match, else it is diagnostic
+#      official report needs the manifest, the pre-run record and the commits to match, else it is diagnostic (a
+#      changed ea_core.py or securemem.py included); nine Stage 2 pairs, 7 for, 1 against and 1 with partial fault
+#      evidence, give 7 of 8 decisive pairs, with the faulty run left out of every count and median
 # Usage, from the repository root:  bash experiments/ea_test15_smoke.sh   (about 6 minutes)
 set -u
 cd "$(dirname "$0")/.."
@@ -127,19 +131,44 @@ elif cmd == "dispose":                   # dispose DIR STAGE MODE SCRIPT: write 
         h = re.match(r"^Stage \d \((\d+) cells\)", line)
         if h:
             cur = h.group(1)
-        f = re.match(r"^    ((?:fault|file|row):\S+)  sha256 (\S+)  ", line)
+        f = re.match(r"^    ((?:fault|file|row):\S+)  row (\S+)  evidence (\S+)  ", line)
         if f and cur == stage:
-            items.append({"id": f.group(1), "sha256": None if f.group(2) == "(none)" else f.group(2),
+            items.append({"id": f.group(1), "row_sha256": None if f.group(2) == "none" else f.group(2),
+                          "evidence_sha256": None if f.group(3) == "none" else f.group(3),
                           "conclusion": "shared_fault" if mode == "shared" else "confined_to_run",
                           "finding": "smoke test: fault planted by the smoke script"})
     if mode == "wronghash":
         for it in items:
-            it["sha256"] = "0" * 64
+            it["evidence_sha256"] = "0" * 64
     w = os.path.join(d, f"investigation_{stage}.md")
     open(w, "w").write("" if mode == "emptywriteup" else "Smoke test: the fault was planted by the smoke script.\n")
     json.dump({"stage": stage, "writeup": os.path.basename(w), "writeup_sha256": sha(w), "items": items},
               open(os.path.join(d, f"investigation_{stage}.json"), "w"), indent=2)
     print(f"{len(items)} item(s), {mode}")
+elif cmd == "touchrow":                  # touchrow DIR: change the clock of the first fault row (same slot)
+    r = rows(); i = next(i for i, x in enumerate(r) if x["status"] in ("unsat", "invalid"))
+    r[i]["clock"] = "2000-01-01 00:00:00"
+    with open(os.path.join(d, "results.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r)
+elif cmd == "partial":                   # partial DIR: leave partial evidence for the first row's slot
+    x = rows()[0]; sid = "_".join((x["pair"], x["geometry"], x["solver"], x["run"]))
+    os.makedirs(os.path.join(d, "faults"), exist_ok=True)
+    open(os.path.join(d, "faults", sid + ".json.tmp"), "w").write('{"slot": {"pair"')
+    print(sid)
+elif cmd == "example":                   # example DIR: Raymond Chang's case for Stage 2 (CaDiCaL, nine pairs):
+    inst = json.load(open(os.path.join(d, "instances.json")))     # 7 as predicted, 1 against, and 1 as predicted
+    F = ["pair", "geometry", "solver", "run", "status", "conflicts", "budget", "solve_seconds", "encode_seconds",
+         "variables", "encoding_clauses", "target_clauses", "total_clauses", "verified", "workers", "started", "clock"]
+    out = []
+    for r in range(9):                   # whose run has partial fault evidence; correct: 7 of 8, p = 0.0703125
+        few, more = (300, 100) if r == 7 else (100, 200)
+        for g, c in (("3x3x4x8", few), ("3x4x4x6", more)):
+            out.append(dict(zip(F, ["288", g, "cadical153", r, "found", c, 100000000, "1.0", "0.5", 10, 20, 5, 25, 1,
+                                    8, "x", "y"])))
+    with open(os.path.join(d, "results.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=F); w.writeheader(); w.writerows(out)
+    os.makedirs(os.path.join(d, "faults"), exist_ok=True)
+    open(os.path.join(d, "faults", "288_3x4x4x6_cadical153_8.json.tmp"), "w").write('{"slot"')
 elif cmd == "skew":                      # skew MANIFEST: change a recorded version in the manifest
     m = json.load(open(d)); m["versions"]["numpy"] = "0.0.0"; json.dump(m, open(d, "w"), indent=2)
 PY
@@ -149,7 +178,7 @@ python3 - "$T" >>"$LOG" 2>&1 <<'PY'
 import hashlib, platform, subprocess, sys
 import numpy, pysat
 files = ["experiments/ea_test15.py", "experiments/ea_test15_protocol.md", "experiments/ea_test15_smoke.sh",
-         "experiments/escalation/ea_core.py", "jitter.py"]
+         "experiments/escalation/ea_core.py", "jitter.py", "securemem.py"]
 g = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
 print("commit:", g("rev-parse", "HEAD") or "unknown",
       "| changed since the commit:", g("status", "--porcelain", "--", *files) or "none")
@@ -157,7 +186,7 @@ for f in files:
     print(f"sha256 {hashlib.sha256(open(f, 'rb').read()).hexdigest()}  {f}")
 print(f"python {platform.python_version()} | numpy {numpy.__version__} | python-sat {pysat.__version__}")
 PY
-tail -7 "$LOG"
+tail -8 "$LOG"
 export T15_WORKERS=8
 
 say ""; say "== 0. modes and folders =="
@@ -195,13 +224,18 @@ for mode in plain rehash; do
   refused "changed target ($mode): report refused" "$want" env T15_OUT="$X" python3 $T report
 done
 
-say ""; say "== 3. untrusted rows =="
+say ""; say "== 3. untrusted rows and partial evidence =="
 for c in "288 3x3x4x8 glucose4 0|STAGE 2 WITHHELD" "216 3x3x3x9 cadical153 0|STAGE 1 WITHHELD" \
          "999 3x3x3x8 cadical153 0|REPORT WITHHELD"; do
   X="$S/untrusted_$(echo "$c" | cut -d' ' -f1-3 | tr ' ' _)"; cp -R "$R" "$X"; rm -f "$X/run.lock" "$X/workers.lock"
   python3 -I "$S/check.py" addrow "$X" ${c%%|*}
   report_expect "row '${c%%|*}': ${c##*|}" "$X" "" "${c##*|}" "UNTRUSTED ROW"
 done
+
+X="$S/partial"; cp -R "$R" "$X"; rm -f "$X/run.lock" "$X/workers.lock"
+check "partial fault evidence left for a run with a trusted row" partial "$X"
+report_expect "partial evidence: that run excluded and the stage withheld" "$X" "" "STAGE 1 WITHHELD" \
+  "1 excluded as fault\(s\)" "FAULT \(fault evidence or untrusted row\)" "file:216_.*json.tmp  row [0-9a-f]{64}  evidence [0-9a-f]{64}"
 
 say ""; say "== 4. resume with another configuration, or without its start record =="
 refused "other worker count refused" "workers" env T15_WORKERS=2 python3 $T run 216
@@ -214,7 +248,11 @@ say ""; say "== 5. Stage 2 gate, a fault row without evidence =="
 X="$S/gate"; mkdir -p "$X"; cp "$R"/instances.json "$R"/instances.sha256 "$R"/started_216.json "$R"/results.csv "$X"/
 python3 -I "$S/check.py" stage "$X" 216; python3 -I "$S/check.py" fault "$X"
 refused "Stage 2 refused after a Stage 1 fault" "not disposed of" env T15_OUT="$X" python3 $T run 288
-check "disposition written from the report" dispose "$X" 216 confined "$T"
+check "disposition written from the report, evidence recorded as none" dispose "$X" 216 confined "$T"
+grep -q '"evidence_sha256": null' "$X/investigation_216.json" && pass "missing evidence recorded explicitly" || fail "missing evidence not recorded"
+python3 -I "$S/check.py" touchrow "$X"
+refused "a changed fault row invalidates the disposition" "row_sha256 differs" env T15_OUT="$X" python3 $T run 288
+python3 -I "$S/check.py" dispose "$X" 216 confined "$T" >>"$LOG"
 ok "Stage 2 runs once a complete disposition confines the fault" env T15_OUT="$X" python3 $T run 288
 report_expect "Stage 1 read with the fault's pair unresolved" "$X" "WITHHELD" "STAGE 1 READING.*confined to their runs" \
   "FAULT \(fault evidence or untrusted row\)"
@@ -267,12 +305,12 @@ ok "resume" python3 $T run 216
 check "that slot recorded as the fault" count "$X" invalid 1 1
 check "the other killed runs recorded as interrupted" count "$X" interrupted $((M - 1)) $((M - 1))
 check "every slot once" final "$X" 8
-report_expect "Stage 1 withheld, the fault listed by its evidence" "$X" "" "STAGE 1 WITHHELD" "fault:216_.*sha256 [0-9a-f]{64}"
+report_expect "Stage 1 withheld, the fault listed by its evidence" "$X" "" "STAGE 1 WITHHELD" "fault:216_.*  row [0-9a-f]{64}  evidence [0-9a-f]{64}  "
 refused "Stage 2 refused: no disposition" "not disposed of" python3 $T run 288
 : >"$X/investigation_216.json"
 refused "Stage 2 refused: empty disposition file" "not a JSON object" python3 $T run 288
 python3 -I "$S/check.py" dispose "$X" 216 wronghash "$T" >>"$LOG"
-refused "Stage 2 refused: wrong evidence hash" "sha256 differs from the current evidence" python3 $T run 288
+refused "Stage 2 refused: wrong evidence hash" "evidence_sha256 differs from the current evidence" python3 $T run 288
 python3 -I "$S/check.py" dispose "$X" 216 emptywriteup "$T" >>"$LOG"
 refused "Stage 2 refused: empty write-up" "is empty" python3 $T run 288
 python3 -I "$S/check.py" dispose "$X" 216 shared "$T" >>"$LOG"
@@ -314,6 +352,22 @@ echo "# changed" >>"$G/experiments/escalation/ea_core.py"
 out=$("${F[@]}" report 2>&1); echo "$out" >>"$LOG"
 echo "$out" | grep -q "UNVERIFIED DIAGNOSTIC REPORT" && pass "changed ea_core.py: diagnostic report" || fail "changed ea_core.py: report still official"
 refused "changed ea_core.py: formal run refused" "differs from the manifest" "${F[@]}" run 216
+"${GIT[@]}" checkout -q experiments/escalation/ea_core.py
+echo "# changed" >>"$G/securemem.py"
+out=$("${F[@]}" report 2>&1); echo "$out" >>"$LOG"
+echo "$out" | grep -q "UNVERIFIED DIAGNOSTIC REPORT" && echo "$out" | grep -q "securemem.py: sha256" && pass "changed securemem.py: diagnostic report" || fail "changed securemem.py: report still official"
+refused "changed securemem.py: formal run refused" "securemem.py: sha256" "${F[@]}" run 216
+"${GIT[@]}" checkout -q securemem.py
+python3 -I "$S/check.py" example "$G/experiments/ea_test15"
+out=$("${F[@]}" report 2>&1); rc=$?; echo "$out" >>"$LOG"; why=""
+[ $rc -eq 0 ] || why="exit $rc"
+for want in "OFFICIAL REPORT" "decisive pairs 8 \(7 as predicted, 1 against\)" "p = 0.0703125 -> UNDECIDED" \
+            "3x4x4x6: 8/9 verified; median conflicts not yet available.*1 excluded as fault" \
+            "STAGE 2 VERDICT WITHHELD.*would read UNDECIDED"; do
+  echo "$out" | grep -qE -- "$want" || why="$why; no '$want'"
+done
+echo "$out" | grep -qE "p = 0.0390625" && why="$why; the faulty pair was counted"
+[ -z "$why" ] && pass "7 for, 1 against, 1 faulty: 7 of 8, p = 0.0703125, the faulty pair excluded everywhere" || fail "the faulty pair ($why)"
 rm -rf "$G"
 fi
 

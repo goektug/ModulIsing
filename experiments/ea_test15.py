@@ -1,7 +1,7 @@
 """
 Test 15: open axes at fixed volume in 4D.
 DRAFT for checking before the freeze (protocol: ea_test15_protocol.md). Nothing has been drawn or run.
-Revised for review points T15-S01 to T15-S07 and T15-R01 to T15-R05.
+Revised for review points T15-S01 to T15-S07, T15-R01 to T15-R05 and T15-R3-A to T15-R3-C.
 
 Built from the frozen Test 14 script (experiments/ea_test14.py, sha256
 d4eb2befcca7068be3bdb5f7c5b4c314f6c9a95555f4f72bb96bd516e6473546). The rule, encoding, verification, solvers,
@@ -37,8 +37,9 @@ Order of the formal steps, from the repository root (each refuses if the step be
     4. python3 experiments/ea_test15.py run 216                         Stage 1
     5. python3 experiments/ea_test15.py run 288                         Stage 2; only after Stage 1 has finished
     6. python3 experiments/ea_test15.py report                          at any time; also on a copy, with T15_OUT
-`draw` and `run` check that the frozen files and the manifest are committed and unchanged and that the Python, NumPy
-and python-sat versions are the manifest's; `run` also checks that instances.json, instances.sha256 and the pre-run
+`draw` and `run` check that the frozen files (this script, the protocol, the smoke script, ea_core.py, jitter.py and
+securemem.py, which jitter.py imports) and the manifest are committed and unchanged, that the modules in use are those
+repository copies, and that the Python, NumPy and python-sat versions are the manifest's; `run` also checks that instances.json, instances.sha256 and the pre-run
 record are committed, unchanged and agree with each other and the manifest. `run` and `report` verify the instances
 before anything else (T15-S01). The pre-run record binds the manifest's sha256 to the instances' sha256 (T15-R04).
 
@@ -68,11 +69,16 @@ Safeguards:
       with the fault status from that file, never as an ordinary interruption. Every fault file, every fault row and
       every left-over partial fault file counts as a fault of its stage, whatever results.csv says, until disposed of.
   Dispositions (T15-R01): a stage with faults or untrusted rows gives a verdict, and Stage 2 starts after Stage 1,
-      only once <output>/investigation_<stage>.json identifies every one of them by the id and sha256 that `report`
-      prints, with a finding and a conclusion for each, and names a non-empty write-up whose sha256 it records. If
+      only once <output>/investigation_<stage>.json identifies every one of them by the id and the two hashes that
+      `report` prints (the canonical sha256 of the slot's CSV rows and the sha256 of its evidence file, each null
+      where it does not exist, so that a change to either invalidates the disposition; T15-R3-A), with a finding and
+      a conclusion for each, and names a non-empty write-up whose sha256 it records. If
       every conclusion is confined_to_run, the faulty pairs count as unresolved, as registered. If any is shared_fault
       (the encoding, the verifier or the script), the stage gives no verdict and Stage 2 never starts. In a formal run
       the disposition and its write-up must be committed.
+  One exclusion set (T15-R3-B): every run with a fault row, complete or partial evidence or an untrusted row is left
+      out of verified counts, geometry medians, paired ratios, the sign test and the sensitivity analysis alike. A
+      confined_to_run disposition lets the analysis go on without those runs; it never brings them back.
   Official and diagnostic reports (T15-R04): `report` issues verdicts only as an OFFICIAL REPORT: formal mode, the
       formal folder, the manifest matching the files and versions in use, the pre-run record matching the manifest and
       the instances, and all of these (and any disposition) committed and unchanged. Otherwise it prints an UNVERIFIED
@@ -184,7 +190,7 @@ T14_SHA256 = "4b2c957cfed628979cf73f542de9ad67521057ebde822f4735a8e2345b362269"
 
 # Files whose sha256 the freeze manifest records, relative to the repository root.
 FROZEN = ["experiments/ea_test15.py", "experiments/ea_test15_protocol.md", "experiments/ea_test15_smoke.sh",
-          "experiments/escalation/ea_core.py", "jitter.py"]
+          "experiments/escalation/ea_core.py", "jitter.py", "securemem.py"]   # jitter.py imports securemem.py
 
 if SMOKE:
     # Smoke test only: the real shapes, a tiny budget and two replicates per stage.
@@ -371,12 +377,29 @@ def file_hashes():
     return {p: sha256_file(os.path.join(ROOT, p)) for p in FROZEN}
 
 
+def import_problems():
+    """T15-R3-C: the modules in use must be the pinned repository copies, not others found on the path."""
+    import jitter
+    import securemem
+    want = {"ea_core": os.path.join(HERE, "escalation", "ea_core.py"), "jitter": os.path.join(ROOT, "jitter.py"),
+            "securemem": os.path.join(ROOT, "securemem.py")}
+    out = []
+    for mod, path in want.items():
+        f = getattr(sys.modules.get(mod), "__file__", None)
+        if f is None or os.path.realpath(f) != os.path.realpath(path):
+            out.append(f"{mod} is imported from {f}, not from {os.path.relpath(path, ROOT)}")
+    return out
+
+
 def freeze():
     if SMOKE:
         sys.exit("freeze is never run in smoke mode")
     if os.path.exists(MANIFEST):
         sys.exit(f"{MANIFEST} already exists; the freeze is recorded once")
     require_committed(FROZEN, "the freeze")
+    why = import_problems()
+    if why:
+        sys.exit("; ".join(why) + "; nothing was done")
     rc, head = git("rev-parse", "HEAD")
     if rc:
         sys.exit("git rev-parse HEAD failed; nothing was done")
@@ -411,7 +434,7 @@ def manifest_problems():
     for k, v in versions().items():
         if m.get("versions", {}).get(k) != v:
             problems.append(f"{k} {v} differs from the manifest's {m.get('versions', {}).get(k)}")
-    return m, problems
+    return m, problems + import_problems()
 
 
 def check_manifest(strict):
@@ -1087,27 +1110,43 @@ def read_evidence(path, payload):
 
 
 def row_sha(x):
+    """sha256 of one CSV row in a canonical form (the row as read, keys sorted)."""
     return sha256_text(json.dumps({str(k): v for k, v in x.items()}, sort_keys=True))
 
 
-def problems(stage, data, bad, payload):
-    """T15-R02. Every fault and untrusted row that bears on a stage, each with the id and sha256 that its disposition
-    must name. A fault is a fault row in results.csv or a fault-evidence file, whatever results.csv says about it;
-    files and rows that belong to no planned run bear on every stage."""
-    out = {}
+def rows_sha(xs):
+    """sha256 binding every CSV row of one slot, in a canonical order; None if the slot has no row."""
+    return sha256_text(json.dumps(sorted(row_sha(x) for x in xs))) if xs else None
 
-    def add(pid, sha, detail):
-        out[pid] = {"id": pid, "sha256": sha, "detail": detail}
+
+def problems(stage, data, bad, payload):
+    """T15-R02, T15-R3-A. Every fault and untrusted row that bears on a stage, each with an id and the two hashes its
+    disposition must name: the canonical sha256 of the slot's CSV rows and the sha256 of its evidence file, each
+    None (shown as "none") where it does not exist. Changing either afterwards invalidates the disposition. A fault
+    is a fault row in results.csv or a fault-evidence file, complete or partial, whatever results.csv says; files
+    and rows that belong to no planned run bear on every stage."""
+    out = {}
+    by_slot = {}
+    for x in list(data) + [x for x, _ in bad]:
+        try:
+            by_slot.setdefault(slot(x), []).append(x)
+        except (KeyError, TypeError, ValueError):
+            pass
+
+    def add(pid, k, evidence_sha, detail):
+        out[pid] = {"id": pid, "slot": k, "row_sha256": rows_sha(by_slot.get(k, [])) if k else None,
+                    "evidence_sha256": evidence_sha, "detail": detail}
 
     rows = {(x["pair"], x["geometry"], x["solver"], int(x["run"])): x for x in data}
     evidence = {}
     for f in fault_files():
         k = f["slot"]
         if f["kind"] == "unexpected" or not planned(k):
-            add(f"file:{f['name']}", f["sha256"], "a file in faults/ that belongs to no planned run")
+            add(f"file:{f['name']}", None, f["sha256"], "a file in faults/ that belongs to no planned run")
         elif f["kind"] == "partial":
             if k[0] == stage:
-                add(f"file:{f['name']}", f["sha256"], "partial fault evidence: a worker died while writing it")
+                add(f"file:{f['name']}", k, f["sha256"],
+                    f"partial fault evidence for {slot_id(*k)}: a worker died while writing it")
         else:
             evidence[k] = f
     slots = ({k for k, x in rows.items() if k[0] == stage and x["status"] in FAULTS}
@@ -1115,22 +1154,35 @@ def problems(stage, data, bad, payload):
     for k in sorted(slots):
         x = rows.get(k)
         f = evidence.get(k)
-        shown = x["status"] if x else "no row"
+        shown = x["status"] if x else "no trusted row"
         if f:
             detail = f"results.csv: {shown}; evidence faults/{f['name']}"
             if read_evidence(f["path"], payload) is None:
                 detail += " (incomplete, or it does not match the instances)"
             if x is None or x["status"] not in FAULTS:
                 detail += "; the CSV row does not show the fault"
-            add(f"fault:{slot_id(*k)}", f["sha256"], detail)
+            add(f"fault:{slot_id(*k)}", k, f["sha256"], detail)
         else:
-            add(f"fault:{slot_id(*k)}", None, f"results.csv: {shown}; no evidence file")
+            add(f"fault:{slot_id(*k)}", k, None, f"results.csv: {shown}; no evidence file")
     for x, why in bad:
         p = x.get("pair")
         if p == stage or p not in PAIRS:
+            try:
+                k = slot(x)
+            except (KeyError, TypeError, ValueError):
+                k = None
             h = row_sha(x)
-            add(f"row:{h[:16]}", h, f"untrusted row ({why})" + ("" if p == stage else "; it belongs to no stage"))
+            out[f"row:{h[:16]}"] = {"id": f"row:{h[:16]}", "slot": k, "row_sha256": h, "evidence_sha256": None,
+                                   "detail": f"untrusted row ({why})"
+                                             + ("" if p == stage else "; it belongs to no stage")}
     return [out[k] for k in sorted(out)]
+
+
+def fault_slots(probs):
+    """T15-R3-B. The one set of runs excluded from every count and statistic: every slot with a fault row, complete or
+    partial evidence, or an untrusted row. A confined_to_run disposition lets the analysis go on without them; it
+    never brings them back."""
+    return {p["slot"] for p in probs if p["slot"] is not None}
 
 
 def disposition(stage, probs, committed):
@@ -1159,7 +1211,7 @@ def disposition(stage, probs, committed):
         msgs.append(f"the write-up {w} is empty")
     elif d.get("writeup_sha256") != sha256_file(wpath):
         msgs.append(f"writeup_sha256 differs from the sha256 of {w}")
-    want = {p["id"]: p["sha256"] for p in probs}
+    want = {p["id"]: p for p in probs}
     got = {}
     items = d.get("items")
     if not isinstance(items, list) or not items:
@@ -1176,8 +1228,12 @@ def disposition(stage, probs, committed):
         if pid not in want:
             msgs.append(f"{pid} is not a current fault of this stage")
             continue
-        if it.get("sha256") != want[pid]:
-            msgs.append(f"{pid}: sha256 differs from the current evidence ({want[pid]})")
+        for h in ("row_sha256", "evidence_sha256"):
+            if h not in it:
+                msgs.append(f"{pid}: {h} missing (write null where the report shows none)")
+            elif it[h] != want[pid][h]:
+                msgs.append(f"{pid}: {h} differs from the current {'CSV rows' if h == 'row_sha256' else 'evidence'} "
+                            f"({want[pid][h] or 'none'})")
         if it.get("conclusion") not in CONCLUSIONS:
             msgs.append(f"{pid}: conclusion must be one of {', '.join(CONCLUSIONS)}")
         if not isinstance(it.get("finding"), str) or not it["finding"].strip():
@@ -1196,7 +1252,8 @@ def disposition(stage, probs, committed):
 
 
 def fault_lines(probs):
-    return [f"{p['id']}  sha256 {p['sha256'] or '(none)'}  {p['detail']}" for p in probs]
+    return [f"{p['id']}  row {p['row_sha256'] or 'none'}  evidence {p['evidence_sha256'] or 'none'}  {p['detail']}"
+            for p in probs]
 
 
 def run(stage):
@@ -1324,13 +1381,17 @@ def run(stage):
 # ---------------------------------------------------------------------------------------------------------------
 # Report
 
-def summarize_geometry(data, pair, L, solver_name, planned, bad=()):
+def summarize_geometry(data, pair, L, solver_name, planned, bad=(), excluded=frozenset()):
+    """`excluded`: the fault slots (T15-R3-B). Their runs count neither as verified nor in a median; a median then
+    needs every planned run, as registered, so it is unavailable while any run of the geometry is excluded."""
     geom = name(L)
     nbad = sum(1 for x, _ in bad if x.get("pair") == pair and x.get("geometry") == geom
                and x.get("solver") == solver_name)
+    nexcl = sum(1 for k in excluded if k[:3] == (pair, geom, solver_name))
     rows = [
         x for x in data
         if x["pair"] == pair and x["geometry"] == geom and x["solver"] == solver_name
+        and (pair, geom, solver_name, int(x["run"])) not in excluded
     ]
     completed = [
         x for x in rows
@@ -1340,6 +1401,7 @@ def summarize_geometry(data, pair, L, solver_name, planned, bad=()):
     # (lower bounds). Interrupted, not-started and faulty runs leave it unavailable; they are never zeros.
     all_started = (
         nbad == 0
+        and nexcl == 0
         and len(rows) == planned
         and all(x["status"] in ("found", "censored", "stopped") and x["conflicts"] != "" for x in rows)
     )
@@ -1374,6 +1436,7 @@ def summarize_geometry(data, pair, L, solver_name, planned, bad=()):
         "faults": faults,
         "unknown": unknown,
         "bad": nbad,
+        "excluded": nexcl,
     }
 
 
@@ -1465,7 +1528,7 @@ def report():
         few_L, more_L = shapes
         left, right = name(few_L), name(more_L)
         probs = problems(pair, data, bad, payload)
-        flagged = bad_slots | {parse_slot_id(p["id"][len("fault:"):]) for p in probs if p["id"].startswith("fault:")}
+        flagged = fault_slots(probs)
         print(f"\nStage {STAGE_NO[pair]} ({pair} cells): {left} (m = {open_axes(few_L)}) versus {right} "
               f"(m = {open_axes(more_L)}); {planned_n} paired starting configurations")
         for L in shapes:
@@ -1476,7 +1539,7 @@ def report():
         for solver_name in SOLVERS[pair]:
             print(f"  Solver: {solver_name}")
             for L in shapes:
-                s_ = summarize_geometry(data, pair, L, solver_name, planned_n, bad)
+                s_ = summarize_geometry(data, pair, L, solver_name, planned_n, bad, flagged)
                 lo, hi = s_["median"], s_["median_hi"]
                 med_text = (
                     "not yet available" if lo is None
@@ -1488,7 +1551,7 @@ def report():
                     f"    {name(L)}: {s_['completed']}/{planned_n} verified; "
                     f"median conflicts {med_text}; {s_['formula']}"
                     + (f"; {s_['unknown']} unknown (interrupted or not started)" if s_["unknown"] else "")
-                    + (f"; {s_['faults']} FAULT(S)" if s_["faults"] else "")
+                    + (f"; {s_['excluded']} excluded as fault(s)" if s_["excluded"] else "")
                     + (f"; {s_['bad']} untrusted row(s), median withheld" if s_["bad"] else "")
                 )
 

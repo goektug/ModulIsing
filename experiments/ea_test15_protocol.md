@@ -1,7 +1,8 @@
 # Test 15: open axes at fixed volume in 4D (draft protocol)
 
-**Status: draft, 24 December 2026, with its script `ea_test15.py`, revised after Raymond Chang's two reviews of the
-implementation (points T15-S01 to T15-S07 and T15-R01 to T15-R05) and waiting for his check before the freeze. Nothing has been frozen, drawn
+**Status: draft, 24 December 2026, with its script `ea_test15.py`, revised after Raymond Chang's three reviews of the
+implementation (points T15-S01 to T15-S07, T15-R01 to T15-R05 and T15-R3-A to T15-R3-C) and waiting for his check
+before the freeze. Nothing has been frozen, drawn
 or run.** The protocol, the script and the smoke script are frozen together in one commit; the freeze is then
 recorded in a separate manifest (see "Freeze and order of steps"), and only then are the instances drawn.
 
@@ -159,9 +160,18 @@ the pair unresolved, as registered; any re-solve made during the investigation i
 
 **Disposition.** The investigation's conclusion is recorded in `investigation_<stage>.json` in the output folder,
 next to its write-up, and committed. It names the stage, the write-up file and the write-up's sha256, and, for every
-fault and untrusted row of the stage, the id and sha256 that `report` prints for it (the sha256 of its evidence file,
-or of the untrusted row), a finding, and one of two conclusions: `confined_to_run` or `shared_fault`. The script
-accepts it only if it covers exactly the current faults, every hash matches and the write-up is not empty. If every
+fault and untrusted row of the stage, the id and the two hashes that `report` prints for it: the canonical sha256 of
+the run's rows in results.csv and the sha256 of its evidence file, each recorded as null where it does not exist. It
+then gives a finding and one of two conclusions: `confined_to_run` or `shared_fault`. The script accepts it only if it
+covers exactly the current faults, both hashes of every fault match and the write-up is not empty, so a later change
+to a fault's CSV row or evidence invalidates it.
+
+**One exclusion set.** Every run with a fault row, complete or partial fault evidence, or an untrusted row is left out
+of every count and statistic alike: verified completions, geometry medians (a median needs every planned run, so it is
+unavailable while one is excluded), paired ratios, the sign test and the sensitivity analysis. A `confined_to_run`
+disposition lets the analysis go on with the remaining valid data; it does not restore the excluded runs. For
+example, with nine pairs of which seven favour the prediction, one opposes it and one faulty pair favours it, the
+test is on 7 of 8 decisive pairs, p = 0.0703125, not on 8 of 9, p = 0.0390625. If every
 conclusion is `confined_to_run`, the verdict is issued with those pairs unresolved and, after Stage 1, Stage 2 may
 start. If any is `shared_fault`, the stage gives no verdict and Stage 2 never starts. An empty or incomplete
 disposition releases nothing.
@@ -206,7 +216,7 @@ Stage 1, the decision rule above in `report`, and the safeguards described under
 the instance check, the lock, smoke isolation, fixed configuration on resume, the Stage 2 gate and the fault evidence.
 Workers are started the same way on macOS and Linux (`spawn`).
 
-`ea_test15_smoke.sh` is not data. Its log begins with the commit, the sha256 of the frozen files and the Python,
+`ea_test15_smoke.sh` is not data. Its log begins with the commit, the sha256 of the six frozen files and the Python,
 NumPy and python-sat versions tested. It runs both stages with a tiny budget in its own folder and checks each
 safeguard with an explicit PASS or FAIL, exiting with the number of failures; a check of a report requires its exit
 status and its expected lines, not only the absence of a word. It covers: refused modes and folders, including a
@@ -216,8 +226,11 @@ count or budget, or without its start record, refused; the Stage 2 gate; a secon
 active; STOP; a kill with one budget throughout, in which the parent dies while workers solve, a new `run` is refused
 while they live, and after they are ended the killed runs are recorded as interrupted, every earlier row is kept,
 every slot ends with one row and no marker is left; a parent crash after a worker wrote fault evidence, with Stage 2
-refused for no disposition, an empty one, a wrong evidence hash, an empty write-up and a shared fault; and the formal
-path in a scratch git repository, with an official report only when manifest, pre-run record and commits match. The
+refused for no disposition, an empty one, a wrong evidence hash, an empty write-up and a shared fault; a disposition
+invalidated by a change to its fault row; partial fault evidence beside a trusted row, which excludes that run; and
+the formal path in a scratch git repository, with an official report only when manifest, pre-run record and commits
+match (a changed `ea_core.py` or `securemem.py` makes it diagnostic), and the 7-for, 1-against, 1-faulty example
+above giving 7 of 8. The
 memory it reports is the maximum resident set size of the process that `time` measured, not the combined peak of
 all workers, and says nothing about the full 100,000,000-conflict budget.
 
@@ -226,8 +239,9 @@ all workers, and says nothing about the full 100,000,000-conflict budget.
 The freeze is recorded outside the protocol, so that no file has to contain its own hash:
 
 1. The protocol, the script and the smoke script, as agreed, are committed: the **freeze commit**.
-2. `ea_test15.py freeze` refuses unless those files, `ea_core.py` and `jitter.py` are committed and unchanged, and then
-   writes `experiments/ea_test15_manifest.json`: the freeze commit, the time, the sha256 of those five files, and the
+2. `ea_test15.py freeze` refuses unless those files, `ea_core.py`, `jitter.py` and `securemem.py` (which `jitter.py`
+   imports) are committed and unchanged and are the copies the modules are imported from, and then writes
+   `experiments/ea_test15_manifest.json`: the freeze commit, the time, the sha256 of those six files, and the
    Python, NumPy and python-sat versions with the two solvers. The manifest is committed on its own.
 3. `draw` refuses unless the manifest is committed and the files and versions in use match it. It writes
    `instances.json`, `instances.sha256` and the **pre-run record** `experiments/ea_test15_prerun.json`, which binds
@@ -259,3 +273,8 @@ so that a fault survives a parent crash (T15-R02); exactly 8 workers in a formal
 the start record (T15-R03); official reports separated from diagnostic ones, with a pre-run record (T15-R04); smoke
 checks that require exit status and expected output, fault counts kept as evidence, the tested commit, hashes and
 versions at the head of each smoke log, and checks for the new cases (T15-R05).
+
+From his third review: each disposition bound to both the canonical CSV rows and the evidence file of every fault,
+with missing evidence recorded explicitly (T15-R3-A); one exclusion set for every count and statistic (T15-R3-B);
+`securemem.py` in the freeze manifest, the protocol and the smoke log, with the imported modules checked to be the
+pinned repository copies (T15-R3-C).
