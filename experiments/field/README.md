@@ -131,7 +131,7 @@ only; the next step looks at the starting density.
 **After F2:** F3, matching starting and target density together (below), before any random-field arm; then larger
 sizes. Each step is fixed in writing before its first solver run.
 
-## F3: matching starting and target density (low-activity control; frozen 23 Dec 2026, runs after F4)
+## F3: matching starting and target density (low-activity control; frozen 23 Dec 2026, run 24 Dec after F4)
 
 **Step 1, forward map** (`ea_field_map.py`, `field_map.csv`, `field_map_overlap.txt`; forward steps only). For each
 size and field (f = 0, −1/6, −1/3, −2/3), lattices with an exact number of live cells (33 counts from 0 to n, 20
@@ -166,7 +166,7 @@ study; at 32² its smallest observed target-density gaps in the map were 0.06055
 `field_active.csv` keeps all 960 individual measurements behind the activity table (Hamming distance per lattice and
 field), not only their medians.
 
-## F4: reciprocal same-target comparison (proposed by Raymond Chang; frozen 23 Dec 2026, 23:30 CET)
+## F4: reciprocal same-target comparison (proposed by Raymond Chang; frozen 23 Dec 2026, 23:30 CET; run 23–24 Dec)
 
 **Question.** Separating reachability from inversion cost: can a target made by one rule be produced by the other at
 all, and where both rules can produce the same target, which one is cheaper to invert?
@@ -194,6 +194,61 @@ target removed, an empty proof, and a fake proof of a satisfiable formula. Repea
 (proof recording on every task, artifacts and witnesses kept): the same 57 SAT and 15 UNSAT outcomes, all 15 artifact
 sets kept, one re-checked from the kept files alone, and all 57 witnesses re-verified.
 
+**F4 result** (run 23 Dec 23:31 to 24 Dec 01:38 CET, cloud machine, 2 workers; `field_recip.csv`, `f4_run.log`,
+`field_recip_report.txt`, `f4_witnesses.jsonl`, `f4_artifacts_manifest.sha256`). The frozen files were unchanged
+after the run. Of 716 tasks: 491 sat-verified, 200 unsat-validated, 25 unknown (budget); no unverified SAT, no
+unvalidated UNSAT, no UNSAT decided by the encoding. All 491 witnesses pass `verify`; all 200 UNSATs have their CNF,
+DRAT proof and checker output (600 files, 910 MB, too large for the repository: kept as a separate archive, with
+the sha256 of every file in the manifest). The 22 native tasks that the report lists are all unknown at the budget,
+none UNSAT or unverified, so they point to cost, not to a fault: all 22 are zero-field tasks D (20 at 5³, 2 at 4³),
+the case F1 already found hardest.
+
+Reachability (cross tasks; sat-verified / unsat-validated / unknown, of 45 per size):
+
+| Size | B: field target, zero-field rule | C: zero-field target, field rule |
+| --- | --- | --- |
+| 16² | 14 / 31 / 0 | 17 / 28 / 0 |
+| 32² | 3 / 42 / 0 | 7 / 38 / 0 |
+| 4³ | 45 / 0 / 0 | 14 / 31 / 0 |
+| 5³ | 44 / 0 / 1 | 13 / 30 / 2 |
+
+In 3D, the zero-field rule reached every field target it settled (89 of 90, one unknown), while the field rule reached
+27 of 90 zero-field targets and none at f = −2/3 (0 of 30). In 2D, most targets were unreachable in both directions
+(17 of 90 and 24 of 90), and again none at f = −2/3 for the zero-field targets. Every "unreachable" here is a checked
+DRAT proof.
+
+Inversion cost of the same target, where both rules have a verified predecessor (the per-cell table is in
+`field_recip_report.txt`; this pooled summary by dimension was not pre-specified, so it is descriptive, without
+p-values):
+
+| | Pairs | T_f cheaper / dearer | Median ratio T_f / T_0 |
+| --- | --- | --- | --- |
+| 2D, field targets (A against B) | 17 | 11 / 6 | 0.86 |
+| 2D, zero-field targets (C against D) | 24 | 3 / 21 | 1.15 |
+| 3D, field targets (A against B) | 89 | 86 / 3 | 0.17 |
+| 3D, zero-field targets (C against D) | 25 | 18 / 7 | 0.36 |
+
+Five pairs were left out because one side hit the budget (3 with T_0 unknown, 2 with T_f unknown). Reading
+(descriptive): in 3D the field rule is cheaper to invert even on the identical target, so part of the field's effect
+lies in the rule, not only in the targets it makes. In 2D there is no such effect; on zero-field targets the field
+rule was slightly dearer. Limits: five lattices per cell; the cost comparison only covers targets both rules can
+produce, a small and selected subset in 2D; one step, small sizes, no growth verdict.
+
+**F3 result** (control, run 24 Dec 01:38–01:50 CET after F4, resumed once after an environment restart, nothing rerun;
+`field_f3.csv`, `f3_run.log`, `field_f3_report.txt`, `f3_witnesses.jsonl`). All 358 runs found a predecessor and all
+were verified; nothing excluded; all 358 witnesses re-verified independently. The pair solved before the freeze was
+reproduced exactly. Pooled per arm (pre-specified):
+
+| f | Pairs | Field cheaper / dearer | Median ratio field / zero | Sign test p |
+| --- | --- | --- | --- | --- |
+| −2/3 | 59 | 57 / 2 | 0.372 | < 0.0001 |
+| −1/3 | 60 | 24 / 36 | 1.094 | 0.155 |
+| −1/6 | 60 | 16 / 44 | 1.279 | 0.0004 |
+
+At these low starting densities the field barely changes the target (0–3% of cells), yet the strong field (−2/3)
+was still cheaper in 57 of 59 pairs, while the weak field (−1/6) was dearer in 44 of 60. This matches F4: the strong
+field makes the backward problem easier through the rule itself.
+
 **Figures** (`figures/`, by Raymond Chang, Codebat Technologies Inc., included with permission): the field activity by
 starting density (Figure 1, drawn from the earlier medians; he has offered a version with the individual
 observations from `field_active.csv`), the narrow-window coverage at 32² (Figure 2) and the four-task design of F4
@@ -211,6 +266,13 @@ observations from `field_active.csv`), the narrow-window coverage at 32² (Figur
 | field_matched.csv (F2 results) | 279035989998f7d509a6c028eb11251076b506878dc04094ff7a238f46f095d3 |
 | field_matched_report.txt (F2 report) | 44e911fe6fa6135c07cd9ced84067712fb5701c4d71cd4df4c3f741744e673e2 |
 | field_pilot.csv (F1 results) | 3e8f3eee54e065616cc2e1d32ed7206dc8ba6216f8fad70834e17e27d4212044 |
+| field_recip.csv (F4 results) | aec90c9043a840f35526c690fb0c6cf5dabb060f09019e9ab0dc7a41c9f31670 |
+| field_recip_report.txt (F4 report) | 879621d5699b293588fb6841143679d7943a70c41bbda17cc3821ae47ed457e1 |
+| f4_witnesses.jsonl (F4 SAT witnesses) | fc3c078a551d56495d43f9d37c48e0889f1672930f9de8419fdb0709fd8e6674 |
+| f4_artifacts_manifest.sha256 (F4 proof files) | 36e214e315a98387d165a2be892a262676b74749881ab02adda0030cdbf038df |
+| field_f3.csv (F3 results) | 783cd4621812f32b080ff1a8586e66fd67cea8ca4e12c2a2166e6379b7f160d4 |
+| field_f3_report.txt (F3 report) | 8a0ced7a630f513b0741185f31109d64afeb55d3a4bb112158b27c93508008eb |
+| f3_witnesses.jsonl (F3 SAT witnesses) | 3c807aaadbeb6ff851b0b3b84dfb2043eb31b9d63b2b7b9cf3cf0e17c30414fa |
 | ea_field_recip.py (F4, frozen) | 2ade66ae6a9502e9b3dd9916ec165735fc53267c450ae785d0f354e6a2608fd5 |
 | ea_field_f3.py (F3, frozen) | b6e26924d879f8ae8838c43aaf760b71ebd0e0831352af969b38b325717ec70a |
 | f3_instances.json (F3 draw) | b09012d2c0f9269cb87c75d8892873a8b22e08dfd630afc9f3854beacfd5e7ce |

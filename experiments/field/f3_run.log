@@ -1,0 +1,361 @@
+358 runs pending, 0 already recorded (never rerun)
+01:38:55 16^2 f= -2/3 s= 1/8 r0 field: found 2,573, density 0.1719
+01:38:55 16^2 f= -2/3 s= 1/8 r1 field: found 1,869, density 0.1641
+01:38:55 16^2 f= -2/3 s= 1/8 r0  zero: found 7,139, density 0.1562
+01:38:55 16^2 f= -2/3 s= 1/8 r2 field: found 1,867, density 0.1445
+01:38:56 16^2 f= -2/3 s= 1/8 r1  zero: found 5,026, density 0.1484
+01:38:56 16^2 f= -2/3 s= 1/8 r3 field: found 1,662, density 0.1484
+01:38:56 16^2 f= -2/3 s= 1/8 r2  zero: found 5,061, density 0.1602
+01:38:56 16^2 f= -2/3 s= 1/8 r4 field: found 2,075, density 0.1562
+01:38:56 16^2 f= -2/3 s= 1/8 r3  zero: found 6,047, density 0.168
+01:38:57 16^2 f= -2/3 s=3/16 r0 field: found 2,264, density 0.2031
+01:38:57 16^2 f= -2/3 s= 1/8 r4  zero: found 7,107, density 0.1602
+01:38:57 16^2 f= -2/3 s=3/16 r0  zero: found 5,827, density 0.2031
+01:38:58 16^2 f= -2/3 s=3/16 r1 field: found 7,191, density 0.2227
+01:38:58 16^2 f= -2/3 s=3/16 r1  zero: found 7,624, density 0.2266
+01:38:58 16^2 f= -2/3 s=3/16 r2 field: found 7,285, density 0.2344
+01:38:58 16^2 f= -2/3 s=3/16 r3 field: found 2,396, density 0.2031
+01:38:59 16^2 f= -2/3 s=3/16 r2  zero: found 6,064, density 0.2422
+01:38:59 16^2 f= -2/3 s=3/16 r3  zero: found 7,435, density 0.2148
+01:38:59 16^2 f= -2/3 s=3/16 r4 field: found 7,171, density 0.2305
+01:38:59 16^2 f= -2/3 s= 1/4 r0 field: found 2,970, density 0.25
+01:39:00 16^2 f= -2/3 s=3/16 r4  zero: found 7,488, density 0.2344
+01:39:00 16^2 f= -2/3 s= 1/4 r0  zero: found 7,052, density 0.2578
+01:39:00 16^2 f= -2/3 s= 1/4 r1 field: found 7,819, density 0.2773
+01:39:00 16^2 f= -2/3 s= 1/4 r3 field: found 2,478, density 0.2617
+01:39:01 16^2 f= -2/3 s= 1/4 r1  zero: found 8,254, density 0.2773
+01:39:01 16^2 f= -2/3 s= 1/4 r3  zero: found 7,929, density 0.2734
+01:39:01 16^2 f= -2/3 s= 1/4 r4 field: found 7,392, density 0.2305
+01:39:02 16^2 f= -2/3 s= 1/4 r4  zero: found 7,235, density 0.25
+01:39:02 16^2 f= -1/3 s= 1/8 r0 field: found 7,291, density 0.1758
+01:39:02 16^2 f= -1/3 s= 1/8 r0  zero: found 6,523, density 0.1602
+01:39:02 16^2 f= -1/3 s= 1/8 r1 field: found 2,025, density 0.1562
+01:39:03 16^2 f= -1/3 s= 1/8 r1  zero: found 6,098, density 0.168
+01:39:03 16^2 f= -1/3 s= 1/8 r2 field: found 8,036, density 0.168
+01:39:03 16^2 f= -1/3 s= 1/8 r3 field: found 2,627, density 0.1602
+01:39:03 16^2 f= -1/3 s= 1/8 r2  zero: found 5,310, density 0.168
+01:39:04 16^2 f= -1/3 s= 1/8 r3  zero: found 7,221, density 0.168
+01:39:04 16^2 f= -1/3 s= 1/8 r4 field: found 7,661, density 0.168
+01:39:04 16^2 f= -1/3 s= 1/8 r4  zero: found 5,063, density 0.1484
+01:39:05 16^2 f= -1/3 s=3/16 r0 field: found 7,837, density 0.2148
+01:39:05 16^2 f= -1/3 s=3/16 r0  zero: found 7,341, density 0.2344
+01:39:05 16^2 f= -1/3 s=3/16 r1 field: found 7,900, density 0.2305
+01:39:05 16^2 f= -1/3 s=3/16 r1  zero: found 7,189, density 0.2461
+01:39:06 16^2 f= -1/3 s=3/16 r2 field: found 10,986, density 0.2344
+01:39:06 16^2 f= -1/3 s=3/16 r2  zero: found 7,552, density 0.2305
+01:39:07 16^2 f= -1/3 s=3/16 r3  zero: found 7,111, density 0.2266
+01:39:07 16^2 f= -1/3 s=3/16 r3 field: found 9,851, density 0.2266
+01:39:07 16^2 f= -1/3 s=3/16 r4 field: found 7,508, density 0.2305
+01:39:07 16^2 f= -1/3 s=3/16 r4  zero: found 7,863, density 0.2461
+01:39:08 16^2 f= -1/3 s= 1/4 r0  zero: found 7,013, density 0.3047
+01:39:08 16^2 f= -1/3 s= 1/4 r0 field: found 9,167, density 0.293
+01:39:09 16^2 f= -1/3 s= 1/4 r1  zero: found 7,449, density 0.3398
+01:39:09 16^2 f= -1/3 s= 1/4 r1 field: found 10,233, density 0.3438
+01:39:09 16^2 f= -1/3 s= 1/4 r2  zero: found 7,129, density 0.2969
+01:39:09 16^2 f= -1/3 s= 1/4 r2 field: found 8,585, density 0.3008
+01:39:10 16^2 f= -1/3 s= 1/4 r3  zero: found 7,999, density 0.2891
+01:39:10 16^2 f= -1/3 s= 1/4 r3 field: found 7,783, density 0.2852
+01:39:10 16^2 f= -1/3 s= 1/4 r4  zero: found 7,343, density 0.3359
+01:39:11 16^2 f= -1/3 s= 1/4 r4 field: found 8,291, density 0.3281
+01:39:11 16^2 f= -1/6 s= 1/8 r0 field: found 6,442, density 0.1367
+01:39:11 16^2 f= -1/6 s= 1/8 r0  zero: found 7,480, density 0.1562
+01:39:12 16^2 f= -1/6 s= 1/8 r1  zero: found 5,417, density 0.1758
+01:39:12 16^2 f= -1/6 s= 1/8 r1 field: found 8,363, density 0.168
+01:39:12 16^2 f= -1/6 s= 1/8 r2 field: found 6,999, density 0.1484
+01:39:12 16^2 f= -1/6 s= 1/8 r2  zero: found 5,938, density 0.1562
+01:39:13 16^2 f= -1/6 s= 1/8 r3  zero: found 5,021, density 0.168
+01:39:13 16^2 f= -1/6 s= 1/8 r3 field: found 7,861, density 0.1484
+01:39:13 16^2 f= -1/6 s= 1/8 r4 field: found 7,481, density 0.1719
+01:39:13 16^2 f= -1/6 s= 1/8 r4  zero: found 6,512, density 0.1602
+01:39:14 16^2 f= -1/6 s=3/16 r0 field: found 8,071, density 0.2344
+01:39:14 16^2 f= -1/6 s=3/16 r0  zero: found 7,443, density 0.2461
+01:39:15 16^2 f= -1/6 s=3/16 r1  zero: found 7,168, density 0.2422
+01:39:15 16^2 f= -1/6 s=3/16 r1 field: found 7,275, density 0.2578
+01:39:15 16^2 f= -1/6 s=3/16 r2 field: found 12,054, density 0.2578
+01:39:16 16^2 f= -1/6 s=3/16 r2  zero: found 5,118, density 0.2383
+01:39:16 16^2 f= -1/6 s=3/16 r3 field: found 8,681, density 0.2969
+01:39:17 16^2 f= -1/6 s=3/16 r3  zero: found 6,067, density 0.2852
+01:39:17 16^2 f= -1/6 s=3/16 r4 field: found 7,814, density 0.2266
+01:39:17 16^2 f= -1/6 s=3/16 r4  zero: found 6,484, density 0.2422
+01:39:18 16^2 f= -1/6 s= 1/4 r0 field: found 12,171, density 0.3008
+01:39:18 16^2 f= -1/6 s= 1/4 r0  zero: found 7,558, density 0.2969
+01:39:18 16^2 f= -1/6 s= 1/4 r1 field: found 7,650, density 0.3086
+01:39:19 16^2 f= -1/6 s= 1/4 r1  zero: found 9,014, density 0.3203
+01:39:19 16^2 f= -1/6 s= 1/4 r2 field: found 12,135, density 0.2695
+01:39:20 16^2 f= -1/6 s= 1/4 r3 field: found 9,676, density 0.3398
+01:39:20 16^2 f= -1/6 s= 1/4 r2  zero: found 7,734, density 0.2891
+01:39:20 16^2 f= -1/6 s= 1/4 r3  zero: found 6,946, density 0.332
+01:39:21 16^2 f= -1/6 s= 1/4 r4 field: found 5,390, density 0.3086
+01:39:21 16^2 f= -1/6 s= 1/4 r4  zero: found 6,630, density 0.3164
+01:39:23 32^2 f= -2/3 s= 1/8 r0 field: found 12,197, density 0.1641
+01:39:24 32^2 f= -2/3 s= 1/8 r0  zero: found 33,267, density 0.1582
+01:39:25 32^2 f= -2/3 s= 1/8 r1 field: found 12,735, density 0.165
+01:39:27 32^2 f= -2/3 s= 1/8 r2 field: found 10,911, density 0.1562
+01:39:27 32^2 f= -2/3 s= 1/8 r1  zero: found 31,401, density 0.166
+01:39:29 32^2 f= -2/3 s= 1/8 r3 field: found 11,791, density 0.1484
+01:39:30 32^2 f= -2/3 s= 1/8 r2  zero: found 37,054, density 0.1572
+01:39:32 32^2 f= -2/3 s= 1/8 r3  zero: found 31,745, density 0.1572
+01:39:32 32^2 f= -2/3 s= 1/8 r4 field: found 9,089, density 0.1553
+01:39:35 32^2 f= -2/3 s= 1/8 r4  zero: found 32,307, density 0.1631
+01:39:36 32^2 f= -2/3 s=3/16 r0 field: found 31,831, density 0.2031
+01:39:38 32^2 f= -2/3 s=3/16 r0  zero: found 32,527, density 0.2168
+01:39:39 32^2 f= -2/3 s=3/16 r1 field: found 32,530, density 0.2158
+01:39:42 32^2 f= -2/3 s=3/16 r2 field: found 14,706, density 0.2197
+01:39:42 32^2 f= -2/3 s=3/16 r1  zero: found 37,834, density 0.2266
+01:39:45 32^2 f= -2/3 s=3/16 r2  zero: found 38,679, density 0.2354
+01:39:45 32^2 f= -2/3 s=3/16 r3 field: found 32,198, density 0.2275
+01:39:47 32^2 f= -2/3 s=3/16 r4 field: found 13,136, density 0.2285
+01:39:48 32^2 f= -2/3 s=3/16 r3  zero: found 36,923, density 0.2314
+01:39:51 32^2 f= -2/3 s=3/16 r4  zero: found 37,189, density 0.2324
+01:39:52 32^2 f= -2/3 s= 1/4 r0 field: found 33,212, density 0.2637
+01:39:54 32^2 f= -2/3 s= 1/4 r0  zero: found 44,720, density 0.2715
+01:39:55 32^2 f= -2/3 s= 1/4 r1 field: found 32,214, density 0.2861
+01:39:58 32^2 f= -2/3 s= 1/4 r1  zero: found 37,410, density 0.3057
+01:39:59 32^2 f= -2/3 s= 1/4 r2 field: found 32,497, density 0.2588
+01:40:01 32^2 f= -2/3 s= 1/4 r2  zero: found 38,580, density 0.2783
+01:40:02 32^2 f= -2/3 s= 1/4 r3 field: found 35,370, density 0.25
+01:40:05 32^2 f= -2/3 s= 1/4 r3  zero: found 39,303, density 0.2656
+--- resumed after environment restart 01:40:54 ---
+242 runs pending, 116 already recorded (never rerun)
+01:40:57 32^2 f= -2/3 s= 1/4 r4 field: found 32,403, density 0.2617
+01:40:58 32^2 f= -2/3 s= 1/4 r4  zero: found 40,941, density 0.2715
+01:41:00 32^2 f= -1/3 s= 1/8 r0  zero: found 24,954, density 0.1553
+01:41:01 32^2 f= -1/3 s= 1/8 r0 field: found 39,540, density 0.1592
+01:41:04 32^2 f= -1/3 s= 1/8 r1 field: found 40,351, density 0.1631
+01:41:04 32^2 f= -1/3 s= 1/8 r1  zero: found 37,043, density 0.1514
+01:41:07 32^2 f= -1/3 s= 1/8 r2  zero: found 32,248, density 0.1543
+01:41:07 32^2 f= -1/3 s= 1/8 r2 field: found 35,761, density 0.166
+01:41:10 32^2 f= -1/3 s= 1/8 r3  zero: found 30,211, density 0.1602
+01:41:11 32^2 f= -1/3 s= 1/8 r3 field: found 38,536, density 0.1748
+01:41:14 32^2 f= -1/3 s= 1/8 r4  zero: found 32,956, density 0.1621
+01:41:14 32^2 f= -1/3 s= 1/8 r4 field: found 37,171, density 0.1514
+01:41:17 32^2 f= -1/3 s=3/16 r0  zero: found 40,813, density 0.2334
+01:41:17 32^2 f= -1/3 s=3/16 r0 field: found 42,933, density 0.2432
+01:41:20 32^2 f= -1/3 s=3/16 r1  zero: found 36,693, density 0.251
+01:41:21 32^2 f= -1/3 s=3/16 r1 field: found 46,328, density 0.2549
+01:41:24 32^2 f= -1/3 s=3/16 r2  zero: found 33,061, density 0.2471
+01:41:25 32^2 f= -1/3 s=3/16 r2 field: found 50,458, density 0.2344
+01:41:28 32^2 f= -1/3 s=3/16 r3  zero: found 38,011, density 0.2383
+01:41:28 32^2 f= -1/3 s=3/16 r3 field: found 52,229, density 0.2412
+01:41:31 32^2 f= -1/3 s=3/16 r4  zero: found 40,867, density 0.2451
+01:41:31 32^2 f= -1/3 s=3/16 r4 field: found 49,284, density 0.2383
+01:41:34 32^2 f= -1/3 s= 1/4 r0  zero: found 37,366, density 0.2891
+01:41:36 32^2 f= -1/3 s= 1/4 r0 field: found 59,512, density 0.2695
+01:41:39 32^2 f= -1/3 s= 1/4 r1  zero: found 36,556, density 0.2988
+01:41:39 32^2 f= -1/3 s= 1/4 r1 field: found 52,466, density 0.2861
+01:41:42 32^2 f= -1/3 s= 1/4 r2  zero: found 49,061, density 0.293
+01:41:43 32^2 f= -1/3 s= 1/4 r2 field: found 51,350, density 0.2822
+01:41:46 32^2 f= -1/3 s= 1/4 r3 field: found 43,508, density 0.2969
+01:41:46 32^2 f= -1/3 s= 1/4 r3  zero: found 37,369, density 0.3135
+01:41:50 32^2 f= -1/3 s= 1/4 r4  zero: found 41,279, density 0.292
+01:41:51 32^2 f= -1/3 s= 1/4 r4 field: found 50,363, density 0.2754
+01:41:53 32^2 f= -1/6 s= 1/8 r0 field: found 43,011, density 0.1582
+01:41:53 32^2 f= -1/6 s= 1/8 r0  zero: found 31,545, density 0.1602
+01:41:56 32^2 f= -1/6 s= 1/8 r1  zero: found 34,379, density 0.1689
+01:41:58 32^2 f= -1/6 s= 1/8 r1 field: found 62,259, density 0.1523
+01:42:00 32^2 f= -1/6 s= 1/8 r2 field: found 39,621, density 0.1533
+01:42:01 32^2 f= -1/6 s= 1/8 r2  zero: found 32,701, density 0.168
+01:42:03 32^2 f= -1/6 s= 1/8 r3 field: found 37,296, density 0.1699
+01:42:04 32^2 f= -1/6 s= 1/8 r3  zero: found 32,724, density 0.1592
+01:42:07 32^2 f= -1/6 s= 1/8 r4 field: found 49,353, density 0.1592
+01:42:07 32^2 f= -1/6 s= 1/8 r4  zero: found 34,254, density 0.165
+01:42:10 32^2 f= -1/6 s=3/16 r0  zero: found 36,951, density 0.2344
+01:42:11 32^2 f= -1/6 s=3/16 r0 field: found 52,108, density 0.2529
+01:42:14 32^2 f= -1/6 s=3/16 r1  zero: found 38,136, density 0.2217
+01:42:14 32^2 f= -1/6 s=3/16 r1 field: found 60,073, density 0.2305
+01:42:17 32^2 f= -1/6 s=3/16 r2  zero: found 37,440, density 0.2441
+01:42:21 32^2 f= -1/6 s=3/16 r3 field: found 48,932, density 0.2295
+01:42:22 32^2 f= -1/6 s=3/16 r2 field: found 128,515, density 0.2383
+01:42:24 32^2 f= -1/6 s=3/16 r3  zero: found 42,426, density 0.248
+01:42:25 32^2 f= -1/6 s=3/16 r4 field: found 41,182, density 0.2441
+01:42:27 32^2 f= -1/6 s=3/16 r4  zero: found 36,852, density 0.2383
+01:42:31 32^2 f= -1/6 s= 1/4 r0  zero: found 43,645, density 0.3018
+01:42:31 32^2 f= -1/6 s= 1/4 r0 field: found 101,486, density 0.2861
+01:42:34 32^2 f= -1/6 s= 1/4 r1  zero: found 43,616, density 0.2852
+01:42:38 32^2 f= -1/6 s= 1/4 r1 field: found 127,511, density 0.2715
+01:42:39 32^2 f= -1/6 s= 1/4 r2 field: found 52,274, density 0.3154
+01:42:41 32^2 f= -1/6 s= 1/4 r2  zero: found 38,090, density 0.3057
+01:42:45 32^2 f= -1/6 s= 1/4 r3  zero: found 38,806, density 0.3135
+01:42:46 32^2 f= -1/6 s= 1/4 r3 field: found 118,141, density 0.333
+01:42:49 32^2 f= -1/6 s= 1/4 r4 field: found 53,635, density 0.3105
+01:42:49 32^2 f= -1/6 s= 1/4 r4  zero: found 31,565, density 0.3018
+01:42:49 4^3 f= -2/3 s= 1/8 r0 field: found 1,594, density 0.1094
+01:42:49 4^3 f= -2/3 s= 1/8 r1 field: found 1,722, density 0.1094
+01:42:50 4^3 f= -2/3 s= 1/8 r0  zero: found 8,111, density 0.125
+01:42:50 4^3 f= -2/3 s= 1/8 r2 field: found 2,659, density 0.125
+01:42:50 4^3 f= -2/3 s= 1/8 r2  zero: found 2,955, density 0.125
+01:42:50 4^3 f= -2/3 s= 1/8 r3 field: found 1,124, density 0.1094
+01:42:50 4^3 f= -2/3 s= 1/8 r1  zero: found 16,302, density 0.1094
+01:42:50 4^3 f= -2/3 s= 1/8 r4 field: found 1,788, density 0.0938
+01:42:51 4^3 f= -2/3 s= 1/8 r3  zero: found 12,119, density 0.125
+01:42:51 4^3 f= -2/3 s= 1/8 r4  zero: found 9,180, density 0.0938
+01:42:51 4^3 f= -2/3 s=3/16 r0 field: found 2,832, density 0.1875
+01:42:52 4^3 f= -2/3 s=3/16 r1 field: found 14,651, density 0.1719
+01:42:53 4^3 f= -2/3 s=3/16 r0  zero: found 39,060, density 0.1875
+01:42:54 4^3 f= -2/3 s=3/16 r2 field: found 8,620, density 0.1875
+01:42:54 4^3 f= -2/3 s=3/16 r1  zero: found 36,260, density 0.1875
+01:42:54 4^3 f= -2/3 s=3/16 r2  zero: found 11,725, density 0.2031
+01:42:56 4^3 f= -2/3 s=3/16 r3 field: found 32,878, density 0.2031
+01:42:57 4^3 f= -2/3 s=3/16 r4 field: found 2,630, density 0.1719
+01:42:58 4^3 f= -2/3 s=3/16 r3  zero: found 52,192, density 0.2031
+01:42:58 4^3 f= -2/3 s=3/16 r4  zero: found 29,831, density 0.1562
+01:42:58 4^3 f= -2/3 s= 1/4 r0 field: found 13,621, density 0.2344
+01:42:59 4^3 f= -2/3 s= 1/4 r1 field: found 8,239, density 0.2344
+01:43:00 4^3 f= -2/3 s= 1/4 r0  zero: found 32,269, density 0.2344
+01:43:00 4^3 f= -2/3 s= 1/4 r2 field: found 7,088, density 0.2344
+01:43:01 4^3 f= -2/3 s= 1/4 r1  zero: found 37,506, density 0.2344
+01:43:02 4^3 f= -2/3 s= 1/4 r2  zero: found 33,731, density 0.25
+01:43:03 4^3 f= -2/3 s= 1/4 r3 field: found 30,817, density 0.2031
+01:43:04 4^3 f= -2/3 s= 1/4 r4 field: found 11,874, density 0.2812
+01:43:04 4^3 f= -2/3 s= 1/4 r3  zero: found 36,239, density 0.2188
+01:43:05 4^3 f= -1/3 s= 1/8 r0 field: found 7,508, density 0.0781
+01:43:05 4^3 f= -1/3 s= 1/8 r0  zero: found 10,257, density 0.0781
+01:43:05 4^3 f= -2/3 s= 1/4 r4  zero: found 31,420, density 0.2812
+01:43:06 4^3 f= -1/3 s= 1/8 r1 field: found 10,146, density 0.125
+01:43:06 4^3 f= -1/3 s= 1/8 r1  zero: found 7,330, density 0.125
+01:43:07 4^3 f= -1/3 s= 1/8 r2 field: found 13,421, density 0.0781
+01:43:07 4^3 f= -1/3 s= 1/8 r3 field: found 8,587, density 0.125
+01:43:08 4^3 f= -1/3 s= 1/8 r2  zero: found 32,194, density 0.0938
+01:43:08 4^3 f= -1/3 s= 1/8 r3  zero: found 11,236, density 0.1406
+01:43:09 4^3 f= -1/3 s= 1/8 r4 field: found 20,435, density 0.125
+01:43:09 4^3 f= -1/3 s= 1/8 r4  zero: found 22,378, density 0.1406
+01:43:09 4^3 f= -1/3 s=3/16 r0 field: found 7,462, density 0.2188
+01:43:10 4^3 f= -1/3 s=3/16 r0  zero: found 9,557, density 0.2188
+01:43:11 4^3 f= -1/3 s=3/16 r1 field: found 24,937, density 0.2031
+01:43:12 4^3 f= -1/3 s=3/16 r1  zero: found 39,932, density 0.1875
+01:43:12 4^3 f= -1/3 s=3/16 r2 field: found 20,494, density 0.1406
+01:43:13 4^3 f= -1/3 s=3/16 r2  zero: found 11,210, density 0.1406
+01:43:13 4^3 f= -1/3 s=3/16 r3  zero: found 9,810, density 0.2656
+01:43:14 4^3 f= -1/3 s=3/16 r4 field: found 7,531, density 0.1719
+01:43:14 4^3 f= -1/3 s=3/16 r3 field: found 33,402, density 0.2812
+01:43:15 4^3 f= -1/3 s=3/16 r4  zero: found 14,550, density 0.1875
+01:43:15 4^3 f= -1/3 s= 1/4 r0  zero: found 2,907, density 0.1406
+01:43:15 4^3 f= -1/3 s= 1/4 r0 field: found 10,552, density 0.1562
+01:43:16 4^3 f= -1/3 s= 1/4 r1 field: found 26,203, density 0.2812
+01:43:17 4^3 f= -1/3 s= 1/4 r1  zero: found 35,821, density 0.2969
+01:43:17 4^3 f= -1/3 s= 1/4 r2 field: found 9,653, density 0.2812
+01:43:18 4^3 f= -1/3 s= 1/4 r2  zero: found 34,982, density 0.2656
+01:43:19 4^3 f= -1/3 s= 1/4 r3 field: found 38,106, density 0.2344
+01:43:20 4^3 f= -1/3 s= 1/4 r4 field: found 8,988, density 0.2344
+01:43:20 4^3 f= -1/3 s= 1/4 r4  zero: found 9,595, density 0.2344
+01:43:21 4^3 f= -1/3 s= 1/4 r3  zero: found 39,392, density 0.25
+01:43:21 4^3 f= -1/6 s= 1/8 r0 field: found 7,322, density 0.125
+01:43:21 4^3 f= -1/6 s= 1/8 r0  zero: found 8,719, density 0.1094
+01:43:21 4^3 f= -1/6 s= 1/8 r1 field: found 9,762, density 0.1094
+01:43:22 4^3 f= -1/6 s= 1/8 r1  zero: found 8,328, density 0.125
+01:43:23 4^3 f= -1/6 s= 1/8 r2  zero: found 29,206, density 0.1406
+01:43:23 4^3 f= -1/6 s= 1/8 r2 field: found 33,267, density 0.1406
+01:43:24 4^3 f= -1/6 s= 1/8 r3  zero: found 13,723, density 0.1094
+01:43:25 4^3 f= -1/6 s= 1/8 r4 field: found 7,668, density 0.1094
+01:43:25 4^3 f= -1/6 s= 1/8 r3 field: found 33,056, density 0.125
+01:43:26 4^3 f= -1/6 s=3/16 r0 field: found 8,278, density 0.1875
+01:43:26 4^3 f= -1/6 s= 1/8 r4  zero: found 31,696, density 0.0938
+01:43:28 4^3 f= -1/6 s=3/16 r0  zero: found 38,565, density 0.1719
+01:43:28 4^3 f= -1/6 s=3/16 r1 field: found 31,827, density 0.2031
+01:43:28 4^3 f= -1/6 s=3/16 r1  zero: found 10,632, density 0.1875
+01:43:30 4^3 f= -1/6 s=3/16 r2 field: found 33,059, density 0.1562
+01:43:30 4^3 f= -1/6 s=3/16 r2  zero: found 32,877, density 0.1719
+01:43:31 4^3 f= -1/6 s=3/16 r3 field: found 12,071, density 0.2031
+01:43:31 4^3 f= -1/6 s=3/16 r4 field: found 11,690, density 0.2188
+01:43:32 4^3 f= -1/6 s=3/16 r3  zero: found 25,350, density 0.2188
+01:43:32 4^3 f= -1/6 s= 1/4 r0 field: found 11,681, density 0.2812
+01:43:34 4^3 f= -1/6 s=3/16 r4  zero: found 39,886, density 0.2031
+01:43:34 4^3 f= -1/6 s= 1/4 r0  zero: found 33,569, density 0.2656
+01:43:38 4^3 f= -1/6 s= 1/4 r1  zero: found 62,714, density 0.25
+01:43:39 4^3 f= -1/6 s= 1/4 r1 field: found 79,190, density 0.2656
+01:43:40 4^3 f= -1/6 s= 1/4 r2 field: found 23,017, density 0.1875
+01:43:40 4^3 f= -1/6 s= 1/4 r2  zero: found 11,613, density 0.2031
+01:43:41 4^3 f= -1/6 s= 1/4 r3 field: found 32,001, density 0.2969
+01:43:41 4^3 f= -1/6 s= 1/4 r3  zero: found 37,130, density 0.2812
+01:43:42 4^3 f= -1/6 s= 1/4 r4  zero: found 9,972, density 0.2031
+01:43:43 5^3 f= -2/3 s= 1/8 r0 field: found 7,372, density 0.104
+01:43:43 4^3 f= -1/6 s= 1/4 r4 field: found 33,264, density 0.2031
+01:43:45 5^3 f= -2/3 s= 1/8 r0  zero: found 34,241, density 0.088
+01:43:45 5^3 f= -2/3 s= 1/8 r1 field: found 32,266, density 0.152
+01:43:46 5^3 f= -2/3 s= 1/8 r2 field: found 9,659, density 0.112
+01:43:49 5^3 f= -2/3 s= 1/8 r1  zero: found 52,038, density 0.136
+01:43:49 5^3 f= -2/3 s= 1/8 r2  zero: found 42,513, density 0.112
+01:43:49 5^3 f= -2/3 s= 1/8 r3 field: found 7,819, density 0.112
+01:43:50 5^3 f= -2/3 s= 1/8 r4 field: found 8,476, density 0.12
+01:43:52 5^3 f= -2/3 s= 1/8 r3  zero: found 44,174, density 0.128
+01:43:53 5^3 f= -2/3 s= 1/8 r4  zero: found 38,680, density 0.128
+01:43:53 5^3 f= -2/3 s=3/16 r0 field: found 14,855, density 0.208
+01:43:55 5^3 f= -2/3 s=3/16 r0  zero: found 36,888, density 0.2
+01:43:56 5^3 f= -2/3 s=3/16 r1 field: found 53,222, density 0.224
+01:43:57 5^3 f= -2/3 s=3/16 r2 field: found 13,382, density 0.16
+01:44:00 5^3 f= -2/3 s=3/16 r1  zero: found 62,957, density 0.216
+01:44:00 5^3 f= -2/3 s=3/16 r2  zero: found 48,335, density 0.16
+01:44:10 5^3 f= -2/3 s=3/16 r3 field: found 135,998, density 0.208
+01:44:10 5^3 f= -2/3 s=3/16 r3  zero: found 151,834, density 0.224
+01:44:12 5^3 f= -2/3 s=3/16 r4 field: found 33,044, density 0.168
+01:44:13 5^3 f= -2/3 s=3/16 r4  zero: found 42,542, density 0.152
+01:44:15 5^3 f= -2/3 s= 1/4 r0 field: found 36,024, density 0.256
+01:44:17 5^3 f= -2/3 s= 1/4 r1 field: found 34,529, density 0.264
+01:44:27 5^3 f= -2/3 s= 1/4 r1  zero: found 155,754, density 0.264
+01:44:30 5^3 f= -2/3 s= 1/4 r2 field: found 38,735, density 0.272
+01:44:31 5^3 f= -2/3 s= 1/4 r0  zero: found 212,751, density 0.272
+01:44:33 5^3 f= -2/3 s= 1/4 r3 field: found 42,446, density 0.224
+01:44:42 5^3 f= -2/3 s= 1/4 r3  zero: found 133,082, density 0.216
+01:44:42 5^3 f= -2/3 s= 1/4 r2  zero: found 174,466, density 0.28
+01:44:43 5^3 f= -2/3 s= 1/4 r4 field: found 8,570, density 0.152
+01:44:45 5^3 f= -2/3 s= 1/4 r4  zero: found 37,013, density 0.16
+01:44:46 5^3 f= -1/3 s= 1/8 r0 field: found 54,126, density 0.096
+01:44:47 5^3 f= -1/3 s= 1/8 r1 field: found 9,817, density 0.144
+01:44:49 5^3 f= -1/3 s= 1/8 r0  zero: found 54,924, density 0.104
+01:44:51 5^3 f= -1/3 s= 1/8 r1  zero: found 59,658, density 0.128
+01:44:58 5^3 f= -1/3 s= 1/8 r2 field: found 128,902, density 0.136
+01:44:59 5^3 f= -1/3 s= 1/8 r2  zero: found 131,125, density 0.144
+01:45:01 5^3 f= -1/3 s= 1/8 r3 field: found 50,621, density 0.096
+01:45:03 5^3 f= -1/3 s= 1/8 r3  zero: found 60,941, density 0.112
+01:45:04 5^3 f= -1/3 s= 1/8 r4 field: found 53,264, density 0.12
+01:45:12 5^3 f= -1/3 s= 1/8 r4  zero: found 141,835, density 0.112
+01:45:14 5^3 f= -1/3 s=3/16 r0 field: found 131,572, density 0.176
+01:45:14 5^3 f= -1/3 s=3/16 r0  zero: found 36,647, density 0.184
+01:45:17 5^3 f= -1/3 s=3/16 r1 field: found 40,953, density 0.168
+01:45:17 5^3 f= -1/3 s=3/16 r1  zero: found 42,217, density 0.168
+01:45:26 5^3 f= -1/3 s=3/16 r2  zero: found 141,218, density 0.176
+01:45:28 5^3 f= -1/3 s=3/16 r2 field: found 150,044, density 0.16
+01:45:30 5^3 f= -1/3 s=3/16 r3 field: found 51,605, density 0.208
+01:45:30 5^3 f= -1/3 s=3/16 r3  zero: found 49,753, density 0.192
+01:45:33 5^3 f= -1/3 s=3/16 r4 field: found 46,674, density 0.224
+01:45:39 5^3 f= -1/3 s=3/16 r4  zero: found 135,212, density 0.208
+01:45:42 5^3 f= -1/3 s= 1/4 r0 field: found 134,961, density 0.256
+01:45:48 5^3 f= -1/3 s= 1/4 r0  zero: found 144,823, density 0.248
+01:45:51 5^3 f= -1/3 s= 1/4 r1 field: found 134,001, density 0.216
+01:45:52 5^3 f= -1/3 s= 1/4 r1  zero: found 50,382, density 0.224
+01:46:01 5^3 f= -1/3 s= 1/4 r2 field: found 144,359, density 0.288
+01:46:07 5^3 f= -1/3 s= 1/4 r2  zero: found 193,107, density 0.272
+01:46:10 5^3 f= -1/3 s= 1/4 r3  zero: found 51,591, density 0.208
+01:46:14 5^3 f= -1/3 s= 1/4 r3 field: found 182,339, density 0.208
+01:46:24 5^3 f= -1/3 s= 1/4 r4  zero: found 150,717, density 0.232
+01:46:36 5^3 f= -1/6 s= 1/8 r0 field: found 157,316, density 0.136
+01:46:38 5^3 f= -1/6 s= 1/8 r0  zero: found 32,958, density 0.152
+01:46:53 5^3 f= -1/6 s= 1/8 r1 field: found 195,817, density 0.12
+01:46:57 5^3 f= -1/6 s= 1/8 r1  zero: found 56,992, density 0.104
+01:46:59 5^3 f= -1/6 s= 1/8 r2 field: found 33,151, density 0.12
+01:47:03 5^3 f= -1/6 s= 1/8 r2  zero: found 56,539, density 0.136
+01:47:12 5^3 f= -1/6 s= 1/8 r3 field: found 138,994, density 0.12
+01:47:14 5^3 f= -1/6 s= 1/8 r3  zero: found 32,965, density 0.12
+01:47:18 5^3 f= -1/6 s= 1/8 r4 field: found 52,653, density 0.104
+01:47:18 5^3 f= -1/3 s= 1/4 r4 field: found 633,280, density 0.232
+01:47:19 5^3 f= -1/6 s= 1/8 r4  zero: found 13,163, density 0.12
+01:47:21 5^3 f= -1/6 s=3/16 r0  zero: found 34,312, density 0.16
+01:47:22 5^3 f= -1/6 s=3/16 r0 field: found 57,751, density 0.168
+01:47:32 5^3 f= -1/6 s=3/16 r1  zero: found 149,345, density 0.192
+01:47:33 5^3 f= -1/6 s=3/16 r1 field: found 167,509, density 0.184
+01:47:36 5^3 f= -1/6 s=3/16 r2 field: found 60,923, density 0.192
+01:47:44 5^3 f= -1/6 s=3/16 r2  zero: found 154,266, density 0.2
+01:47:56 5^3 f= -1/6 s=3/16 r3  zero: found 169,493, density 0.184
+01:48:11 5^3 f= -1/6 s=3/16 r4 field: found 198,971, density 0.192
+01:48:14 5^3 f= -1/6 s=3/16 r4  zero: found 42,829, density 0.184
+01:48:24 5^3 f= -1/6 s= 1/4 r0 field: found 144,786, density 0.264
+01:48:26 5^3 f= -1/6 s=3/16 r3 field: found 525,838, density 0.184
+01:48:41 5^3 f= -1/6 s= 1/4 r1 field: found 191,179, density 0.304
+01:48:51 5^3 f= -1/6 s= 1/4 r1  zero: found 147,637, density 0.288
+01:49:03 5^3 f= -1/6 s= 1/4 r2 field: found 154,138, density 0.248
+01:49:14 5^3 f= -1/6 s= 1/4 r2  zero: found 156,482, density 0.248
+01:49:16 5^3 f= -1/6 s= 1/4 r0  zero: found 559,840, density 0.248
+01:49:16 5^3 f= -1/6 s= 1/4 r3 field: found 35,160, density 0.216
+01:49:25 5^3 f= -1/6 s= 1/4 r4 field: found 132,292, density 0.24
+01:49:26 5^3 f= -1/6 s= 1/4 r3  zero: found 138,745, density 0.224
+01:49:36 5^3 f= -1/6 s= 1/4 r4  zero: found 155,871, density 0.256

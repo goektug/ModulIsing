@@ -1,0 +1,717 @@
+716 tasks pending, 0 already recorded (never rerun)
+23:31:21 16^2|f=-2/3|s=1/2|r0|A                                       sat-verified       7,532 
+23:31:21 16^2|f=-2/3|s=1/2|r0|C                                       unsat-validated    2,339 drat-trim: VERIFIED
+23:31:22 16^2|f=-2/3|s=1/2|r0|D                                       sat-verified       8,136 
+23:31:22 16^2|f=-2/3|s=1/2|r1|A                                       sat-verified       2,498 
+23:31:23 16^2|f=-2/3|s=1/2|r0|B                                       unsat-validated    8,258 drat-trim: VERIFIED
+23:31:25 16^2|f=-2/3|s=1/2|r1|C                                       unsat-validated    3,743 drat-trim: VERIFIED
+23:31:25 16^2|f=-2/3|s=1/2|r1|B                                       unsat-validated    5,281 drat-trim: VERIFIED
+23:31:25 16^2|f=-2/3|s=1/2|r2|A                                       sat-verified       2,353 
+23:31:26 16^2|f=-2/3|s=1/2|r1|D                                       sat-verified       7,583 
+23:31:28 16^2|f=-2/3|s=1/2|r2|B                                       unsat-validated    3,767 drat-trim: VERIFIED
+23:31:28 16^2|f=-2/3|s=1/2|r2|C                                       unsat-validated    3,544 drat-trim: VERIFIED
+23:31:28 16^2|f=-2/3|s=1/2|r2|D                                       sat-verified       8,276 
+23:31:29 16^2|f=-2/3|s=1/2|r3|A                                       sat-verified       7,051 
+23:31:29 16^2|f=-2/3|s=1/2|r3|C                                       unsat-validated    641 drat-trim: VERIFIED
+23:31:30 16^2|f=-2/3|s=1/2|r3|D                                       sat-verified       7,640 
+23:31:30 16^2|f=-2/3|s=1/2|r4|A                                       sat-verified       2,739 
+23:31:31 16^2|f=-2/3|s=1/2|r3|B                                       unsat-validated    6,653 drat-trim: VERIFIED
+23:31:32 16^2|f=-2/3|s=1/2|r4|C                                       unsat-validated    2,546 drat-trim: VERIFIED
+23:31:33 16^2|f=-2/3|s=1/2|r4|B                                       unsat-validated    4,883 drat-trim: VERIFIED
+23:31:33 16^2|f=-2/3|s=1/2|r4|D                                       sat-verified       7,798 
+23:31:33 16^2|f=-2/3|s=5/8|r0|A                                       sat-verified       1,393 
+23:31:33 16^2|f=-2/3|s=5/8|r0|B                                       sat-verified       8,907 
+23:31:34 16^2|f=-2/3|s=5/8|r0|C                                       unsat-validated    1,511 drat-trim: VERIFIED
+23:31:34 16^2|f=-2/3|s=5/8|r1|A                                       sat-verified       2,047 
+23:31:34 16^2|f=-2/3|s=5/8|r0|D                                       sat-verified       8,233 
+23:31:35 16^2|f=-2/3|s=5/8|r1|B                                       unsat-validated    1,189 drat-trim: VERIFIED
+23:31:35 16^2|f=-2/3|s=5/8|r1|C                                       unsat-validated    1,536 drat-trim: VERIFIED
+23:31:35 16^2|f=-2/3|s=5/8|r2|A                                       sat-verified       1,812 
+23:31:35 16^2|f=-2/3|s=5/8|r1|D                                       sat-verified       7,899 
+23:31:36 16^2|f=-2/3|s=5/8|r2|C                                       unsat-validated    2,761 drat-trim: VERIFIED
+23:31:37 16^2|f=-2/3|s=5/8|r2|D                                       sat-verified       8,883 
+23:31:37 16^2|f=-2/3|s=5/8|r3|A                                       sat-verified       1,932 
+23:31:38 16^2|f=-2/3|s=5/8|r2|B                                       unsat-validated    4,991 drat-trim: VERIFIED
+23:31:38 16^2|f=-2/3|s=5/8|r3|C                                       unsat-validated    2,256 drat-trim: VERIFIED
+23:31:39 16^2|f=-2/3|s=5/8|r3|D                                       sat-verified       7,926 
+23:31:39 16^2|f=-2/3|s=5/8|r4|A                                       sat-verified       2,313 
+23:31:40 16^2|f=-2/3|s=5/8|r3|B                                       unsat-validated    5,352 drat-trim: VERIFIED
+23:31:40 16^2|f=-2/3|s=5/8|r4|B                                       unsat-validated    1,706 drat-trim: VERIFIED
+23:31:41 16^2|f=-2/3|s=5/8|r4|C                                       unsat-validated    189 drat-trim: VERIFIED
+23:31:41 16^2|f=-2/3|s=3/4|r0|A                                       sat-verified       1,371 
+23:31:41 16^2|f=-2/3|s=5/8|r4|D                                       sat-verified       7,461 
+23:31:42 16^2|f=-2/3|s=3/4|r0|C                                       unsat-validated    2,291 drat-trim: VERIFIED
+23:31:42 16^2|f=-2/3|s=3/4|r0|B                                       sat-verified       24,427 
+23:31:42 16^2|f=-2/3|s=3/4|r1|A                                       sat-verified       1,237 
+23:31:43 16^2|f=-2/3|s=3/4|r0|D                                       sat-verified       14,354 
+23:31:43 16^2|f=-2/3|s=3/4|r1|B                                       sat-verified       7,856 
+23:31:44 16^2|f=-2/3|s=3/4|r1|D                                       sat-verified       8,378 
+23:31:44 16^2|f=-2/3|s=3/4|r1|C                                       unsat-validated    2,368 drat-trim: VERIFIED
+23:31:44 16^2|f=-2/3|s=3/4|r2|A                                       sat-verified       1,413 
+23:31:44 16^2|f=-2/3|s=3/4|r2|C                                       unsat-validated    278 drat-trim: VERIFIED
+23:31:45 16^2|f=-2/3|s=3/4|r2|D                                       sat-verified       8,108 
+23:31:45 16^2|f=-2/3|s=3/4|r3|A                                       sat-verified       1,288 
+23:31:46 16^2|f=-2/3|s=3/4|r2|B                                       unsat-validated    3,708 drat-trim: VERIFIED
+23:31:46 16^2|f=-2/3|s=3/4|r3|B                                       sat-verified       11,795 
+23:31:47 16^2|f=-2/3|s=3/4|r3|D                                       sat-verified       7,791 
+23:31:47 16^2|f=-2/3|s=3/4|r3|C                                       unsat-validated    3,134 drat-trim: VERIFIED
+23:31:47 16^2|f=-2/3|s=3/4|r4|A                                       sat-verified       1,769 
+23:31:48 16^2|f=-2/3|s=3/4|r4|C                                       unsat-validated    631 drat-trim: VERIFIED
+23:31:48 16^2|f=-2/3|s=3/4|r4|B                                       sat-verified       12,254 
+23:31:48 16^2|f=-2/3|s=3/4|r4|D                                       sat-verified       7,737 
+23:31:49 16^2|f=-1/3|s=1/2|r0|A                                       sat-verified       14,087 
+23:31:50 16^2|f=-1/3|s=1/2|r0|C                                       sat-verified       9,323 
+23:31:51 16^2|f=-1/3|s=1/2|r0|D                                       sat-verified       7,682 
+23:31:51 16^2|f=-1/3|s=1/2|r0|B                                       unsat-validated    7,998 drat-trim: VERIFIED
+23:31:51 16^2|f=-1/3|s=1/2|r1|A                                       sat-verified       9,059 
+23:31:52 16^2|f=-1/3|s=1/2|r1|C                                       sat-verified       10,617 
+23:31:53 16^2|f=-1/3|s=1/2|r1|D                                       sat-verified       8,569 
+23:31:54 16^2|f=-1/3|s=1/2|r1|B                                       unsat-validated    4,585 drat-trim: VERIFIED
+23:31:54 16^2|f=-1/3|s=1/2|r2|A                                       sat-verified       7,892 
+23:31:54 16^2|f=-1/3|s=1/2|r2|B                                       sat-verified       9,037 
+23:31:55 16^2|f=-1/3|s=1/2|r2|D                                       sat-verified       9,794 
+23:31:56 16^2|f=-1/3|s=1/2|r3|A                                       sat-verified       7,640 
+23:31:57 16^2|f=-1/3|s=1/2|r3|B                                       unsat-validated    351 drat-trim: VERIFIED
+23:31:57 16^2|f=-1/3|s=1/2|r2|C                                       unsat-validated    8,641 drat-trim: VERIFIED
+23:31:58 16^2|f=-1/3|s=1/2|r3|C                                       sat-verified       8,817 
+23:31:58 16^2|f=-1/3|s=1/2|r3|D                                       sat-verified       7,594 
+23:31:59 16^2|f=-1/3|s=1/2|r4|A                                       sat-verified       10,827 
+23:32:00 16^2|f=-1/3|s=1/2|r4|C                                       sat-verified       9,150 
+23:32:01 16^2|f=-1/3|s=1/2|r4|D                                       sat-verified       8,870 
+23:32:01 16^2|f=-1/3|s=1/2|r4|B                                       unsat-validated    9,201 drat-trim: VERIFIED
+23:32:02 16^2|f=-1/3|s=5/8|r0|A                                       sat-verified       7,449 
+23:32:02 16^2|f=-1/3|s=5/8|r0|C                                       sat-verified       8,543 
+23:32:03 16^2|f=-1/3|s=5/8|r0|D                                       sat-verified       7,438 
+23:32:04 16^2|f=-1/3|s=5/8|r1|A                                       sat-verified       7,500 
+23:32:04 16^2|f=-1/3|s=5/8|r1|B                                       sat-verified       8,286 
+23:32:05 16^2|f=-1/3|s=5/8|r0|B                                       unsat-validated    7,269 drat-trim: VERIFIED
+23:32:05 16^2|f=-1/3|s=5/8|r1|D                                       sat-verified       9,174 
+23:32:06 16^2|f=-1/3|s=5/8|r2|A                                       sat-verified       7,617 
+23:32:07 16^2|f=-1/3|s=5/8|r1|C                                       unsat-validated    7,918 drat-trim: VERIFIED
+23:32:09 16^2|f=-1/3|s=5/8|r2|B                                       unsat-validated    8,168 drat-trim: VERIFIED
+23:32:10 16^2|f=-1/3|s=5/8|r2|D                                       sat-verified       10,656 
+23:32:10 16^2|f=-1/3|s=5/8|r2|C                                       unsat-validated    4,774 drat-trim: VERIFIED
+23:32:10 16^2|f=-1/3|s=5/8|r3|A                                       sat-verified       7,663 
+23:32:11 16^2|f=-1/3|s=5/8|r3|B                                       unsat-validated    134 drat-trim: VERIFIED
+23:32:11 16^2|f=-1/3|s=5/8|r3|D                                       sat-verified       7,644 
+23:32:11 16^2|f=-1/3|s=5/8|r3|C                                       sat-verified       13,748 
+23:32:12 16^2|f=-1/3|s=5/8|r4|A                                       sat-verified       7,413 
+23:32:12 16^2|f=-1/3|s=5/8|r4|B                                       unsat-validated    875 drat-trim: VERIFIED
+23:32:13 16^2|f=-1/3|s=5/8|r4|D                                       sat-verified       8,659 
+23:32:13 16^2|f=-1/3|s=3/4|r0|A                                       sat-verified       1,778 
+23:32:15 16^2|f=-1/3|s=5/8|r4|C                                       unsat-validated    8,311 drat-trim: VERIFIED
+23:32:16 16^2|f=-1/3|s=3/4|r0|C                                       sat-verified       7,939 
+23:32:16 16^2|f=-1/3|s=3/4|r0|B                                       unsat-validated    6,300 drat-trim: VERIFIED
+23:32:16 16^2|f=-1/3|s=3/4|r1|A                                       sat-verified       1,610 
+23:32:16 16^2|f=-1/3|s=3/4|r0|D                                       sat-verified       7,527 
+23:32:17 16^2|f=-1/3|s=3/4|r1|B                                       sat-verified       11,020 
+23:32:17 16^2|f=-1/3|s=3/4|r1|C                                       sat-verified       12,821 
+23:32:18 16^2|f=-1/3|s=3/4|r2|A                                       sat-verified       2,378 
+23:32:18 16^2|f=-1/3|s=3/4|r1|D                                       sat-verified       8,325 
+23:32:20 16^2|f=-1/3|s=3/4|r2|B                                       unsat-validated    4,619 drat-trim: VERIFIED
+23:32:21 16^2|f=-1/3|s=3/4|r2|C                                       unsat-validated    9,655 drat-trim: VERIFIED
+23:32:21 16^2|f=-1/3|s=3/4|r2|D                                       sat-verified       9,789 
+23:32:21 16^2|f=-1/3|s=3/4|r3|A                                       sat-verified       1,708 
+23:32:24 16^2|f=-1/3|s=3/4|r3|C                                       unsat-validated    5,861 drat-trim: VERIFIED
+23:32:24 16^2|f=-1/3|s=3/4|r3|B                                       unsat-validated    7,816 drat-trim: VERIFIED
+23:32:24 16^2|f=-1/3|s=3/4|r4|A                                       sat-verified       1,489 
+23:32:25 16^2|f=-1/3|s=3/4|r3|D                                       sat-verified       8,035 
+23:32:27 16^2|f=-1/3|s=3/4|r4|B                                       unsat-validated    8,762 drat-trim: VERIFIED
+23:32:28 16^2|f=-1/3|s=3/4|r4|C                                       unsat-validated    6,926 drat-trim: VERIFIED
+23:32:28 16^2|f=-1/3|s=3/4|r4|D                                       sat-verified       9,870 
+23:32:28 16^2|f=-1/6|s=1/2|r0|A                                       sat-verified       11,477 
+23:32:29 16^2|f=-1/6|s=1/2|r0|C                                       sat-verified       7,612 
+23:32:30 16^2|f=-1/6|s=1/2|r0|D                                       sat-verified       7,702 
+23:32:30 16^2|f=-1/6|s=1/2|r0|B                                       unsat-validated    4,439 drat-trim: VERIFIED
+23:32:31 16^2|f=-1/6|s=1/2|r1|A                                       sat-verified       10,661 
+23:32:31 16^2|f=-1/6|s=1/2|r1|B                                       sat-verified       7,745 
+23:32:31 16^2|f=-1/6|s=1/2|r1|D                                       sat-verified       7,885 
+23:32:31 16^2|f=-1/6|s=1/2|r1|C                                       sat-verified       8,135 
+23:32:32 16^2|f=-1/6|s=1/2|r2|A                                       sat-verified       8,605 
+23:32:33 16^2|f=-1/6|s=1/2|r2|C                                       sat-verified       9,997 
+23:32:34 16^2|f=-1/6|s=1/2|r2|D                                       sat-verified       8,371 
+23:32:34 16^2|f=-1/6|s=1/2|r2|B                                       unsat-validated    7,121 drat-trim: VERIFIED
+23:32:34 16^2|f=-1/6|s=1/2|r3|A                                       sat-verified       7,471 
+23:32:35 16^2|f=-1/6|s=1/2|r3|C                                       sat-verified       8,890 
+23:32:36 16^2|f=-1/6|s=1/2|r3|D                                       sat-verified       7,705 
+23:32:36 16^2|f=-1/6|s=1/2|r3|B                                       unsat-validated    3,632 drat-trim: VERIFIED
+23:32:36 16^2|f=-1/6|s=1/2|r4|A                                       sat-verified       10,326 
+23:32:37 16^2|f=-1/6|s=1/2|r4|B                                       sat-verified       8,079 
+23:32:37 16^2|f=-1/6|s=1/2|r4|C                                       sat-verified       7,871 
+23:32:38 16^2|f=-1/6|s=1/2|r4|D                                       sat-verified       7,709 
+23:32:38 16^2|f=-1/6|s=5/8|r0|A                                       sat-verified       12,528 
+23:32:40 16^2|f=-1/6|s=5/8|r0|C                                       unsat-validated    4,593 drat-trim: VERIFIED
+23:32:41 16^2|f=-1/6|s=5/8|r0|B                                       unsat-validated    8,294 drat-trim: VERIFIED
+23:32:41 16^2|f=-1/6|s=5/8|r0|D                                       sat-verified       7,799 
+23:32:41 16^2|f=-1/6|s=5/8|r1|A                                       sat-verified       7,597 
+23:32:42 16^2|f=-1/6|s=5/8|r1|B                                       unsat-validated    1,700 drat-trim: VERIFIED
+23:32:42 16^2|f=-1/6|s=5/8|r1|C                                       sat-verified       8,274 
+23:32:43 16^2|f=-1/6|s=5/8|r1|D                                       sat-verified       9,281 
+23:32:43 16^2|f=-1/6|s=5/8|r2|A                                       sat-verified       8,987 
+23:32:43 16^2|f=-1/6|s=5/8|r2|B                                       sat-verified       8,222 
+23:32:44 16^2|f=-1/6|s=5/8|r2|D                                       sat-verified       12,415 
+23:32:45 16^2|f=-1/6|s=5/8|r3|A                                       sat-verified       9,162 
+23:32:46 16^2|f=-1/6|s=5/8|r2|C                                       unsat-validated    13,141 drat-trim: VERIFIED
+23:32:48 16^2|f=-1/6|s=5/8|r3|B                                       unsat-validated    5,673 drat-trim: VERIFIED
+23:32:48 16^2|f=-1/6|s=5/8|r3|D                                       sat-verified       8,445 
+23:32:49 16^2|f=-1/6|s=5/8|r4|A                                       sat-verified       8,099 
+23:32:49 16^2|f=-1/6|s=5/8|r3|C                                       unsat-validated    7,310 drat-trim: VERIFIED
+23:32:50 16^2|f=-1/6|s=5/8|r4|B                                       sat-verified       9,439 
+23:32:50 16^2|f=-1/6|s=5/8|r4|D                                       sat-verified       7,475 
+23:32:51 16^2|f=-1/6|s=3/4|r0|A                                       sat-verified       8,188 
+23:32:51 16^2|f=-1/6|s=5/8|r4|C                                       unsat-validated    3,600 drat-trim: VERIFIED
+23:32:54 16^2|f=-1/6|s=3/4|r0|B                                       unsat-validated    11,508 drat-trim: VERIFIED
+23:32:54 16^2|f=-1/6|s=3/4|r0|C                                       unsat-validated    5,703 drat-trim: VERIFIED
+23:32:55 16^2|f=-1/6|s=3/4|r0|D                                       sat-verified       7,886 
+23:32:55 16^2|f=-1/6|s=3/4|r1|A                                       sat-verified       12,121 
+23:32:56 16^2|f=-1/6|s=3/4|r1|B                                       unsat-validated    3,259 drat-trim: VERIFIED
+23:32:56 16^2|f=-1/6|s=3/4|r1|C                                       sat-verified       8,759 
+23:32:56 16^2|f=-1/6|s=3/4|r1|D                                       sat-verified       10,889 
+23:32:57 16^2|f=-1/6|s=3/4|r2|A                                       sat-verified       8,436 
+23:32:57 16^2|f=-1/6|s=3/4|r2|B                                       sat-verified       8,198 
+23:32:58 16^2|f=-1/6|s=3/4|r2|C                                       sat-verified       9,931 
+23:32:58 16^2|f=-1/6|s=3/4|r2|D                                       sat-verified       7,353 
+23:32:58 16^2|f=-1/6|s=3/4|r3|B                                       sat-verified       5,425 
+23:32:59 16^2|f=-1/6|s=3/4|r3|A                                       sat-verified       7,660 
+23:32:59 16^2|f=-1/6|s=3/4|r3|C                                       sat-verified       8,933 
+23:32:59 16^2|f=-1/6|s=3/4|r3|D                                       sat-verified       6,679 
+23:33:00 16^2|f=-1/6|s=3/4|r4|A                                       sat-verified       7,572 
+23:33:02 16^2|f=-1/6|s=3/4|r4|B                                       unsat-validated    8,449 drat-trim: VERIFIED
+23:33:03 16^2|f=-1/6|s=3/4|r4|C                                       unsat-validated    6,148 drat-trim: VERIFIED
+23:33:03 16^2|f=-1/6|s=3/4|r4|D                                       sat-verified       8,342 
+23:33:06 32^2|f=-2/3|s=1/2|r0|A                                       sat-verified       13,754 
+23:33:09 32^2|f=-2/3|s=1/2|r0|C                                       unsat-validated    703 drat-trim: VERIFIED
+23:33:13 32^2|f=-2/3|s=1/2|r0|B                                       unsat-validated    5,745 drat-trim: VERIFIED
+23:33:13 32^2|f=-2/3|s=1/2|r0|D                                       sat-verified       41,515 
+23:33:17 32^2|f=-2/3|s=1/2|r1|A                                       sat-verified       32,427 
+23:33:20 32^2|f=-2/3|s=1/2|r1|C                                       unsat-validated    2,690 drat-trim: VERIFIED
+23:33:24 32^2|f=-2/3|s=1/2|r1|D                                       sat-verified       41,554 
+23:33:25 32^2|f=-2/3|s=1/2|r1|B                                       unsat-validated    20,053 drat-trim: VERIFIED
+23:33:26 32^2|f=-2/3|s=1/2|r2|A                                       sat-verified       12,369 
+23:33:29 32^2|f=-2/3|s=1/2|r2|C                                       unsat-validated    3,385 drat-trim: VERIFIED
+23:33:33 32^2|f=-2/3|s=1/2|r2|D                                       sat-verified       35,736 
+23:33:36 32^2|f=-2/3|s=1/2|r2|B                                       unsat-validated    11,103 drat-trim: VERIFIED
+23:33:37 32^2|f=-2/3|s=1/2|r3|A                                       sat-verified       33,294 
+23:33:40 32^2|f=-2/3|s=1/2|r3|C                                       unsat-validated    687 drat-trim: VERIFIED
+23:33:44 32^2|f=-2/3|s=1/2|r3|D                                       sat-verified       35,853 
+23:33:45 32^2|f=-2/3|s=1/2|r3|B                                       unsat-validated    4,071 drat-trim: VERIFIED
+23:33:47 32^2|f=-2/3|s=1/2|r4|A                                       sat-verified       14,439 
+23:33:50 32^2|f=-2/3|s=1/2|r4|C                                       unsat-validated    1,441 drat-trim: VERIFIED
+23:33:55 32^2|f=-2/3|s=1/2|r4|D                                       sat-verified       37,999 
+23:33:58 32^2|f=-2/3|s=1/2|r4|B                                       unsat-validated    15,003 drat-trim: VERIFIED
+23:33:59 32^2|f=-2/3|s=5/8|r0|A                                       sat-verified       8,549 
+23:34:02 32^2|f=-2/3|s=5/8|r0|C                                       unsat-validated    148 drat-trim: VERIFIED
+23:34:08 32^2|f=-2/3|s=5/8|r0|D                                       sat-verified       39,326 
+23:34:08 32^2|f=-2/3|s=5/8|r0|B                                       unsat-validated    8,290 drat-trim: VERIFIED
+23:34:11 32^2|f=-2/3|s=5/8|r1|B                                       unsat-validated    1,545 drat-trim: VERIFIED
+23:34:11 32^2|f=-2/3|s=5/8|r1|A                                       sat-verified       8,485 
+23:34:14 32^2|f=-2/3|s=5/8|r1|C                                       unsat-validated    127 drat-trim: VERIFIED
+23:34:16 32^2|f=-2/3|s=5/8|r1|D                                       sat-verified       42,202 
+23:34:17 32^2|f=-2/3|s=5/8|r2|A                                       sat-verified       9,026 
+23:34:20 32^2|f=-2/3|s=5/8|r2|C                                       unsat-validated    473 drat-trim: VERIFIED
+23:34:24 32^2|f=-2/3|s=5/8|r2|D                                       sat-verified       41,330 
+23:34:26 32^2|f=-2/3|s=5/8|r2|B                                       unsat-validated    5,002 drat-trim: VERIFIED
+23:34:28 32^2|f=-2/3|s=5/8|r3|A                                       sat-verified       11,127 
+23:34:31 32^2|f=-2/3|s=5/8|r3|C                                       unsat-validated    2,580 drat-trim: VERIFIED
+23:34:35 32^2|f=-2/3|s=5/8|r3|D                                       sat-verified       41,695 
+23:34:38 32^2|f=-2/3|s=5/8|r4|A                                       sat-verified       9,063 
+23:34:41 32^2|f=-2/3|s=5/8|r4|B                                       unsat-validated    666 drat-trim: VERIFIED
+23:34:45 32^2|f=-2/3|s=5/8|r3|B                                       unsat-validated    40,626 drat-trim: VERIFIED
+23:34:50 32^2|f=-2/3|s=5/8|r4|C                                       unsat-validated    4,372 drat-trim: VERIFIED
+23:34:51 32^2|f=-2/3|s=3/4|r0|A                                       sat-verified       2,647 
+23:34:51 32^2|f=-2/3|s=5/8|r4|D                                       sat-verified       43,693 
+23:34:55 32^2|f=-2/3|s=3/4|r0|C                                       unsat-validated    739 drat-trim: VERIFIED
+23:34:59 32^2|f=-2/3|s=3/4|r0|D                                       sat-verified       38,088 
+23:35:02 32^2|f=-2/3|s=3/4|r1|A                                       sat-verified       7,857 
+23:35:10 32^2|f=-2/3|s=3/4|r0|B                                       unsat-validated    77,529 drat-trim: VERIFIED
+23:35:13 32^2|f=-2/3|s=3/4|r1|C                                       unsat-validated    12 drat-trim: VERIFIED
+23:35:17 32^2|f=-2/3|s=3/4|r1|D                                       sat-verified       41,700 
+23:35:18 32^2|f=-2/3|s=3/4|r2|A                                       sat-verified       2,301 
+23:35:22 32^2|f=-2/3|s=3/4|r1|B                                       unsat-validated    53,389 drat-trim: VERIFIED
+23:35:26 32^2|f=-2/3|s=3/4|r2|C                                       unsat-validated    149 drat-trim: VERIFIED
+23:35:29 32^2|f=-2/3|s=3/4|r2|B                                       unsat-validated    10,773 drat-trim: VERIFIED
+23:35:30 32^2|f=-2/3|s=3/4|r2|D                                       sat-verified       42,214 
+23:35:32 32^2|f=-2/3|s=3/4|r3|A                                       sat-verified       8,041 
+23:35:35 32^2|f=-2/3|s=3/4|r3|C                                       unsat-validated    2,146 drat-trim: VERIFIED
+23:35:39 32^2|f=-2/3|s=3/4|r3|D                                       sat-verified       37,514 
+23:35:40 32^2|f=-2/3|s=3/4|r3|B                                       unsat-validated    5,109 drat-trim: VERIFIED
+23:35:42 32^2|f=-2/3|s=3/4|r4|A                                       sat-verified       7,633 
+23:35:45 32^2|f=-2/3|s=3/4|r4|C                                       unsat-validated    2,108 drat-trim: VERIFIED
+23:35:50 32^2|f=-2/3|s=3/4|r4|D                                       sat-verified       39,938 
+23:35:54 32^2|f=-2/3|s=3/4|r4|B                                       unsat-validated    27,687 drat-trim: VERIFIED
+23:35:54 32^2|f=-1/3|s=1/2|r0|A                                       sat-verified       42,682 
+23:36:00 32^2|f=-1/3|s=1/2|r0|C                                       sat-verified       53,416 
+23:36:04 32^2|f=-1/3|s=1/2|r0|B                                       unsat-validated    5,000 drat-trim: VERIFIED
+23:36:07 32^2|f=-1/3|s=1/2|r0|D                                       sat-verified       41,700 
+23:36:09 32^2|f=-1/3|s=1/2|r1|A                                       sat-verified       38,461 
+23:36:19 32^2|f=-1/3|s=1/2|r1|C                                       unsat-validated    3,467 drat-trim: VERIFIED
+23:36:21 32^2|f=-1/3|s=1/2|r1|B                                       unsat-validated    5,533 drat-trim: VERIFIED
+23:36:23 32^2|f=-1/3|s=1/2|r1|D                                       sat-verified       43,416 
+23:36:27 32^2|f=-1/3|s=1/2|r2|A                                       sat-verified       42,771 
+23:36:35 32^2|f=-1/3|s=1/2|r2|B                                       unsat-validated    7,959 drat-trim: VERIFIED
+23:36:39 32^2|f=-1/3|s=1/2|r2|D                                       sat-verified       36,840 
+23:36:42 32^2|f=-1/3|s=1/2|r2|C                                       unsat-validated    45,391 drat-trim: VERIFIED
+23:36:44 32^2|f=-1/3|s=1/2|r3|A                                       sat-verified       47,518 
+23:36:54 32^2|f=-1/3|s=1/2|r3|B                                       unsat-validated    26,781 drat-trim: VERIFIED
+23:36:55 32^2|f=-1/3|s=1/2|r3|C                                       unsat-validated    8,496 drat-trim: VERIFIED
+23:36:59 32^2|f=-1/3|s=1/2|r3|D                                       sat-verified       40,240 
+23:37:00 32^2|f=-1/3|s=1/2|r4|A                                       sat-verified       48,015 
+23:37:03 32^2|f=-1/3|s=1/2|r4|B                                       sat-verified       44,645 
+23:37:09 32^2|f=-1/3|s=1/2|r4|D                                       sat-verified       41,744 
+23:37:13 32^2|f=-1/3|s=1/2|r4|C                                       unsat-validated    16,992 drat-trim: VERIFIED
+23:37:13 32^2|f=-1/3|s=5/8|r0|A                                       sat-verified       39,535 
+23:37:16 32^2|f=-1/3|s=5/8|r0|B                                       unsat-validated    2,999 drat-trim: VERIFIED
+23:37:20 32^2|f=-1/3|s=5/8|r0|D                                       sat-verified       44,292 
+23:37:25 32^2|f=-1/3|s=5/8|r1|A                                       sat-verified       42,011 
+23:37:26 32^2|f=-1/3|s=5/8|r0|C                                       unsat-validated    8,094 drat-trim: VERIFIED
+23:37:35 32^2|f=-1/3|s=5/8|r1|B                                       unsat-validated    8,831 drat-trim: VERIFIED
+23:37:38 32^2|f=-1/3|s=5/8|r1|C                                       unsat-validated    9,409 drat-trim: VERIFIED
+23:37:39 32^2|f=-1/3|s=5/8|r1|D                                       sat-verified       42,234 
+23:37:43 32^2|f=-1/3|s=5/8|r2|A                                       sat-verified       37,461 
+23:37:53 32^2|f=-1/3|s=5/8|r2|B                                       unsat-validated    13,652 drat-trim: VERIFIED
+23:37:57 32^2|f=-1/3|s=5/8|r2|C                                       unsat-validated    30,000 drat-trim: VERIFIED
+23:37:58 32^2|f=-1/3|s=5/8|r2|D                                       sat-verified       44,499 
+23:38:02 32^2|f=-1/3|s=5/8|r3|A                                       sat-verified       35,617 
+23:38:05 32^2|f=-1/3|s=5/8|r3|C                                       unsat-validated    2,293 drat-trim: VERIFIED
+23:38:09 32^2|f=-1/3|s=5/8|r3|D                                       sat-verified       47,235 
+23:38:09 32^2|f=-1/3|s=5/8|r3|B                                       unsat-validated    8,496 drat-trim: VERIFIED
+23:38:14 32^2|f=-1/3|s=5/8|r4|A                                       sat-verified       36,298 
+23:38:22 32^2|f=-1/3|s=5/8|r4|B                                       unsat-validated    9,469 drat-trim: VERIFIED
+23:38:24 32^2|f=-1/3|s=5/8|r4|C                                       unsat-validated    3,434 drat-trim: VERIFIED
+23:38:27 32^2|f=-1/3|s=3/4|r0|A                                       sat-verified       9,289 
+23:38:28 32^2|f=-1/3|s=5/8|r4|D                                       sat-verified       44,561 
+23:38:39 32^2|f=-1/3|s=3/4|r0|B                                       unsat-validated    16,229 drat-trim: VERIFIED
+23:38:42 32^2|f=-1/3|s=3/4|r0|C                                       unsat-validated    10,861 drat-trim: VERIFIED
+23:38:44 32^2|f=-1/3|s=3/4|r0|D                                       sat-verified       41,003 
+23:38:45 32^2|f=-1/3|s=3/4|r1|A                                       sat-verified       12,277 
+23:38:56 32^2|f=-1/3|s=3/4|r1|C                                       unsat-validated    10,310 drat-trim: VERIFIED
+23:38:58 32^2|f=-1/3|s=3/4|r1|B                                       unsat-validated    15,387 drat-trim: VERIFIED
+23:39:01 32^2|f=-1/3|s=3/4|r2|A                                       sat-verified       9,822 
+23:39:01 32^2|f=-1/3|s=3/4|r1|D                                       sat-verified       53,648 
+23:39:14 32^2|f=-1/3|s=3/4|r2|C                                       unsat-validated    8,523 drat-trim: VERIFIED
+23:39:15 32^2|f=-1/3|s=3/4|r2|B                                       unsat-validated    11,927 drat-trim: VERIFIED
+23:39:18 32^2|f=-1/3|s=3/4|r2|D                                       sat-verified       41,462 
+23:39:19 32^2|f=-1/3|s=3/4|r3|A                                       sat-verified       33,433 
+23:39:26 32^2|f=-1/3|s=3/4|r3|B                                       sat-verified       115,193 
+23:39:30 32^2|f=-1/3|s=3/4|r3|D                                       sat-verified       38,705 
+23:39:31 32^2|f=-1/3|s=3/4|r3|C                                       unsat-validated    11,701 drat-trim: VERIFIED
+23:39:33 32^2|f=-1/3|s=3/4|r4|A                                       sat-verified       9,601 
+23:39:34 32^2|f=-1/3|s=3/4|r4|B                                       unsat-validated    2,587 drat-trim: VERIFIED
+23:39:39 32^2|f=-1/3|s=3/4|r4|D                                       sat-verified       47,991 
+23:39:43 32^2|f=-1/6|s=1/2|r0|A                                       sat-verified       47,251 
+23:39:47 32^2|f=-1/3|s=3/4|r4|C                                       unsat-validated    21,602 drat-trim: VERIFIED
+23:39:56 32^2|f=-1/6|s=1/2|r0|B                                       unsat-validated    25,167 drat-trim: VERIFIED
+23:40:00 32^2|f=-1/6|s=1/2|r0|D                                       sat-verified       39,555 
+23:40:04 32^2|f=-1/6|s=1/2|r0|C                                       unsat-validated    55,173 drat-trim: VERIFIED
+23:40:05 32^2|f=-1/6|s=1/2|r1|A                                       sat-verified       51,497 
+23:40:18 32^2|f=-1/6|s=1/2|r1|C                                       unsat-validated    22,755 drat-trim: VERIFIED
+23:40:18 32^2|f=-1/6|s=1/2|r1|B                                       unsat-validated    21,044 drat-trim: VERIFIED
+23:40:22 32^2|f=-1/6|s=1/2|r1|D                                       sat-verified       44,499 
+23:40:24 32^2|f=-1/6|s=1/2|r2|A                                       sat-verified       60,727 
+23:40:30 32^2|f=-1/6|s=1/2|r2|C                                       sat-verified       61,553 
+23:40:31 32^2|f=-1/6|s=1/2|r2|B                                       unsat-validated    5,001 drat-trim: VERIFIED
+23:40:37 32^2|f=-1/6|s=1/2|r2|D                                       sat-verified       43,672 
+23:40:37 32^2|f=-1/6|s=1/2|r3|A                                       sat-verified       44,111 
+23:40:42 32^2|f=-1/6|s=1/2|r3|C                                       sat-verified       61,530 
+23:40:47 32^2|f=-1/6|s=1/2|r3|D                                       sat-verified       38,598 
+23:40:49 32^2|f=-1/6|s=1/2|r3|B                                       unsat-validated    8,848 drat-trim: VERIFIED
+23:40:52 32^2|f=-1/6|s=1/2|r4|B                                       unsat-validated    255 drat-trim: VERIFIED
+23:40:52 32^2|f=-1/6|s=1/2|r4|A                                       sat-verified       43,877 
+23:40:57 32^2|f=-1/6|s=1/2|r4|C                                       sat-verified       43,553 
+23:40:57 32^2|f=-1/6|s=1/2|r4|D                                       sat-verified       39,519 
+23:41:01 32^2|f=-1/6|s=5/8|r0|A                                       sat-verified       48,710 
+23:41:06 32^2|f=-1/6|s=5/8|r0|C                                       sat-verified       48,498 
+23:41:07 32^2|f=-1/6|s=5/8|r0|B                                       unsat-validated    10,763 drat-trim: VERIFIED
+23:41:10 32^2|f=-1/6|s=5/8|r0|D                                       sat-verified       42,934 
+23:41:13 32^2|f=-1/6|s=5/8|r1|A                                       sat-verified       62,083 
+23:41:22 32^2|f=-1/6|s=5/8|r1|B                                       unsat-validated    24,450 drat-trim: VERIFIED
+23:41:27 32^2|f=-1/6|s=5/8|r1|D                                       sat-verified       38,978 
+23:41:28 32^2|f=-1/6|s=5/8|r1|C                                       unsat-validated    38,425 drat-trim: VERIFIED
+23:41:31 32^2|f=-1/6|s=5/8|r2|A                                       sat-verified       44,548 
+23:41:37 32^2|f=-1/6|s=5/8|r2|C                                       sat-verified       49,621 
+23:41:41 32^2|f=-1/6|s=5/8|r2|D                                       sat-verified       48,040 
+23:41:41 32^2|f=-1/6|s=5/8|r2|B                                       unsat-validated    24,930 drat-trim: VERIFIED
+23:41:46 32^2|f=-1/6|s=5/8|r3|A                                       sat-verified       49,432 
+23:41:54 32^2|f=-1/6|s=5/8|r3|B                                       unsat-validated    30,002 drat-trim: VERIFIED
+23:41:58 32^2|f=-1/6|s=5/8|r3|D                                       sat-verified       38,223 
+23:42:01 32^2|f=-1/6|s=5/8|r3|C                                       unsat-validated    13,987 drat-trim: VERIFIED
+23:42:04 32^2|f=-1/6|s=5/8|r4|A                                       sat-verified       62,541 
+23:42:15 32^2|f=-1/6|s=5/8|r4|C                                       unsat-validated    9,256 drat-trim: VERIFIED
+23:42:16 32^2|f=-1/6|s=5/8|r4|B                                       unsat-validated    11,711 drat-trim: VERIFIED
+23:42:19 32^2|f=-1/6|s=5/8|r4|D                                       sat-verified       40,964 
+23:42:22 32^2|f=-1/6|s=3/4|r0|A                                       sat-verified       62,206 
+23:42:26 32^2|f=-1/6|s=3/4|r0|C                                       sat-verified       44,101 
+23:42:30 32^2|f=-1/6|s=3/4|r0|B                                       unsat-validated    6,139 drat-trim: VERIFIED
+23:42:30 32^2|f=-1/6|s=3/4|r0|D                                       sat-verified       43,822 
+23:42:35 32^2|f=-1/6|s=3/4|r1|A                                       sat-verified       49,819 
+23:42:41 32^2|f=-1/6|s=3/4|r1|B                                       unsat-validated    7,075 drat-trim: VERIFIED
+23:42:45 32^2|f=-1/6|s=3/4|r1|D                                       sat-verified       44,691 
+23:42:50 32^2|f=-1/6|s=3/4|r2|A                                       sat-verified       49,223 
+23:42:50 32^2|f=-1/6|s=3/4|r1|C                                       unsat-validated    37,756 drat-trim: VERIFIED
+23:43:01 32^2|f=-1/6|s=3/4|r2|B                                       unsat-validated    8,402 drat-trim: VERIFIED
+23:43:08 32^2|f=-1/6|s=3/4|r2|D                                       sat-verified       48,390 
+23:43:08 32^2|f=-1/6|s=3/4|r2|C                                       unsat-validated    37,010 drat-trim: VERIFIED
+23:43:14 32^2|f=-1/6|s=3/4|r3|A                                       sat-verified       53,019 
+23:43:22 32^2|f=-1/6|s=3/4|r3|B                                       unsat-validated    23,824 drat-trim: VERIFIED
+23:43:27 32^2|f=-1/6|s=3/4|r3|D                                       sat-verified       52,705 
+23:43:29 32^2|f=-1/6|s=3/4|r3|C                                       unsat-validated    34,852 drat-trim: VERIFIED
+23:43:33 32^2|f=-1/6|s=3/4|r4|A                                       sat-verified       50,944 
+23:43:37 32^2|f=-1/6|s=3/4|r4|B                                       sat-verified       80,574 
+23:43:42 32^2|f=-1/6|s=3/4|r4|D                                       sat-verified       47,424 
+23:43:42 4^3|f=-2/3|s=1/2|r0|A                                        sat-verified       1,447 
+23:43:44 4^3|f=-2/3|s=1/2|r0|B                                        sat-verified       37,708 
+23:43:45 32^2|f=-1/6|s=3/4|r4|C                                       unsat-validated    13,550 drat-trim: VERIFIED
+23:43:47 4^3|f=-2/3|s=1/2|r0|D                                        sat-verified       43,399 
+23:43:48 4^3|f=-2/3|s=1/2|r1|A                                        sat-verified       8,354 
+23:43:51 4^3|f=-2/3|s=1/2|r1|B                                        sat-verified       49,513 
+23:43:53 4^3|f=-2/3|s=1/2|r0|C                                        unsat-validated    46,616 drat-trim: VERIFIED
+23:43:56 4^3|f=-2/3|s=1/2|r1|C                                        unsat-validated    36,339 drat-trim: VERIFIED
+23:43:57 4^3|f=-2/3|s=1/2|r2|A                                        sat-verified       1,703 
+23:43:58 4^3|f=-2/3|s=1/2|r2|B                                        sat-verified       12,574 
+23:43:58 4^3|f=-2/3|s=1/2|r2|C                                        unsat-validated    2,923 drat-trim: VERIFIED
+23:44:00 4^3|f=-2/3|s=1/2|r2|D                                        sat-verified       14,531 
+23:44:00 4^3|f=-2/3|s=1/2|r3|A                                        sat-verified       1,337 
+23:44:01 4^3|f=-2/3|s=1/2|r3|B                                        sat-verified       12,875 
+23:44:02 4^3|f=-2/3|s=1/2|r1|D                                        sat-verified       132,643 
+23:44:04 4^3|f=-2/3|s=1/2|r3|D                                        sat-verified       44,281 
+23:44:04 4^3|f=-2/3|s=1/2|r4|A                                        sat-verified       1,536 
+23:44:06 4^3|f=-2/3|s=1/2|r3|C                                        unsat-validated    18,103 drat-trim: VERIFIED
+23:44:08 4^3|f=-2/3|s=1/2|r4|C                                        unsat-validated    5,453 drat-trim: VERIFIED
+23:44:15 4^3|f=-2/3|s=1/2|r4|B                                        sat-verified       140,125 
+23:44:15 4^3|f=-2/3|s=5/8|r0|A                                        sat-verified       1,024 
+23:44:17 4^3|f=-2/3|s=5/8|r0|B                                        sat-verified       38,861 
+23:44:19 4^3|f=-2/3|s=5/8|r0|C                                        unsat-validated    7,633 drat-trim: VERIFIED
+23:44:21 4^3|f=-2/3|s=5/8|r0|D                                        sat-verified       46,205 
+23:44:22 4^3|f=-2/3|s=5/8|r1|A                                        sat-verified       1,628 
+23:44:23 4^3|f=-2/3|s=5/8|r1|B                                        sat-verified       14,822 
+23:44:24 4^3|f=-2/3|s=5/8|r1|C                                        unsat-validated    8,538 drat-trim: VERIFIED
+23:44:34 4^3|f=-2/3|s=5/8|r1|D                                        sat-verified       139,936 
+23:44:34 4^3|f=-2/3|s=5/8|r2|A                                        sat-verified       1,043 
+23:44:38 4^3|f=-2/3|s=5/8|r2|B                                        sat-verified       45,390 
+23:44:39 4^3|f=-2/3|s=5/8|r2|C                                        unsat-validated    2,942 drat-trim: VERIFIED
+23:44:48 4^3|f=-2/3|s=5/8|r2|D                                        sat-verified       139,124 
+23:44:49 4^3|f=-2/3|s=5/8|r3|A                                        sat-verified       7,326 
+23:44:49 4^3|f=-2/3|s=5/8|r3|B                                        sat-verified       8,330 
+23:44:50 4^3|f=-2/3|s=5/8|r3|C                                        unsat-validated    2,355 drat-trim: VERIFIED
+23:44:52 4^3|f=-2/3|s=1/2|r4|D                                        sat-verified       451,346 
+23:44:52 4^3|f=-2/3|s=5/8|r4|A                                        sat-verified       1,558 
+23:44:54 4^3|f=-2/3|s=5/8|r4|B                                        sat-verified       32,092 
+23:44:56 4^3|f=-2/3|s=5/8|r4|C                                        unsat-validated    8,094 drat-trim: VERIFIED
+23:45:01 4^3|f=-2/3|s=5/8|r3|D                                        sat-verified       159,360 
+23:45:01 4^3|f=-2/3|s=3/4|r0|A                                        sat-verified       1,001 
+23:45:03 4^3|f=-2/3|s=3/4|r0|B                                        sat-verified       33,752 
+23:45:04 4^3|f=-2/3|s=3/4|r0|C                                        unsat-validated    3,274 drat-trim: VERIFIED
+23:45:08 4^3|f=-2/3|s=5/8|r4|D                                        sat-verified       173,524 
+23:45:08 4^3|f=-2/3|s=3/4|r1|A                                        sat-verified       1,003 
+23:45:11 4^3|f=-2/3|s=3/4|r1|B                                        sat-verified       37,837 
+23:45:15 4^3|f=-2/3|s=3/4|r0|D                                        sat-verified       147,655 
+23:45:17 4^3|f=-2/3|s=3/4|r1|C                                        unsat-validated    38,833 drat-trim: VERIFIED
+23:45:17 4^3|f=-2/3|s=3/4|r2|A                                        sat-verified       1,917 
+23:45:19 4^3|f=-2/3|s=3/4|r2|B                                        sat-verified       31,430 
+23:45:20 4^3|f=-2/3|s=3/4|r2|C                                        unsat-validated    5,099 drat-trim: VERIFIED
+23:45:22 4^3|f=-2/3|s=3/4|r2|D                                        sat-verified       33,247 
+23:45:22 4^3|f=-2/3|s=3/4|r3|A                                        sat-verified       1,305 
+23:45:24 4^3|f=-2/3|s=3/4|r1|D                                        sat-verified       137,201 
+23:45:24 4^3|f=-2/3|s=3/4|r3|B                                        sat-verified       33,140 
+23:45:26 4^3|f=-2/3|s=3/4|r3|C                                        unsat-validated    13,251 drat-trim: VERIFIED
+23:45:26 4^3|f=-2/3|s=3/4|r4|A                                        sat-verified       1,963 
+23:45:30 4^3|f=-2/3|s=3/4|r4|B                                        sat-verified       46,620 
+23:45:34 4^3|f=-2/3|s=3/4|r4|C                                        unsat-validated    31,655 drat-trim: VERIFIED
+23:45:44 4^3|f=-2/3|s=3/4|r4|D                                        sat-verified       144,132 
+23:45:45 4^3|f=-1/3|s=1/2|r0|A                                        sat-verified       13,745 
+23:45:48 4^3|f=-1/3|s=1/2|r0|B                                        sat-verified       49,870 
+23:45:54 4^3|f=-1/3|s=1/2|r0|C                                        sat-verified       95,470 
+23:45:55 4^3|f=-2/3|s=3/4|r3|D                                        sat-verified       395,928 
+23:45:56 4^3|f=-1/3|s=1/2|r1|A                                        sat-verified       10,806 
+23:45:58 4^3|f=-1/3|s=1/2|r1|B                                        sat-verified       38,731 
+23:46:01 4^3|f=-1/3|s=1/2|r1|C                                        sat-verified       40,782 
+23:46:03 4^3|f=-1/3|s=1/2|r0|D                                        sat-verified       134,274 
+23:46:05 4^3|f=-1/3|s=1/2|r2|A                                        sat-verified       32,754 
+23:46:08 4^3|f=-1/3|s=1/2|r2|B                                        sat-verified       50,812 
+23:46:09 4^3|f=-1/3|s=1/2|r1|D                                        sat-verified       128,004 
+23:46:11 4^3|f=-1/3|s=1/2|r2|C                                        sat-verified       49,188 
+23:46:12 4^3|f=-1/3|s=1/2|r3|A                                        sat-verified       8,626 
+23:46:13 4^3|f=-1/3|s=1/2|r3|B                                        sat-verified       9,370 
+23:46:14 4^3|f=-1/3|s=1/2|r3|C                                        sat-verified       32,149 
+23:46:18 4^3|f=-1/3|s=1/2|r2|D                                        sat-verified       136,231 
+23:46:19 4^3|f=-1/3|s=1/2|r4|A                                        sat-verified       9,636 
+23:46:23 4^3|f=-1/3|s=1/2|r4|B                                        sat-verified       59,881 
+23:46:24 4^3|f=-1/3|s=1/2|r3|D                                        sat-verified       136,283 
+23:46:26 4^3|f=-1/3|s=1/2|r4|C                                        sat-verified       30,608 
+23:46:27 4^3|f=-1/3|s=5/8|r0|A                                        sat-verified       27,908 
+23:46:30 4^3|f=-1/3|s=5/8|r0|B                                        sat-verified       36,629 
+23:46:31 4^3|f=-1/3|s=1/2|r4|D                                        sat-verified       105,445 
+23:46:35 4^3|f=-1/3|s=5/8|r0|C                                        unsat-validated    40,316 drat-trim: VERIFIED
+23:46:36 4^3|f=-1/3|s=5/8|r1|A                                        sat-verified       2,650 
+23:46:40 4^3|f=-1/3|s=5/8|r1|B                                        sat-verified       62,416 
+23:46:44 4^3|f=-1/3|s=5/8|r1|C                                        unsat-validated    25,253 drat-trim: VERIFIED
+23:46:45 4^3|f=-1/3|s=5/8|r1|D                                        sat-verified       10,590 
+23:46:45 4^3|f=-1/3|s=5/8|r2|A                                        sat-verified       2,068 
+23:46:46 4^3|f=-1/3|s=5/8|r2|B                                        sat-verified       17,459 
+23:46:53 4^3|f=-1/3|s=5/8|r2|C                                        unsat-validated    38,138 drat-trim: VERIFIED
+23:47:29 4^3|f=-1/3|s=5/8|r0|D                                        sat-verified       549,225 
+23:47:30 4^3|f=-1/3|s=5/8|r3|A                                        sat-verified       13,371 
+23:47:41 4^3|f=-1/3|s=5/8|r3|B                                        sat-verified       144,588 
+23:47:46 4^3|f=-1/3|s=5/8|r3|C                                        unsat-validated    32,678 drat-trim: VERIFIED
+23:48:00 4^3|f=-1/3|s=5/8|r3|D                                        sat-verified       189,780 
+23:48:00 4^3|f=-1/3|s=5/8|r4|A                                        sat-verified       7,207 
+23:48:01 4^3|f=-1/3|s=5/8|r2|D                                        sat-verified       600,159 
+23:48:01 4^3|f=-1/3|s=5/8|r4|B                                        sat-verified       14,054 
+23:48:05 4^3|f=-1/3|s=5/8|r4|C                                        unsat-validated    23,521 drat-trim: VERIFIED
+23:48:06 4^3|f=-1/3|s=3/4|r0|A                                        sat-verified       5,934 
+23:48:07 4^3|f=-1/3|s=3/4|r0|B                                        sat-verified       9,526 
+23:48:10 4^3|f=-1/3|s=5/8|r4|D                                        sat-verified       130,273 
+23:48:15 4^3|f=-1/3|s=3/4|r0|C                                        unsat-validated    49,897 drat-trim: VERIFIED
+23:48:16 4^3|f=-1/3|s=3/4|r1|A                                        sat-verified       11,540 
+23:48:17 4^3|f=-1/3|s=3/4|r1|B                                        sat-verified       7,884 
+23:48:19 4^3|f=-1/3|s=3/4|r1|C                                        sat-verified       31,047 
+23:48:33 4^3|f=-1/3|s=3/4|r1|D                                        sat-verified       157,406 
+23:48:33 4^3|f=-1/3|s=3/4|r2|A                                        sat-verified       2,532 
+23:48:34 4^3|f=-1/3|s=3/4|r2|B                                        sat-verified       13,881 
+23:48:40 4^3|f=-1/3|s=3/4|r2|C                                        unsat-validated    38,815 drat-trim: VERIFIED
+23:48:50 4^3|f=-1/3|s=3/4|r2|D                                        sat-verified       136,753 
+23:48:50 4^3|f=-1/3|s=3/4|r3|A                                        sat-verified       1,007 
+23:48:51 4^3|f=-1/3|s=3/4|r3|B                                        sat-verified       12,291 
+23:48:58 4^3|f=-1/3|s=3/4|r3|C                                        unsat-validated    46,122 drat-trim: VERIFIED
+23:49:19 4^3|f=-1/3|s=3/4|r0|D                                        sat-verified       672,455 
+23:49:19 4^3|f=-1/3|s=3/4|r4|A                                        sat-verified       1,907 
+23:49:22 4^3|f=-1/3|s=3/4|r4|B                                        sat-verified       35,688 
+23:49:36 4^3|f=-1/3|s=3/4|r4|C                                        sat-verified       166,402 
+23:54:35 4^3|f=-1/3|s=3/4|r3|D                                        unknown            2,000,003 
+23:54:35 4^3|f=-1/6|s=1/2|r0|A                                        sat-verified       9,653 
+23:54:38 4^3|f=-1/6|s=1/2|r0|B                                        sat-verified       39,458 
+23:54:39 4^3|f=-1/6|s=1/2|r0|C                                        sat-verified       11,978 
+23:54:42 4^3|f=-1/6|s=1/2|r0|D                                        sat-verified       39,368 
+23:54:44 4^3|f=-1/6|s=1/2|r1|A;4^3|f=-1/6|s=1/2|r1|C                  sat-verified       40,308 
+23:54:53 4^3|f=-1/6|s=1/2|r1|B;4^3|f=-1/6|s=1/2|r1|D                  sat-verified       118,700 
+23:54:55 4^3|f=-1/6|s=1/2|r2|A;4^3|f=-1/6|s=1/2|r2|C                  sat-verified       34,278 
+23:55:03 4^3|f=-1/6|s=1/2|r2|B;4^3|f=-1/6|s=1/2|r2|D                  sat-verified       110,978 
+23:55:06 4^3|f=-1/6|s=1/2|r3|A                                        sat-verified       39,134 
+23:55:09 4^3|f=-1/6|s=1/2|r3|B                                        sat-verified       57,167 
+23:55:09 4^3|f=-1/3|s=3/4|r4|D                                        unknown            2,000,002 
+23:55:24 4^3|f=-1/6|s=1/2|r3|C                                        unsat-validated    87,139 drat-trim: VERIFIED
+23:55:25 4^3|f=-1/6|s=1/2|r3|D                                        sat-verified       188,602 
+23:55:27 4^3|f=-1/6|s=1/2|r4|A                                        sat-verified       33,661 
+23:55:27 4^3|f=-1/6|s=1/2|r4|B                                        sat-verified       35,209 
+23:55:28 4^3|f=-1/6|s=1/2|r4|C                                        sat-verified       14,252 
+23:55:30 4^3|f=-1/6|s=5/8|r0|A                                        sat-verified       33,351 
+23:55:31 4^3|f=-1/6|s=1/2|r4|D                                        sat-verified       44,575 
+23:55:43 4^3|f=-1/6|s=5/8|r0|B                                        sat-verified       138,482 
+23:55:46 4^3|f=-1/6|s=5/8|r0|D                                        sat-verified       44,930 
+23:55:48 4^3|f=-1/6|s=5/8|r1|A                                        sat-verified       38,175 
+23:55:57 4^3|f=-1/6|s=5/8|r0|C                                        unsat-validated    116,101 drat-trim: VERIFIED
+23:55:59 4^3|f=-1/6|s=5/8|r1|B                                        sat-verified       133,305 
+23:56:24 4^3|f=-1/6|s=5/8|r1|C                                        unsat-validated    175,183 drat-trim: VERIFIED
+23:56:26 4^3|f=-1/6|s=5/8|r2|A                                        sat-verified       31,369 
+23:56:35 4^3|f=-1/6|s=5/8|r2|B                                        sat-verified       129,005 
+23:57:19 4^3|f=-1/6|s=5/8|r2|C                                        sat-verified       484,859 
+23:57:34 4^3|f=-1/6|s=5/8|r2|D                                        sat-verified       198,165 
+23:57:35 4^3|f=-1/6|s=5/8|r3|A                                        sat-verified       14,578 
+23:57:37 4^3|f=-1/6|s=5/8|r3|B                                        sat-verified       38,784 
+23:57:39 4^3|f=-1/6|s=5/8|r1|D                                        sat-verified       958,449 
+23:57:48 4^3|f=-1/6|s=5/8|r3|D                                        sat-verified       129,667 
+23:57:50 4^3|f=-1/6|s=5/8|r3|C                                        unsat-validated    82,369 drat-trim: VERIFIED
+23:57:50 4^3|f=-1/6|s=5/8|r4|A                                        sat-verified       35,499 
+23:57:53 4^3|f=-1/6|s=5/8|r4|C                                        unsat-validated    18,171 drat-trim: VERIFIED
+23:57:55 4^3|f=-1/6|s=5/8|r4|B                                        sat-verified       93,297 
+23:57:55 4^3|f=-1/6|s=3/4|r0|A                                        sat-verified       1,176 
+23:57:56 4^3|f=-1/6|s=3/4|r0|B                                        sat-verified       7,275 
+23:58:05 4^3|f=-1/6|s=3/4|r0|C                                        sat-verified       140,036 
+23:58:14 4^3|f=-1/6|s=3/4|r0|D                                        sat-verified       130,967 
+23:58:15 4^3|f=-1/6|s=3/4|r1|A                                        sat-verified       2,268 
+23:58:22 4^3|f=-1/6|s=3/4|r1|B                                        sat-verified       110,661 
+23:58:26 4^3|f=-1/6|s=3/4|r1|C                                        unsat-validated    21,133 drat-trim: VERIFIED
+23:58:35 4^3|f=-1/6|s=3/4|r1|D                                        sat-verified       131,866 
+23:58:35 4^3|f=-1/6|s=3/4|r2|A                                        sat-verified       7,948 
+23:58:37 4^3|f=-1/6|s=3/4|r2|B                                        sat-verified       32,922 
+23:58:42 4^3|f=-1/6|s=3/4|r2|C                                        unsat-validated    32,365 drat-trim: VERIFIED
+23:58:44 4^3|f=-1/6|s=3/4|r2|D                                        sat-verified       43,467 
+23:58:45 4^3|f=-1/6|s=3/4|r3|A                                        sat-verified       7,842 
+23:58:46 4^3|f=-1/6|s=3/4|r3|B                                        sat-verified       9,576 
+23:58:55 4^3|f=-1/6|s=3/4|r3|C                                        unsat-validated    53,750 drat-trim: VERIFIED
+23:58:57 4^3|f=-1/6|s=5/8|r4|D                                        sat-verified       599,918 
+23:58:57 4^3|f=-1/6|s=3/4|r4|A                                        sat-verified       1,380 
+23:58:58 4^3|f=-1/6|s=3/4|r4|B                                        sat-verified       13,177 
+23:59:07 4^3|f=-1/6|s=3/4|r4|C                                        sat-verified       147,032 
+23:59:10 4^3|f=-1/6|s=3/4|r3|D                                        sat-verified       196,786 
+23:59:13 5^3|f=-2/3|s=1/2|r0|A                                        sat-verified       42,363 
+23:59:30 5^3|f=-2/3|s=1/2|r0|B                                        sat-verified       204,748 
+23:59:33 5^3|f=-2/3|s=1/2|r0|C                                        unsat-validated    9,846 drat-trim: VERIFIED
+23:59:43 4^3|f=-1/6|s=3/4|r4|D                                        sat-verified       406,103 
+23:59:43 5^3|f=-2/3|s=1/2|r1|A                                        sat-verified       2,879 
+00:00:04 5^3|f=-2/3|s=1/2|r1|B                                        sat-verified       215,233 
+00:00:09 5^3|f=-2/3|s=1/2|r1|C                                        unsat-validated    26,350 drat-trim: VERIFIED
+00:00:50 5^3|f=-2/3|s=1/2|r0|D                                        sat-verified       671,020 
+00:00:53 5^3|f=-2/3|s=1/2|r2|A                                        sat-verified       32,593 
+00:01:05 5^3|f=-2/3|s=1/2|r2|B                                        sat-verified       146,728 
+00:01:05 5^3|f=-2/3|s=1/2|r1|D                                        sat-verified       524,640 
+00:01:09 5^3|f=-2/3|s=1/2|r2|C                                        unsat-validated    12,848 drat-trim: VERIFIED
+00:01:11 5^3|f=-2/3|s=1/2|r3|A                                        sat-verified       34,662 
+00:01:16 5^3|f=-2/3|s=1/2|r2|D                                        sat-verified       139,130 
+00:01:23 5^3|f=-2/3|s=1/2|r3|B                                        sat-verified       153,476 
+00:01:23 5^3|f=-2/3|s=1/2|r3|C                                        unsat-validated    44,351 drat-trim: VERIFIED
+00:01:24 5^3|f=-2/3|s=1/2|r4|A                                        sat-verified       9,548 
+00:01:35 5^3|f=-2/3|s=1/2|r4|B                                        sat-verified       140,245 
+00:01:39 5^3|f=-2/3|s=1/2|r4|C                                        unsat-validated    18,892 drat-trim: VERIFIED
+00:01:54 5^3|f=-2/3|s=1/2|r4|D                                        sat-verified       194,754 
+00:01:54 5^3|f=-2/3|s=5/8|r0|A                                        sat-verified       1,828 
+00:02:06 5^3|f=-2/3|s=5/8|r0|B                                        sat-verified       140,714 
+00:02:09 5^3|f=-2/3|s=5/8|r0|C                                        unsat-validated    8,029 drat-trim: VERIFIED
+00:02:30 5^3|f=-2/3|s=1/2|r3|D                                        sat-verified       665,295 
+00:02:31 5^3|f=-2/3|s=5/8|r1|A                                        sat-verified       7,668 
+00:02:35 5^3|f=-2/3|s=5/8|r1|B                                        sat-verified       52,967 
+00:02:39 5^3|f=-2/3|s=5/8|r1|C                                        unsat-validated    10,300 drat-trim: VERIFIED
+00:07:43 5^3|f=-2/3|s=5/8|r0|D                                        unknown            2,000,001 
+00:07:44 5^3|f=-2/3|s=5/8|r2|A                                        sat-verified       2,282 
+00:07:55 5^3|f=-2/3|s=5/8|r2|B                                        sat-verified       146,012 
+00:07:59 5^3|f=-2/3|s=5/8|r2|C                                        unsat-validated    7,361 drat-trim: VERIFIED
+00:08:00 5^3|f=-2/3|s=5/8|r1|D                                        unknown            2,000,001 
+00:08:01 5^3|f=-2/3|s=5/8|r3|A                                        sat-verified       8,168 
+00:08:24 5^3|f=-2/3|s=5/8|r3|B                                        sat-verified       226,881 
+00:08:27 5^3|f=-2/3|s=5/8|r3|C                                        unsat-validated    5,399 drat-trim: VERIFIED
+00:09:24 5^3|f=-2/3|s=5/8|r3|D                                        sat-verified       559,553 
+00:09:24 5^3|f=-2/3|s=5/8|r4|A                                        sat-verified       2,673 
+00:09:28 5^3|f=-2/3|s=5/8|r4|B                                        sat-verified       42,079 
+00:09:30 5^3|f=-2/3|s=5/8|r4|C                                        unsat-validated    5,261 drat-trim: VERIFIED
+00:10:53 5^3|f=-2/3|s=5/8|r4|D                                        sat-verified       737,933 
+00:10:53 5^3|f=-2/3|s=3/4|r0|A                                        sat-verified       1,002 
+00:10:58 5^3|f=-2/3|s=3/4|r0|B                                        sat-verified       50,517 
+00:11:01 5^3|f=-2/3|s=3/4|r0|C                                        unsat-validated    13,769 drat-trim: VERIFIED
+00:12:26 5^3|f=-2/3|s=5/8|r2|D                                        unknown            2,000,003 
+00:12:27 5^3|f=-2/3|s=3/4|r1|A                                        sat-verified       2,376 
+00:12:37 5^3|f=-2/3|s=3/4|r1|B                                        sat-verified       129,540 
+00:12:40 5^3|f=-2/3|s=3/4|r1|C                                        unsat-validated    14,984 drat-trim: VERIFIED
+00:16:06 5^3|f=-2/3|s=3/4|r0|D                                        unknown            2,000,000 
+00:16:06 5^3|f=-2/3|s=3/4|r2|A                                        sat-verified       1,454 
+00:16:15 5^3|f=-2/3|s=3/4|r2|B                                        sat-verified       129,959 
+00:16:19 5^3|f=-2/3|s=3/4|r2|C                                        unsat-validated    22,971 drat-trim: VERIFIED
+00:17:47 5^3|f=-2/3|s=3/4|r1|D                                        unknown            2,000,000 
+00:17:48 5^3|f=-2/3|s=3/4|r3|A                                        sat-verified       1,282 
+00:17:51 5^3|f=-2/3|s=3/4|r3|B                                        sat-verified       52,568 
+00:17:58 5^3|f=-2/3|s=3/4|r3|C                                        unsat-validated    42,489 drat-trim: VERIFIED
+00:21:30 5^3|f=-2/3|s=3/4|r2|D                                        unknown            2,000,000 
+00:21:31 5^3|f=-2/3|s=3/4|r4|A                                        sat-verified       1,666 
+00:21:41 5^3|f=-2/3|s=3/4|r4|B                                        sat-verified       130,806 
+00:21:46 5^3|f=-2/3|s=3/4|r4|C                                        unsat-validated    22,578 drat-trim: VERIFIED
+00:22:24 5^3|f=-2/3|s=3/4|r3|D                                        unknown            2,000,004 
+00:22:35 5^3|f=-1/3|s=1/2|r0|A                                        sat-verified       140,805 
+00:22:46 5^3|f=-1/3|s=1/2|r0|B                                        sat-verified       129,915 
+00:22:57 5^3|f=-1/3|s=1/2|r0|C                                        sat-verified       133,720 
+00:23:09 5^3|f=-1/3|s=1/2|r0|D                                        sat-verified       163,720 
+00:23:10 5^3|f=-1/3|s=1/2|r1|A                                        sat-verified       9,772 
+00:23:19 5^3|f=-1/3|s=1/2|r1|B                                        sat-verified       128,969 
+00:23:31 5^3|f=-1/3|s=1/2|r1|C                                        sat-verified       127,379 
+00:24:25 5^3|f=-1/3|s=1/2|r1|D                                        sat-verified       522,275 
+00:24:39 5^3|f=-1/3|s=1/2|r2|A                                        sat-verified       153,528 
+00:24:55 5^3|f=-1/3|s=1/2|r2|B                                        sat-verified       198,900 
+00:25:00 5^3|f=-1/3|s=1/2|r2|C                                        sat-verified       61,795 
+00:27:06 5^3|f=-2/3|s=3/4|r4|D                                        unknown            2,000,002 
+00:27:09 5^3|f=-1/3|s=1/2|r3|A                                        sat-verified       39,976 
+00:27:27 5^3|f=-1/3|s=1/2|r3|B                                        sat-verified       199,373 
+00:27:37 5^3|f=-1/3|s=1/2|r3|C                                        sat-verified       128,375 
+00:28:40 5^3|f=-1/3|s=1/2|r3|D                                        sat-verified       569,848 
+00:28:51 5^3|f=-1/3|s=1/2|r4|A                                        sat-verified       137,209 
+00:29:04 5^3|f=-1/3|s=1/2|r4|B                                        sat-verified       157,177 
+00:29:35 5^3|f=-1/3|s=1/2|r2|D                                        unknown            2,000,001 
+00:29:49 5^3|f=-1/3|s=1/2|r4|D                                        sat-verified       190,775 
+00:29:52 5^3|f=-1/3|s=5/8|r0|A                                        sat-verified       35,749 
+00:30:02 5^3|f=-1/3|s=1/2|r4|C                                        sat-verified       538,733 
+00:30:03 5^3|f=-1/3|s=5/8|r0|B                                        sat-verified       149,195 
+00:30:07 5^3|f=-1/3|s=5/8|r0|C                                        unsat-validated    25,225 drat-trim: VERIFIED
+00:30:08 5^3|f=-1/3|s=5/8|r1|A                                        sat-verified       9,928 
+00:30:18 5^3|f=-1/3|s=5/8|r1|B                                        sat-verified       139,730 
+00:30:25 5^3|f=-1/3|s=5/8|r1|C                                        unsat-validated    42,739 drat-trim: VERIFIED
+00:30:46 5^3|f=-1/3|s=5/8|r1|D                                        sat-verified       244,502 
+00:30:49 5^3|f=-1/3|s=5/8|r2|A                                        sat-verified       32,194 
+00:30:53 5^3|f=-1/3|s=5/8|r2|B                                        sat-verified       60,257 
+00:31:02 5^3|f=-1/3|s=5/8|r2|C                                        unsat-validated    49,665 drat-trim: VERIFIED
+00:34:42 5^3|f=-1/3|s=5/8|r0|D                                        unknown            2,000,001 
+00:34:43 5^3|f=-1/3|s=5/8|r3|A                                        sat-verified       8,205 
+00:34:55 5^3|f=-1/3|s=5/8|r3|B                                        sat-verified       141,805 
+00:34:58 5^3|f=-1/3|s=5/8|r3|C                                        unsat-validated    14,984 drat-trim: VERIFIED
+00:36:19 5^3|f=-1/3|s=5/8|r2|D                                        unknown            2,000,003 
+00:36:20 5^3|f=-1/3|s=5/8|r4|A                                        sat-verified       9,012 
+00:36:37 5^3|f=-1/3|s=5/8|r4|B                                        sat-verified       194,651 
+00:36:45 5^3|f=-1/3|s=5/8|r4|C                                        unsat-validated    44,237 drat-trim: VERIFIED
+00:37:51 5^3|f=-1/3|s=5/8|r4|D                                        sat-verified       629,959 
+00:37:52 5^3|f=-1/3|s=3/4|r0|A                                        sat-verified       7,749 
+00:37:56 5^3|f=-1/3|s=3/4|r0|B                                        sat-verified       44,915 
+00:38:06 5^3|f=-1/3|s=3/4|r0|C                                        unsat-validated    61,694 drat-trim: VERIFIED
+00:40:12 5^3|f=-1/3|s=5/8|r3|D                                        unknown            2,000,001 
+00:40:12 5^3|f=-1/3|s=3/4|r1|A                                        sat-verified       1,244 
+00:40:16 5^3|f=-1/3|s=3/4|r1|B                                        sat-verified       51,722 
+00:43:14 5^3|f=-1/3|s=3/4|r0|D                                        unknown            2,000,001 
+00:48:17 5^3|f=-1/3|s=3/4|r1|D                                        unknown            2,000,000 
+00:48:17 5^3|f=-1/3|s=3/4|r2|A                                        sat-verified       1,857 
+00:48:20 5^3|f=-1/3|s=3/4|r2|B                                        sat-verified       40,200 
+00:49:59 5^3|f=-1/3|s=3/4|r2|C                                        sat-verified       761,883 
+00:52:01 5^3|f=-1/3|s=3/4|r2|D                                        sat-verified       1,008,999 
+00:52:02 5^3|f=-1/3|s=3/4|r3|A                                        sat-verified       8,256 
+00:52:05 5^3|f=-1/3|s=3/4|r3|B                                        sat-verified       37,727 
+00:52:09 5^3|f=-1/3|s=3/4|r1|C                                        unsat-validated    1,643,261 drat-trim: VERIFIED
+00:52:12 5^3|f=-1/3|s=3/4|r3|C                                        unsat-validated    37,990 drat-trim: VERIFIED
+00:52:12 5^3|f=-1/3|s=3/4|r4|A                                        sat-verified       1,002 
+00:52:22 5^3|f=-1/3|s=3/4|r4|B                                        sat-verified       135,089 
+00:54:53 5^3|f=-1/3|s=3/4|r4|C                                        unsat-validated    569,042 drat-trim: VERIFIED
+00:56:40 5^3|f=-1/3|s=3/4|r4|D                                        sat-verified       820,851 
+00:56:50 5^3|f=-1/6|s=1/2|r0|A                                        sat-verified       141,175 
+00:57:05 5^3|f=-1/3|s=3/4|r3|D                                        unknown            2,000,000 
+00:57:06 5^3|f=-1/6|s=1/2|r0|B                                        sat-verified       199,908 
+00:57:25 5^3|f=-1/6|s=1/2|r0|D                                        sat-verified       229,149 
+00:57:36 5^3|f=-1/6|s=1/2|r1|A                                        sat-verified       142,472 
+00:57:52 5^3|f=-1/6|s=1/2|r1|B                                        sat-verified       195,125 
+00:58:09 5^3|f=-1/6|s=1/2|r1|C                                        sat-verified       186,410 
+00:58:20 5^3|f=-1/6|s=1/2|r1|D                                        sat-verified       146,331 
+00:58:50 5^3|f=-1/6|s=1/2|r0|C                                        sat-verified       897,053 
+00:59:26 5^3|f=-1/6|s=1/2|r2|A                                        sat-verified       621,337 
+00:59:50 5^3|f=-1/6|s=1/2|r2|B                                        sat-verified       591,385 
+01:00:15 5^3|f=-1/6|s=1/2|r2|C                                        sat-verified       516,122 
+01:00:44 5^3|f=-1/6|s=1/2|r2|D                                        sat-verified       533,840 
+01:01:49 5^3|f=-1/6|s=1/2|r3|A                                        sat-verified       824,966 
+01:02:06 5^3|f=-1/6|s=1/2|r3|C                                        sat-verified       203,970 
+01:03:25 5^3|f=-1/6|s=1/2|r3|D                                        sat-verified       725,803 
+01:03:41 5^3|f=-1/6|s=1/2|r4|A                                        sat-verified       189,905 
+01:04:03 5^3|f=-1/6|s=1/2|r4|B                                        sat-verified       249,374 
+01:04:20 5^3|f=-1/6|s=1/2|r4|C                                        sat-verified       184,155 
+01:05:19 5^3|f=-1/6|s=1/2|r4|D                                        sat-verified       548,251 
+01:05:35 5^3|f=-1/6|s=5/8|r0|A                                        sat-verified       188,738 
+01:05:58 5^3|f=-1/6|s=5/8|r0|B                                        sat-verified       213,204 
+01:06:07 5^3|f=-1/6|s=1/2|r3|B                                        unknown            2,000,000 
+01:07:32 5^3|f=-1/6|s=5/8|r0|D                                        sat-verified       711,932 
+01:07:34 5^3|f=-1/6|s=5/8|r0|C                                        sat-verified       840,140 
+01:07:35 5^3|f=-1/6|s=5/8|r1|A                                        sat-verified       41,476 
+01:08:32 5^3|f=-1/6|s=5/8|r1|B                                        sat-verified       542,778 
+01:10:30 5^3|f=-1/6|s=5/8|r1|D                                        sat-verified       863,829 
+01:10:43 5^3|f=-1/6|s=5/8|r2|A                                        sat-verified       145,224 
+01:11:57 5^3|f=-1/6|s=5/8|r2|B                                        sat-verified       611,100 
+01:12:53 5^3|f=-1/6|s=5/8|r1|C                                        unknown            2,000,001 
+01:13:23 5^3|f=-1/6|s=5/8|r2|C                                        sat-verified       774,812 
+01:13:43 5^3|f=-1/6|s=5/8|r3|A                                        sat-verified       215,582 
+01:14:00 5^3|f=-1/6|s=5/8|r2|D                                        sat-verified       618,591 
+01:14:08 5^3|f=-1/6|s=5/8|r3|C                                        unsat-validated    37,880 drat-trim: VERIFIED
+01:14:44 5^3|f=-1/6|s=5/8|r3|B                                        sat-verified       554,705 
+01:14:55 5^3|f=-1/6|s=5/8|r4|A                                        sat-verified       160,033 
+01:15:12 5^3|f=-1/6|s=5/8|r4|B                                        sat-verified       196,340 
+01:17:16 5^3|f=-1/6|s=5/8|r4|C                                        unsat-validated    544,683 drat-trim: VERIFIED
+01:18:31 5^3|f=-1/6|s=5/8|r4|D                                        sat-verified       619,869 
+01:18:34 5^3|f=-1/6|s=3/4|r0|A                                        sat-verified       32,142 
+01:18:50 5^3|f=-1/6|s=3/4|r0|B                                        sat-verified       183,195 
+01:20:11 5^3|f=-1/6|s=5/8|r3|D                                        unknown            2,000,000 
+01:22:11 5^3|f=-1/6|s=3/4|r0|D                                        sat-verified       952,154 
+01:22:12 5^3|f=-1/6|s=3/4|r1|A                                        sat-verified       8,820 
+01:22:24 5^3|f=-1/6|s=3/4|r1|B                                        sat-verified       131,631 
+01:24:23 5^3|f=-1/6|s=3/4|r0|C                                        unknown            2,000,000 
+01:24:32 5^3|f=-1/6|s=3/4|r1|C                                        unsat-validated    527,945 drat-trim: VERIFIED
+01:24:33 5^3|f=-1/6|s=3/4|r2|A                                        sat-verified       9,425 
+01:24:39 5^3|f=-1/6|s=3/4|r2|B                                        sat-verified       54,210 
+01:25:01 5^3|f=-1/6|s=3/4|r2|C                                        unsat-validated    111,937 drat-trim: VERIFIED
+01:29:51 5^3|f=-1/6|s=3/4|r1|D                                        unknown            2,000,000 
+01:29:52 5^3|f=-1/6|s=3/4|r3|A                                        sat-verified       8,232 
+01:29:55 5^3|f=-1/6|s=3/4|r3|B                                        sat-verified       34,801 
+01:30:02 5^3|f=-1/6|s=3/4|r3|C                                        unsat-validated    40,650 drat-trim: VERIFIED
+01:30:45 5^3|f=-1/6|s=3/4|r2|D                                        unknown            2,000,001 
+01:30:48 5^3|f=-1/6|s=3/4|r4|A                                        sat-verified       35,983 
+01:31:59 5^3|f=-1/6|s=3/4|r4|B                                        sat-verified       629,752 
+01:32:12 5^3|f=-1/6|s=3/4|r4|C                                        unsat-validated    90,851 drat-trim: VERIFIED
+01:35:49 5^3|f=-1/6|s=3/4|r3|D                                        unknown            2,000,002 
+01:37:46 5^3|f=-1/6|s=3/4|r4|D                                        unknown            2,000,003 
