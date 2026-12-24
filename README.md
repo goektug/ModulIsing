@@ -83,7 +83,7 @@ In one solver's runs, each added dimension raised the attack cost steeply, while
 | 4D | 256 | **unsolved** after 80 M conflicts (run stopped there) |
 | 5D | 1,024 | **unsolved** after 80 M conflicts (run stopped there) |
 
-This decides nothing yet about how the cost grows: one solver, one instance per size, and unsolved runs give only lower bounds. Pre-registered test 11 then asked that question within 3D (64 to 216 cells, nine instances per size, two solvers): CaDiCaL's verdict is EXPONENTIAL, with its median cost fitting exponential growth across all seven sizes; Glucose's verdict is UNDECIDED, because its medians exceeded the 50-million-conflict budget from 150 cells on, leaving too few sizes to decide. This is solver evidence, not a proof. The automaton carries no security in the encryption itself. Details and limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+This decides nothing yet about how the cost grows: one solver, one instance per size, and unsolved runs give only lower bounds. Pre-registered test 11 then asked that question within 3D (64 to 216 cells, nine instances per size, two solvers): CaDiCaL's verdict is EXPONENTIAL, with its median cost fitting exponential growth across all seven sizes; Glucose's verdict is UNDECIDED, because its medians exceeded the 50-million-conflict budget from 150 cells on, leaving too few sizes to decide. Pre-registered test 13 asked the same within 4D (81 to 192 cells): UNDECIDED for both solvers. This is solver evidence, not a proof. The automaton carries no security in the encryption itself. Details and limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 ## How to use it
 
@@ -133,7 +133,7 @@ Or use the [Colab notebook](experiments/escalation/ModulIsing_escalation.ipynb).
 
 | Check | Result | How to repeat it |
 | --- | --- | --- |
-| Attacks, robustness and memory | 24 of 24 checks pass | `python3 tests/test_attacks.py` |
+| Attacks, robustness and memory | 30 of 30 checks pass (33 on Linux) | `python3 tests/test_attacks.py` |
 | Tags against an independent implementation, with two planted bugs | 12 of 12; both bugs caught | `python3 tests/test_tags.py` |
 | Code against the Lean model: every byte of keys and envelopes recomputed from the model, with planted deviations | 80 of 80; every deviation caught | `python3 tests/test_conformance.py` |
 | Randomness assessment and its gate | 24 of 24 checks pass | `python3 tests/test_assess.py` |
@@ -145,7 +145,10 @@ Or use the [Colab notebook](experiments/escalation/ModulIsing_escalation.ipynb).
 | Min-entropy of the timing source on the development Mac | NIST's ea_non_iid tool: 0.859 bits per raw sample; our estimators 0.833 idle, 0.817 under load | `python3 tools/laptop/entropy_run.py` |
 | Pre-registered test 11 (puzzle cost within 3D, 64 to 216 cells) | Complete, 126 runs. CaDiCaL: EXPONENTIAL. Glucose: UNDECIDED (medians above the 50-million-conflict budget from 150 cells on). | `python3 experiments/ea_test11.py report` |
 | Pre-registered test 12 (3D to 4D escalation against 2D to 3D) | Stopped after the 2D and 3D phases, no verdict: 2D was solved at almost no cost (CaDiCaL median 0 conflicts), so the 4D bars became unreachable ([report](experiments/ea_test12_stopped.md)). |
-| Pre-registered test 13 (puzzle cost within 4D, 81 to 192 cells) | Running; rules fixed and pushed before the first run ([ea_test13.py](experiments/ea_test13.py), [pilot](experiments/ea_test13_pilot.md)). |
+| Pre-registered test 13 (puzzle cost within 4D, 81 to 192 cells) | Complete, 108 runs. CaDiCaL: UNDECIDED (every run solved; the exponential fit is better, but by less than the registered factor of 2). Glucose: UNDECIDED (7 of 9 runs at 192 cells reached the 100-million-conflict budget, which rules out the polynomial fit but does not establish the exponential one). The 144-cell shape 3×3×4×4 cost more than the larger 3×3×3×6 for both solvers, which led to test 14. | `python3 experiments/ea_test13.py report` |
+| Pre-registered test 14 (shape at a fixed number of cells in 4D) | Complete, 48 runs, all solved and verified; no verdict was registered. 144 cells, 9 pairs (3×3×4×4 against 3×4×3×4): no effect shown (sign test p = 1.00 for CaDiCaL, 0.508 for Glucose). 216 cells, a 3-pair pilot (3×3×3×8 against 3×3×4×6): 3×3×3×8 was cheaper in every pair for both solvers (median paired ratio 0.238 for CaDiCaL, 0.128 for Glucose), but with three pairs the smallest possible p is 0.25 ([protocol](experiments/ea_test14_protocol.md), [results](experiments/ea_test14/results.csv)) | `python3 experiments/ea_test14.py report` |
+| External field, exploratory F1 to F4 (2D and 3D, small sizes) | No verdict, by design. A strong negative field made one step backwards cheaper, clearly in 3D (in F4, cheaper on 86 of 89 field targets), and a weak field could make it dearer (f = −1/6: dearer in 44 of 60 matched pairs), so zero field is not the hardest case in general. All 200 UNSAT results are DRAT proofs checked by drat-trim ([README](experiments/field/README.md)) | the scripts in `experiments/field/` |
+| Test 15 (open axes at a fixed number of cells in 4D) | Proposed: does a shape with more axes longer than 3 cost more at the same number of cells? Draft script and protocol, not frozen; nothing drawn or run ([protocol](experiments/ea_test15_protocol.md)) | |
 
 The first four rows are from the current code; the crash test, fuzzing and entropy rows come from the development Mac, before the fixes described below, which do not touch the code they exercised. SP 800-90B's restart tests are still to run. Partway through test 11, a helper process began taking the remaining runs from the largest end, with the same instances, solvers, budget and verdict rules (`experiments/ea_test11_helper.py`); the verdict counts conflicts, not seconds.
 

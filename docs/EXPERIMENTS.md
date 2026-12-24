@@ -407,8 +407,8 @@ attributed to one of them.
 it suggests that the shape within the z-w pair matters at fixed volume, and any confirmatory 216-cell study must be
 registered separately before new instances are drawn.
 
-Wall-clock times are recorded but not compared. Raymond Chang checked the 36 stage-144 records against the run log
-and recomputed the medians, ratios and sign tests.
+Wall-clock times are recorded but not compared. Raymond Chang checked all 48 records against both stage logs,
+confirmed the `instances.json` hash against the frozen value, and recomputed the medians, ratios and sign tests.
 
 ## External field: exploratory experiments F1–F4 (23–24 December 2026)
 
