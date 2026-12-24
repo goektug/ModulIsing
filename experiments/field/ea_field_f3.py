@@ -1,6 +1,6 @@
 """F3 (exploratory): field against zero field with BOTH the starting and the target density matched.
 
-Draft, 23 Dec 2026, to be agreed with Raymond Chang before any solver run. Test 14, F1 and F2 are untouched.
+Low-activity control, frozen 23 Dec 2026 (agreed with Raymond Chang) and run after F4. Test 14, F1 and F2 are untouched.
 
 Why: F2 matched the target density only; its field instances started at 51.6-89.1% live cells and their partners at
 4.7-37.5%. The forward map (ea_field_map.py, field_map.csv) shows that field and zero field reach overlapping target
@@ -19,7 +19,7 @@ Design:
   * Attacker, budget, verification and report rules as in F2 (ea_field_matched.py): CaDiCaL 1.5.3, 2,000,000
     conflicts, every predecessor verified; censored runs as bounds; unknown counts never 0; unverified and UNSAT
     runs excluded and listed; undefined ratios omitted; sign test on established, untied pairs; reruns resume and
-    duplicate slots are refused.
+    duplicate slots are refused. Every predecessor found is saved to f3_witnesses.jsonl.
   * Report per size, arm and s, and pooled per arm over sizes and s. Exploratory; no verdict.
   * Caveat: this compares fields at low starting densities, not at the rule's own; matching both densities still
     does not match spatial correlations or the structure of the predecessor set.
@@ -44,6 +44,7 @@ MAX_CAND = 500
 BUDGET = M.BUDGET
 INST = os.path.join(HERE, "f3_instances.json")
 PAIRS = os.path.join(HERE, "f3_pairs.json")
+WITNESS = os.path.join(HERE, "f3_witnesses.jsonl")    # per SAT: the predecessor found, for independent re-verification
 FIELDS = ["d", "L", "arm", "s", "run", "kind", "delta", "start_live", "target_density", "status", "conflicts", "seconds",
           "verified"]
 
@@ -123,13 +124,14 @@ def solve(job):
     else:
         so.conf_budget(BUDGET); res = so.solve_limited()
         c = so.accum_stats().get("conflicts"); conf = "" if c is None else int(c)
-    ok = ""
+    ok = ""; witness = None
     if res:
-        pos = set(x for x in so.get_model() if x > 0); ok = int(step([x in pos for x in v], d, L, delta) == tgt)
+        pos = set(x for x in so.get_model() if x > 0); pred = [x in pos for x in v]
+        ok = int(step(pred, d, L, delta) == tgt); witness = "".join("1" if b else "0" for b in pred)
     so.delete()
     return dict(d=d, L=L, arm=arm, s=s, run=r, kind=kind, delta=delta, start_live=sum(start),
                 target_density=round(sum(tgt) / n, 4), status="found" if res else "unsat" if res is False else "unsolved",
-                conflicts=conf, seconds=round(time.perf_counter() - t0, 2), verified=ok)
+                conflicts=conf, seconds=round(time.perf_counter() - t0, 2), verified=ok), witness
 
 
 def slot(x):
@@ -159,7 +161,12 @@ def run(path):
     with open(path, "a", newline="") as fh, mp.Pool(2) as pool:
         w = csv.DictWriter(fh, FIELDS)
         if new: w.writeheader()
-        for row in pool.imap_unordered(solve, jobs):
+        for row, witness in pool.imap_unordered(solve, jobs):
+            if witness is not None:
+                with open(WITNESS, "a") as wf:
+                    wf.write(json.dumps(dict(d=row["d"], L=row["L"], arm=row["arm"], s=row["s"], run=row["run"],
+                                             kind=row["kind"], predecessor=witness)) + "\n")
+                    wf.flush(); os.fsync(wf.fileno())
             w.writerow(row); fh.flush(); os.fsync(fh.fileno())
             c = f"{row['conflicts']:,}" if row["conflicts"] != "" else "unknown"
             print(f"{time.strftime('%H:%M:%S')} {row['L']}^{row['d']} f={row['arm']:>5} s={row['s']:>4} r{row['run']} "

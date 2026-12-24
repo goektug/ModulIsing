@@ -1,6 +1,6 @@
 """F4 (exploratory): reciprocal same-target comparison of the field rule T_f and the zero-field rule T_0.
 
-Draft, 23 Dec 2026, proposed by Raymond Chang; to be agreed before any solver run. Test 14 and F1 to F3 are untouched.
+Proposed by Raymond Chang; design agreed 23 Dec 2026 and frozen before any study run. Test 14 and F1 to F3 are untouched.
 
 Design:
   * Sizes 16^2, 32^2, 4^3, 5^3; field arms f = -2/3, -1/3, -1/6; starting densities s = 1/2, 5/8, 3/4, where the
@@ -13,9 +13,12 @@ Design:
         C  y_0 under T_f   cross:  SAT, UNSAT or unknown
         D  y_0 under T_0   native: x is a known predecessor
     Identical (target, rule) tasks are solved once (for example A and C when y_f = y_0) and keep every provenance.
-  * Attacker: CaDiCaL 1.5.3 (pysat), budget 2,000,000 conflicts. Every SAT answer is verified by stepping the found
-    predecessor forward under the task's rule. Cross tasks run with a DRAT proof; every UNSAT answer is checked
-    with drat-trim (commit 2e3b2dc0ecf938addbd779d42877b6ed69d9a985, 3,600 s limit). An UNSAT that the encoding
+  * Attacker: CaDiCaL 1.5.3 (pysat), budget 2,000,000 conflicts, the same configuration for every task (native and
+    cross): DRAT proof recording on. Every SAT answer is verified by stepping the found predecessor forward under the
+    task's rule, and the predecessor is saved to f4_witnesses.jsonl for independent re-verification. Every UNSAT
+    answer is checked with drat-trim (commit 2e3b2dc0ecf938addbd779d42877b6ed69d9a985, 3,600 s limit); the exact
+    CNF, the DRAT proof (both gzipped) and the checker output are kept in f4_artifacts/. Solving time and
+    proof-checking time are recorded separately. An UNSAT that the encoding
     already decides before solving (a cell whose next state is a constant against the target) is recorded as
     "unsat-encoding", with the cell, and reported separately; it is not counted as validated.
   * Outcomes per task: sat-verified, sat-unverified, unsat-validated, unsat-unvalidated, unsat-encoding, unknown
@@ -26,7 +29,7 @@ Design:
     paired conflicts T_f / T_0 on the same target; medians, paired ratios and a two-sided sign test on established,
     untied pairs, as in F2. Exploratory; no verdict.
   * The F3 pairs (ea_field_f3.py) stay as a low-activity control and are run with their own rules.
-Usage: python3 ea_field_recip.py draw | run [out.csv] | report [out.csv]
+Usage: python3 ea_field_recip.py draw | run [out.csv] | report [out.csv] | verify
 """
 import csv, hashlib, json, math, multiprocessing as mp, os, statistics, subprocess, sys, tempfile, time
 from fractions import Fraction as Fr
@@ -47,7 +50,10 @@ DRAT = os.environ.get("DRAT_TRIM", "drat-trim")
 DRAT_TIMEOUT = 3600
 NAME = "F4"
 INST = os.path.join(HERE, "f4_instances.json")
-FIELDS = ["task", "d", "L", "rule_delta", "target_sha", "provenance", "status", "conflicts", "seconds", "detail"]
+FIELDS = ["task", "d", "L", "rule_delta", "target_sha", "provenance", "status", "conflicts", "solve_seconds",
+          "check_seconds", "artifact", "detail"]
+ART = os.path.join(HERE, "f4_artifacts")          # per UNSAT: <key>.cnf.gz, <key>.drat.gz, <key>.check.txt
+WITNESS = os.path.join(HERE, "f4_witnesses.jsonl")  # per SAT: the predecessor found, for independent re-verification
 
 
 def seed(*parts):
@@ -105,30 +111,41 @@ class Recorder:
         return self
 
 
-def drat_check(nvars, clauses, proof):
-    with tempfile.TemporaryDirectory() as td:
-        cnf_p, prf_p = os.path.join(td, "f.cnf"), os.path.join(td, "f.drat")
-        with open(cnf_p, "w") as fh:
-            fh.write(f"p cnf {nvars} {len(clauses)}\n")
-            for c in clauses: fh.write(" ".join(map(str, c)) + " 0\n")
-        with open(prf_p, "w") as fh:
-            for line in proof: fh.write(line.strip() + ("\n" if line.strip().endswith("0") else " 0\n"))
-        try:
-            r = subprocess.run([DRAT, cnf_p, prf_p, "-t", str(DRAT_TIMEOUT)], capture_output=True, text=True,
-                               timeout=DRAT_TIMEOUT + 60)
-            out = r.stdout
-        except subprocess.TimeoutExpired:
-            return False, "drat-trim timeout"
-        ok = "s VERIFIED" in out
-        verdict = [l for l in out.splitlines() if l.startswith("s ")]
-        return ok, "drat-trim: " + (verdict[-1][2:] if verdict else "no verdict line")[:120]
+def drat_check(key, nvars, clauses, proof):
+    """Write the exact CNF and DRAT proof, check them with drat-trim, and keep all three (gzipped CNF and proof,
+    plain checker output) under f4_artifacts/. Returns (verified, detail, check_seconds)."""
+    import gzip, shutil
+    os.makedirs(ART, exist_ok=True)
+    cnf_p, prf_p, out_p = (os.path.join(ART, key + e) for e in (".cnf", ".drat", ".check.txt"))
+    with open(cnf_p, "w") as fh:
+        fh.write(f"p cnf {nvars} {len(clauses)}\n")
+        for c in clauses: fh.write(" ".join(map(str, c)) + " 0\n")
+    with open(prf_p, "w") as fh:
+        for line in proof: fh.write(line.strip() + ("\n" if line.strip().endswith("0") else " 0\n"))
+    t0 = time.perf_counter()
+    try:
+        r = subprocess.run([DRAT, cnf_p, prf_p, "-t", str(DRAT_TIMEOUT)], capture_output=True, text=True,
+                           timeout=DRAT_TIMEOUT + 60)
+        out = r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        out = "drat-trim: timeout (harness limit)\n"
+    dt = round(time.perf_counter() - t0, 2)
+    with open(out_p, "w") as fh: fh.write(out)
+    for pth in (cnf_p, prf_p):
+        with open(pth, "rb") as a, gzip.open(pth + ".gz", "wb") as b: shutil.copyfileobj(a, b)
+        os.remove(pth)
+    ok = any(l.strip() == "s VERIFIED" for l in out.splitlines())
+    verdict = [l for l in out.splitlines() if l.startswith("s ")]
+    return ok, "drat-trim: " + (verdict[-1][2:] if verdict else "no verdict line")[:120], dt
 
 
 def solve(task):
+    """Every task, native or cross, runs with the same solver configuration: CaDiCaL 1.5.3 with DRAT proof
+    recording, and the clauses kept for the checker."""
     d, L, rd = task["d"], task["L"], task["rule_delta"]; n = L ** d; q, pl = CFG[d]
     tgt = [bool(v) for v in task["target"]]
-    cross = any(p.split("|")[-1] in ("B", "C") for p in task["provenance"])
-    s = Solver(name="cadical153", with_proof=cross); cnf = K.CNF(); rec = Recorder(s, cross); cnf.clauses = rec
+    key = f"{d}_{L}_{rd}_{task['target_sha'][:16]}"
+    s = Solver(name="cadical153", with_proof=True); cnf = K.CNF(); rec = Recorder(s, True); cnf.clauses = rec
     v = [cnf.var() for _ in range(n)]
     out = F.field_compact_step(cnf, v, [False] * n, d, (L,) * d, q, pl, delta=rd); cnf.cache.clear()
     const_bad = None
@@ -136,27 +153,29 @@ def solve(task):
         if isinstance(lit, bool):
             if lit != want and const_bad is None: const_bad = i
         else:
-            c = [lit if want else -lit]; s.add_clause(c)
-            if cross: rec.cls.append(c)
-    t0 = time.perf_counter(); detail = ""
+            c = [lit if want else -lit]; s.add_clause(c); rec.cls.append(c)
+    detail = ""; artifact = ""; witness = None; check_s = ""
+    t0 = time.perf_counter()
     if const_bad is not None:
         status, conf = "unsat-encoding", ""; detail = f"cell {const_bad}: next state is constant {not tgt[const_bad]}"
+        solve_s = 0.0
     else:
         s.conf_budget(BUDGET); res = s.solve_limited()
+        solve_s = round(time.perf_counter() - t0, 2)
         c = s.accum_stats().get("conflicts"); conf = "" if c is None else int(c)
         if res:
-            pos = set(x for x in s.get_model() if x > 0)
-            status = "sat-verified" if step([x in pos for x in v], d, L, rd) == tgt else "sat-unverified"
+            pos = set(x for x in s.get_model() if x > 0); pred = [x in pos for x in v]
+            status = "sat-verified" if step(pred, d, L, rd) == tgt else "sat-unverified"
+            witness = "".join("1" if b else "0" for b in pred)
         elif res is None:
             status = "unknown"
         else:
-            proof = s.get_proof() or []
-            ok, detail = drat_check(cnf.n, rec.cls, proof) if cross else (False, "no proof (native task)")
-            status = "unsat-validated" if ok else "unsat-unvalidated"
+            ok, detail, check_s = drat_check(key, cnf.n, rec.cls, s.get_proof() or [])
+            status = "unsat-validated" if ok else "unsat-unvalidated"; artifact = key
     s.delete()
     return dict(task="|".join(task["provenance"]), d=d, L=L, rule_delta=rd, target_sha=task["target_sha"],
-                provenance=";".join(task["provenance"]), status=status, conflicts=conf,
-                seconds=round(time.perf_counter() - t0, 2), detail=detail)
+                provenance=";".join(task["provenance"]), status=status, conflicts=conf, solve_seconds=solve_s,
+                check_seconds=check_s, artifact=artifact, detail=detail), witness
 
 
 def read(path):
@@ -176,11 +195,18 @@ def run(path, inst=INST, workers=2):
     tasks = [t for t in json.load(open(inst))["tasks"]
              if (str(t["d"]), str(t["L"]), str(t["rule_delta"]), t["target_sha"]) not in done]
     print(f"{len(tasks)} tasks pending, {len(done)} already recorded (never rerun)", flush=True)
+    import shutil
+    if not (shutil.which(DRAT) or os.access(DRAT, os.X_OK)): raise SystemExit(f"drat-trim not found at {DRAT}")
     new = not os.path.exists(path)
     with open(path, "a", newline="") as fh, mp.Pool(workers) as pool:
         w = csv.DictWriter(fh, FIELDS)
         if new: w.writeheader()
-        for row in pool.imap_unordered(solve, tasks):
+        for row, witness in pool.imap_unordered(solve, tasks):
+            if witness is not None:
+                with open(WITNESS, "a") as wf:
+                    wf.write(json.dumps(dict(d=row["d"], L=row["L"], rule_delta=row["rule_delta"],
+                                             target_sha=row["target_sha"], predecessor=witness)) + "\n")
+                    wf.flush(); os.fsync(wf.fileno())
             w.writerow(row); fh.flush(); os.fsync(fh.fileno())
             c = f"{row['conflicts']:,}" if row["conflicts"] != "" else "-"
             print(f"{time.strftime('%H:%M:%S')} {row['provenance'][:60]:<60} {row['status']:<18} {c} {row['detail']}", flush=True)
@@ -236,8 +262,22 @@ def report(path, inst=INST):
                           f"{M.fmt(*M.median_bounds(zb)):>13}   {rt:>10}   {k} / {up} / {tie:<16}   {'n/a' if pv is None else f'{pv:.4f}'}")
 
 
+def verify(inst=INST):
+    """Re-verify every saved SAT witness independently of the run: step it forward under its rule and compare with
+    the task's target from the instance file."""
+    tasks = {(t["d"], t["L"], t["rule_delta"], t["target_sha"]): t for t in json.load(open(inst))["tasks"]}
+    ok = bad = 0
+    for line in open(WITNESS):
+        w = json.loads(line); t = tasks[(int(w["d"]), int(w["L"]), int(w["rule_delta"]), w["target_sha"])]
+        pred = [c == "1" for c in w["predecessor"]]
+        if step(pred, t["d"], t["L"], t["rule_delta"]) == [bool(x) for x in t["target"]]: ok += 1
+        else: bad += 1; print("FAILED:", w["d"], w["L"], w["rule_delta"], w["target_sha"][:16])
+    print(f"witnesses re-verified: {ok} ok, {bad} failed")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
     path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "field_recip.csv")
     if cmd == "draw": draw()
+    elif cmd == "verify": verify()
     else: {"run": run, "report": report}[cmd](path)

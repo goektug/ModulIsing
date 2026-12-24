@@ -131,7 +131,7 @@ only; the next step looks at the starting density.
 **After F2:** F3, matching starting and target density together (below), before any random-field arm; then larger
 sizes. Each step is fixed in writing before its first solver run.
 
-## F3: matching starting and target density (low-activity control; drawn, not solved)
+## F3: matching starting and target density (low-activity control; frozen 23 Dec 2026, runs after F4)
 
 **Step 1, forward map** (`ea_field_map.py`, `field_map.csv`, `field_map_overlap.txt`; forward steps only). For each
 size and field (f = 0, −1/6, −1/3, −2/3), lattices with an exact number of live cells (33 counts from 0 to n, 20
@@ -157,13 +157,16 @@ densities. A drawn F3 at starting densities 1/8, 3/16 and 1/4 (`ea_field_f3.py`,
 `f3_pairs.json`; seeds from the named range `F3`, exact equal live counts, tolerance 0.02, at most 500 candidates)
 matched 179 of 180 pairs, mostly at the first candidate (one pair at 16², f = −2/3 unmatched). Because the field
 barely acts there, those pairs would compare the two rules' backward problems on targets the field hardly shaped,
-not field-shaped targets against zero-field ones. Agreed with Raymond Chang: these pairs are kept as a low-activity control, run under the F2 report rules
-alongside F4. The narrow window (start 3/8 for f = −2/3, 1/2 for f = −1/3) is left for a possible supplementary
+not field-shaped targets against zero-field ones. Agreed with Raymond Chang: these pairs are kept as a low-activity control under the F2 report rules, frozen now and
+run after F4 so that the two do not compete for the machine. Every predecessor found is saved to
+`f3_witnesses.jsonl`. Disclosure: while testing the witness saving, one real F3 pair was solved before the freeze
+(16², f = −2/3, s = 1/8, run 0: 2,573 conflicts for the field instance, 7,139 for its partner, both verified).
+Solving is deterministic, so the frozen run reproduces it; nothing else in F3 has been solved. The narrow window (start 3/8 for f = −2/3, 1/2 for f = −1/3) is left for a possible supplementary
 study; at 32² its smallest observed target-density gaps in the map were 0.06055 and 0.07617, above the tolerance.
 `field_active.csv` keeps all 960 individual measurements behind the activity table (Hamming distance per lattice and
 field), not only their medians.
 
-## F4: reciprocal same-target comparison (proposed by Raymond Chang; drawn, not solved)
+## F4: reciprocal same-target comparison (proposed by Raymond Chang; frozen 23 Dec 2026, 23:30 CET)
 
 **Question.** Separating reachability from inversion cost: can a target made by one rule be produced by the other at
 all, and where both rules can produce the same target, which one is cheaper to invert?
@@ -175,18 +178,26 @@ all, and where both rules can produce the same target, which one is cheaper to i
 | Lattices | sizes 16², 32², 4³, 5³; f = −2/3, −1/3, −1/6; starting density s = 1/2, 5/8, 3/4 (where the field acts); 5 per cell: 180 lattices, exactly round(s·n) live cells, seeds from the named range `F4` |
 | Targets | from each starting lattice x: y_f = T_f(x) and y_0 = T_0(x); the Hamming distance is recorded per lattice |
 | Tasks | A: y_f under T_f (native); B: y_f under T_0 (cross); C: y_0 under T_f (cross); D: y_0 under T_0 (native). Identical (target, rule) tasks are solved once and keep every provenance |
-| Attacker | CaDiCaL 1.5.3, 2,000,000 conflicts; every SAT answer verified by stepping the predecessor forward under the task's rule |
-| UNSAT | cross tasks run with a DRAT proof, checked by drat-trim (commit 2e3b2dc0ecf938addbd779d42877b6ed69d9a985, 3,600 s limit). An UNSAT decided by the encoding before solving is recorded with the cell and reported separately, not as validated |
+| Attacker | CaDiCaL 1.5.3 (pysat 1.9.dev27), 2,000,000 conflicts, the same configuration for every task, native or cross: DRAT proof recording on. Solving time and proof-checking time recorded separately |
+| SAT | every predecessor verified by stepping it forward under the task's rule, and saved to `f4_witnesses.jsonl`; `python3 ea_field_recip.py verify` re-checks them all independently of the run |
+| UNSAT | every UNSAT checked by drat-trim (commit 2e3b2dc0ecf938addbd779d42877b6ed69d9a985, source sha256 d834b649f437e091597f5347f259b9f681087f89ca0844d0cee250a1a1a0c2ee, 3,600 s limit). The exact CNF, the DRAT proof (both gzipped) and the checker output are kept in `f4_artifacts/`. An UNSAT decided by the encoding before solving is recorded with the cell and reported separately, not as validated |
 | Outcomes | sat-verified, sat-unverified, unsat-validated, unsat-unvalidated, unsat-encoding, unknown (budget reached: no reachability result) |
 | Report 1 | reachability: outcome counts of B and C per size, arm and s; native tasks that are not sat-verified listed as possible faults |
-| Report 2 | inversion cost of the same target under both rules, only where both are sat-verified (A with B, C with D): medians, paired ratios, sign test on established, untied pairs. Exploratory; no verdict |
+| Report 2 | inversion cost of the same target under both rules, only where both are sat-verified (A with B, C with D): medians, paired ratios, sign test on established, untied pairs. With five pairs per cell the smallest two-sided p is 0.0625, so the reading stays descriptive |
 
 **Drawn** (`f4_instances.json`, forward steps only): 180 lattices and 716 distinct tasks of 720 (two lattices give the
 same target under both rules). The field changes a median of 26% of target cells (0% to 52%).
 
 **Pipeline check, before any study run** (separate seeds `F4-smoke`, 12² and 4³, one lattice per cell, 72 tasks): all
 native tasks sat-verified; all 15 cross-task UNSATs accepted by drat-trim. drat-trim refused a real proof with half the
-target removed, an empty proof, and a fake proof of a satisfiable formula.
+target removed, an empty proof, and a fake proof of a satisfiable formula. Repeated with the frozen configuration
+(proof recording on every task, artifacts and witnesses kept): the same 57 SAT and 15 UNSAT outcomes, all 15 artifact
+sets kept, one re-checked from the kept files alone, and all 57 witnesses re-verified.
+
+**Figures** (`figures/`, by Raymond Chang, Codebat Technologies Inc., included with permission): the field activity by
+starting density (Figure 1, drawn from the earlier medians; he has offered a version with the individual
+observations from `field_active.csv`), the narrow-window coverage at 32² (Figure 2) and the four-task design of F4
+(Figure 3).
 
 ## Fixed files (sha256)
 
@@ -200,7 +211,10 @@ target removed, an empty proof, and a fake proof of a satisfiable formula.
 | field_matched.csv (F2 results) | 279035989998f7d509a6c028eb11251076b506878dc04094ff7a238f46f095d3 |
 | field_matched_report.txt (F2 report) | 44e911fe6fa6135c07cd9ced84067712fb5701c4d71cd4df4c3f741744e673e2 |
 | field_pilot.csv (F1 results) | 3e8f3eee54e065616cc2e1d32ed7206dc8ba6216f8fad70834e17e27d4212044 |
-| ea_field_recip.py (F4, draft) | f1eb39667c0f887823ba8813f4d34f1023a44467c2ca42a27bcecc2a562a3f9d |
+| ea_field_recip.py (F4, frozen) | 2ade66ae6a9502e9b3dd9916ec165735fc53267c450ae785d0f354e6a2608fd5 |
+| ea_field_f3.py (F3, frozen) | b6e26924d879f8ae8838c43aaf760b71ebd0e0831352af969b38b325717ec70a |
+| f3_instances.json (F3 draw) | b09012d2c0f9269cb87c75d8892873a8b22e08dfd630afc9f3854beacfd5e7ce |
+| f3_pairs.json (F3 pairs) | 698d9f4b84f278e35c744f04c88126e240e393eb28f9a3953ddebd1b8eb2bb72 |
 | f4_instances.json (F4 draw) | ade06b620e82458ed92ea75daa1cedaedf019f4f805c0a0ac1293f4ecec29a09 |
 | ea_field_active.py | 0e59683f6d6f83f409ec4883e3fee8b4359a90d63a6dce0e21fec8b5c484e6ef |
 | field_active.csv | dfa8446240b7d1d2a4458ca0310cfe28715526b7ba2c9c21a3e82b25d09a692c |
@@ -216,7 +230,10 @@ python3 ea_field_matched.py run field_matched.csv # F2: run (2 workers; minutes)
 python3 ea_field_matched.py report field_matched.csv
 python3 ea_field_active.py                       # activity check, every measurement to field_active.csv
 python3 ea_field_recip.py draw                    # F4 lattices and tasks (forward only)
-DRAT_TRIM=/path/to/drat-trim python3 ea_field_recip.py run field_recip.csv   # F4 (after agreement)
+DRAT_TRIM=/path/to/drat-trim python3 ea_field_recip.py run field_recip.csv   # F4
+python3 ea_field_recip.py report field_recip.csv
+python3 ea_field_recip.py verify                  # re-check every saved SAT witness
+python3 ea_field_f3.py run field_f3.csv           # F3 control, after F4
 ```
 
 F2 uses 2 worker processes. Do not run it on the machine running Test 14.
