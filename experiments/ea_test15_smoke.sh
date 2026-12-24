@@ -7,7 +7,9 @@
 #   1. resources: stages 216 and 288 at 8 workers with a tiny budget; peak memory and time; every slot once
 #   2. instances: a changed target, then a changed target with every hash recomputed: run and report refuse
 #   3. untrusted rows: one in Stage 2, one in Stage 1, one that belongs to no stage: the readings are withheld;
-#      partial fault evidence next to a trusted row: that run is excluded and the stage withheld
+#      partial fault evidence next to a trusted row: that run is excluded and the stage withheld; identical
+#      duplicate rows: two becoming three, and three going back to two, each invalidate the disposition written
+#      before, withhold the reading and refuse Stage 2, with the slot excluded throughout
 #   4. resume with another configuration (workers, budget), or without the stage's start record: refused
 #   5. Stage 2 gate, fault row without evidence: refused until a complete disposition confines the fault; the
 #      disposition records the missing evidence as null, and a change to the fault row invalidates it
@@ -131,7 +133,7 @@ elif cmd == "dispose":                   # dispose DIR STAGE MODE SCRIPT: write 
         h = re.match(r"^Stage \d \((\d+) cells\)", line)
         if h:
             cur = h.group(1)
-        f = re.match(r"^    ((?:fault|file|row):\S+)  row (\S+)  evidence (\S+)  ", line)
+        f = re.match(r"^    ((?:fault|file|rows?):\S+)  row (\S+)  evidence (\S+)  ", line)
         if f and cur == stage:
             items.append({"id": f.group(1), "row_sha256": None if f.group(2) == "none" else f.group(2),
                           "evidence_sha256": None if f.group(3) == "none" else f.group(3),
@@ -150,6 +152,16 @@ elif cmd == "touchrow":                  # touchrow DIR: change the clock of the
     r[i]["clock"] = "2000-01-01 00:00:00"
     with open(os.path.join(d, "results.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r)
+elif cmd == "dup":                       # dup DIR: append an exact copy of the first row
+    r = rows()
+    with open(os.path.join(d, "results.csv"), "a", newline="") as f:
+        csv.DictWriter(f, fieldnames=list(r[0])).writerow(r[0])
+elif cmd == "undup":                     # undup DIR: remove the last row, an exact copy of the first
+    r = rows()
+    if r[-1] != r[0]:
+        die("the last row is not a copy of the first")
+    with open(os.path.join(d, "results.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r[:-1])
 elif cmd == "partial":                   # partial DIR: leave partial evidence for the first row's slot
     x = rows()[0]; sid = "_".join((x["pair"], x["geometry"], x["solver"], x["run"]))
     os.makedirs(os.path.join(d, "faults"), exist_ok=True)
@@ -236,6 +248,24 @@ X="$S/partial"; cp -R "$R" "$X"; rm -f "$X/run.lock" "$X/workers.lock"
 check "partial fault evidence left for a run with a trusted row" partial "$X"
 report_expect "partial evidence: that run excluded and the stage withheld" "$X" "" "STAGE 1 WITHHELD" \
   "1 excluded as fault\(s\)" "FAULT \(fault evidence or untrusted row\)" "file:216_.*json.tmp  row [0-9a-f]{64}  evidence [0-9a-f]{64}"
+
+X="$S/duplicates"; mkdir -p "$X"; cp "$R"/instances.json "$R"/instances.sha256 "$R"/started_216.json "$R"/results.csv "$X"/
+python3 -I "$S/check.py" stage "$X" 216; python3 -I "$S/check.py" dup "$X"
+report_expect "two identical rows: the slot excluded and the stage withheld" "$X" "" "STAGE 1 WITHHELD" \
+  "rows:216_.*  row [0-9a-f]{64}  evidence none  2 untrusted row" "1 excluded as fault\(s\)"
+check "disposition written for two identical rows" dispose "$X" 216 confined "$T"
+report_expect "two identical rows: disposition accepted" "$X" "WITHHELD" "Disposition: confined" "STAGE 1 READING.*confined"
+python3 -I "$S/check.py" dup "$X"
+report_expect "two rows become three: the disposition no longer holds" "$X" "" "Disposition: invalid.*row_sha256 differs" \
+  "STAGE 1 WITHHELD" "3 untrusted row" "1 excluded as fault\(s\)"
+refused "two rows become three: Stage 2 refused" "row_sha256 differs" env T15_OUT="$X" python3 $T run 288
+python3 -I "$S/check.py" dispose "$X" 216 confined "$T" >>"$LOG"
+report_expect "three identical rows: disposition accepted" "$X" "WITHHELD" "Disposition: confined"
+python3 -I "$S/check.py" undup "$X"
+report_expect "three rows back to two: the disposition no longer holds" "$X" "" "Disposition: invalid.*row_sha256 differs" \
+  "STAGE 1 WITHHELD" "2 untrusted row" "1 excluded as fault\(s\)"
+refused "three rows back to two: Stage 2 refused" "row_sha256 differs" env T15_OUT="$X" python3 $T run 288
+[ ! -e "$X/started_288.json" ] && pass "Stage 2 never started" || fail "Stage 2 started"
 
 say ""; say "== 4. resume with another configuration, or without its start record =="
 refused "other worker count refused" "workers" env T15_WORKERS=2 python3 $T run 216

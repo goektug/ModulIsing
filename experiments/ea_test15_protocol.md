@@ -164,7 +164,9 @@ fault and untrusted row of the stage, the id and the two hashes that `report` pr
 the run's rows in results.csv and the sha256 of its evidence file, each recorded as null where it does not exist. It
 then gives a finding and one of two conclusions: `confined_to_run` or `shared_fault`. The script accepts it only if it
 covers exactly the current faults, both hashes of every fault match and the write-up is not empty, so a later change
-to a fault's CSV row or evidence invalidates it.
+to a fault's CSV row or evidence invalidates it. The row hash binds every row of the run, identical duplicates
+included (rows that name no readable run are bound with their multiplicity too), so adding or removing a copy of a
+row also invalidates it.
 
 **One exclusion set.** Every run with a fault row, complete or partial fault evidence, or an untrusted row is left out
 of every count and statistic alike: verified completions, geometry medians (a median needs every planned run, so it is
@@ -277,4 +279,5 @@ versions at the head of each smoke log, and checks for the new cases (T15-R05).
 From his third review: each disposition bound to both the canonical CSV rows and the evidence file of every fault,
 with missing evidence recorded explicitly (T15-R3-A); one exclusion set for every count and statistic (T15-R3-B);
 `securemem.py` in the freeze manifest, the protocol and the smoke log, with the imported modules checked to be the
-pinned repository copies (T15-R3-C).
+pinned repository copies (T15-R3-C). From his fourth: identical duplicate rows bound with their multiplicity, so that
+going from two copies to three, or from three back to two, invalidates the disposition (T15-R3-A).

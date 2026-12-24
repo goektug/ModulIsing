@@ -71,7 +71,8 @@ Safeguards:
   Dispositions (T15-R01): a stage with faults or untrusted rows gives a verdict, and Stage 2 starts after Stage 1,
       only once <output>/investigation_<stage>.json identifies every one of them by the id and the two hashes that
       `report` prints (the canonical sha256 of the slot's CSV rows and the sha256 of its evidence file, each null
-      where it does not exist, so that a change to either invalidates the disposition; T15-R3-A), with a finding and
+      where it does not exist, so that a change to either invalidates the disposition; every copy of a duplicated
+      row counts, so adding or removing one invalidates it too; T15-R3-A), with a finding and
       a conclusion for each, and names a non-empty write-up whose sha256 it records. If
       every conclusion is confined_to_run, the faulty pairs count as unresolved, as registered. If any is shared_fault
       (the encoding, the verifier or the script), the stage gives no verdict and Stage 2 never starts. In a formal run
@@ -1164,17 +1165,36 @@ def problems(stage, data, bad, payload):
             add(f"fault:{slot_id(*k)}", k, f["sha256"], detail)
         else:
             add(f"fault:{slot_id(*k)}", k, None, f"results.csv: {shown}; no evidence file")
+    # Untrusted rows, grouped so that every copy counts (T15-R3-A): a readable slot is bound through all of its
+    # rows, identical duplicates included; rows without a readable slot are grouped by content, each group bound
+    # with its multiplicity. Adding or removing a copy therefore changes the hash and invalidates a disposition.
+    groups = {}
     for x, why in bad:
         p = x.get("pair")
-        if p == stage or p not in PAIRS:
-            try:
-                k = slot(x)
-            except (KeyError, TypeError, ValueError):
-                k = None
-            h = row_sha(x)
-            out[f"row:{h[:16]}"] = {"id": f"row:{h[:16]}", "slot": k, "row_sha256": h, "evidence_sha256": None,
-                                   "detail": f"untrusted row ({why})"
-                                             + ("" if p == stage else "; it belongs to no stage")}
+        if not (p == stage or p not in PAIRS):
+            continue
+        try:
+            k = slot(x)
+            key = ("slot", k)
+        except (KeyError, TypeError, ValueError):
+            k = None
+            key = ("row", row_sha(x))
+        g = groups.setdefault(key, {"slot": k, "rows": [], "why": set(), "stray": False})
+        g["rows"].append(x)
+        g["why"].add(why)
+        g["stray"] = g["stray"] or p not in PAIRS
+    for key, g in groups.items():
+        if g["slot"] is not None:
+            pid = f"rows:{slot_id(*g['slot'])}"
+            bound = by_slot.get(g["slot"], [])
+        else:
+            pid = f"row:{key[1][:16]}"
+            bound = g["rows"]
+        while pid in out:                             # ids are labels; the hashes bind
+            pid += "+"
+        out[pid] = {"id": pid, "slot": g["slot"], "row_sha256": rows_sha(bound), "evidence_sha256": None,
+                    "detail": f"{len(bound)} untrusted row(s) ({'; '.join(sorted(g['why']))})"
+                              + ("; it belongs to no stage" if g["stray"] else "")}
     return [out[k] for k in sorted(out)]
 
 
