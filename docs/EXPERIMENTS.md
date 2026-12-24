@@ -4,7 +4,8 @@ Equation Automata carries no security in ModulIsing, which rests on LWE and the 
 
 ## The machines, and what they rule out
 
-Tests 1–10 used one cloud machine with **2 CPU cores and 8 GB of memory**. Tests 11–13 were separate follow-up experiments run on the author's **Intel Mac with 8 physical CPU cores**; their execution settings are documented in the test sections below. The machine limits the earlier cloud experiments:
+Tests 1–10 used one cloud machine with **2 CPU cores and 8 GB of memory**. Tests 11–14 were separate follow-up experiments run on the author's **Intel Mac with 8 physical CPU cores**; their execution settings are documented in the test sections below. The machine limits the earlier cloud experiments:
+The external-field experiments F1–F4 ran on a cloud machine with 2 CPU cores and 8 GB of memory, separate from the Mac running Test 14.
 - **Memory caps the formula size.** Holding the 2D formula as Python lists ran out of memory at 128² and 160² (test 5 was restarted with a leaner encoder). In 4D, 4⁴ needs about 1.4 million variables per step; 5⁴ about 2.4 times more; **5D (4⁵, about 17 million variables) does not fit at all**, and 3⁵ is degenerate.
 - **Two cores cap the number of runs.** At about 0.3 ms per conflict, a run with a 10 M conflict budget takes about an hour, so five instances at two sizes take a night. Week-long runs (4⁴ to test 7d's bar would need about 68 M conflicts) are out of reach, and so are full 4D size series.
 - **The session stops background work when idle,** and the machine restarted once mid-test (test 8). Runs were resumed on the same fixed-seed instances, and each script records it.
@@ -356,9 +357,9 @@ Tests 11 and 13 are within-dimension volume-scaling experiments: Test 11 fixes d
 
 
 
-## Test 14: fixed-volume 4D geometry comparison (draft)
+## Test 14: fixed-volume 4D geometry comparison (complete)
 
-**Status: protocol frozen on 23 December 2026, before any instance was drawn; stage 1 (144 cells) next.** The executable draft is `experiments/ea_test14.py`; the detailed protocol is `ea_test14_protocol.md`. Freeze and date the protocol before generating instances.
+**Status: protocol frozen on 23 December 2026 before any instance was drawn (commit e62591c03b3ac1a3927966b6441ed4d130faf3b804cc9286507c93b3476d1c2b; `instances.json` sha256 4b2c957cfed628979cf73f542de9ad67521057ebde822f4735a8e2345b362269); both stages run on 23–24 December 2026. Results below.** The script is `experiments/ea_test14.py`; the detailed protocol is `ea_test14_protocol.md`.
 
 Test 14 asks whether lattice geometry affects SAT solver performance when cell count is held fixed. It is not a scaling-law test and will not calculate an exponential/polynomial verdict.
 
@@ -377,6 +378,60 @@ Primary measurements are verified completion proportion and median conflicts; a 
 
 Agreed with Raymond Chang: 9 runs at 144 cells, 3 pilot runs at 216 cells, 100 million conflicts per run, two stages (144 cells, then the 216-cell pilot) each with its own 120-hour start window, and 8 workers fixed within each stage, subject to a resource check after Test 13. Test 14 is a combined geometry comparison: in the 144-cell pair, the drive plane and the write order change together. The 216-cell pilot must not be presented as a confirmatory geometry result.
 
+
+### Test 14 results
+
+Both stages ran with 8 workers and a budget of 100,000,000 conflicts. Stage 144 ran from 12:20:45 to 15:19:15 CET on
+23 December; stage 216 from 15:46:04 on 23 December to 00:07:41 on 24 December. All 48 runs found a predecessor and
+all were verified; none was censored or stopped, so every median is exact. No scaling fit and no verdict, as
+registered.
+
+| Pair | Solver | Shape A median | Shape B median | Median paired ratio A / B | Pairs favouring A | Sign test p (two-sided) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 144: 3×3×4×4 against 3×4×3×4 | CaDiCaL | 1,809,312 | 1,994,847 | 0.841 | 5 of 9 | 1.00 |
+| 144: 3×3×4×4 against 3×4×3×4 | Glucose | 2,406,461 | 3,161,087 | 0.651 | 6 of 9 | 0.508 |
+| 216: 3×3×3×8 against 3×3×4×6 | CaDiCaL | 891,963 | 3,750,990 | 0.238 | 3 of 3 | 0.25 |
+| 216: 3×3×3×8 against 3×3×4×6 | Glucose | 3,009,213 | 30,419,375 | 0.128 | 3 of 3 | 0.25 |
+
+The two shapes of each pair give almost the same formula: 76,269 against 76,125 variables at 144 cells, and 114,617
+against 114,619 at 216 cells, with clause counts within 0.2%.
+
+**144 cells (9 pairs).** Both solvers lean towards 3×3×4×4 being cheaper, but the per-pair ratios scatter widely
+(0.35 to 2.72 for CaDiCaL, 0.31 to 3.37 for Glucose) and the sign tests are far from significant. No geometry effect
+is shown. In this pair the drive plane and the write order change together, so even a clear difference could not be
+attributed to one of them.
+
+**216 cells (3-pair pilot).** 3×3×3×8 was cheaper than 3×3×4×6 in all three pairs for both solvers: per-pair ratios
+0.62, 0.24 and 0.086 for CaDiCaL, 0.16, 0.087 and 0.13 for Glucose. The longest run, Glucose on 3×3×4×6, took
+34,416,746 conflicts (about 8.4 hours). With three pairs the smallest possible two-sided p is 0.25. This is a pilot:
+it suggests that the shape within the z-w pair matters at fixed volume, and any confirmatory 216-cell study must be
+registered separately before new instances are drawn.
+
+Wall-clock times are recorded but not compared. Raymond Chang checked the 36 stage-144 records against the run log
+and recomputed the medians, ratios and sign tests.
+
+## External field: exploratory experiments F1–F4 (23–24 December 2026)
+
+A separate line of work, suggested by Raymond Chang and kept apart from Test 14, adds a uniform static field to the 2D
+and 3D escalation rule (birth iff g > B − δ, survival iff g ≤ B + δ, field f = δ/B) and asks how it changes the cost
+of one step backwards. All four experiments are exploratory: small sizes (16², 32², 4³, 5³), one step, CaDiCaL with a
+2,000,000-conflict budget, every predecessor verified, no growth verdict. Protocol, scripts, data, hashes and
+disclosures are in `experiments/field/README.md`.
+
+| Step | Question | Result (descriptive) |
+| --- | --- | --- |
+| F1 | Same start under every field (7 arms, 3 lattices) | Zero field was the hardest arm at every size; fields of a sixth of the threshold or more made instances easier, often by two orders of magnitude. Field and target density were confounded. |
+| F2 | Zero-field partner with matched target density (negative arms, 60 pairs) | The stronger fields (−1/3, −2/3) were still cheaper in 39 of 40 pairs (31 of 32 without 8 pairs that, by a seed overlap found by Raymond Chang, repeated F1 instances). Weak field −1/6: no consistent direction. Starting densities did not overlap (field 51.6–89.1%, partners 4.7–37.5%). |
+| F3 | Starting and target density both matched (low densities, 179 pairs; low-activity control) | The field changes only 0–3% of target cells there, yet f = −2/3 was cheaper in 57 of 59 pairs (p < 0.0001); f = −1/3 mixed (24 of 60, p = 0.155); f = −1/6 dearer in 44 of 60 (p = 0.0004). |
+| F4 | Reciprocal same-target design (Raymond Chang): each target inverted under both rules, 180 lattices, 716 tasks | Reachability: in 3D the zero-field rule reached 89 of 90 field targets it settled, the field rule 27 of 90 zero-field targets (0 of 30 at f = −2/3); in 2D most targets were unreachable both ways. All 200 UNSAT results are DRAT proofs checked by drat-trim. Same-target cost: in 3D the field rule was cheaper on 86 of 89 field targets (median ratio 0.17) and 18 of 25 zero-field targets; in 2D no such effect (11 of 17; 3 of 24). |
+
+Reading: a strong negative field makes the backward problem easier, and F3 and F4 indicate that part of this comes
+from the rule itself, not only from the targets it produces; the effect is clear in 3D and absent or reversed in 2D.
+For the escalation puzzle, a uniform field does not make the predecessor problem harder at these sizes; the zero-field
+rule remains the hard case (22 of its native 3D tasks in F4 reached the budget, against none for the field rule).
+Barahona's result that a field makes 2D spin-glass ground states NP-hard (1982,
+[doi:10.1088/0305-4470/15/10/028](https://doi.org/10.1088/0305-4470/15/10/028)) concerns particular spin-glass problems,
+not this predecessor problem, and these results neither test nor contradict it.
 
 ## Background and earlier sweeps
 
