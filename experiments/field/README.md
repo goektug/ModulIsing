@@ -245,9 +245,18 @@ reproduced exactly. Pooled per arm (pre-specified):
 | −1/3 | 60 | 24 / 36 | 1.094 | 0.155 |
 | −1/6 | 60 | 16 / 44 | 1.279 | 0.0004 |
 
+Without the pair solved before the freeze (as recomputed by Raymond Chang), f = −2/3 gives 56 of 58 pairs favouring
+the field, median ratio 0.375, two-sided p = 1.19 × 10⁻¹⁴ (with it: 57 of 59, 0.372, p = 6.14 × 10⁻¹⁵). Both analyses
+are reported; the early run does not change the finding.
+
 At these low starting densities the field barely changes the target (0–3% of cells), yet the strong field (−2/3)
 was still cheaper in 57 of 59 pairs, while the weak field (−1/6) was dearer in 44 of 60. This matches F4: the strong
-field makes the backward problem easier through the rule itself.
+field makes the backward problem easier through the rule itself. It does not make zero field the hardest case in
+general: the weak field was dearer here, and in 2D the field rule was dearer on zero-field targets in 21 of 24 F4 pairs.
+
+**Independent checks** (Raymond Chang): the F4 and F3 CSVs agree with their run logs (716 of 716 and 358 of 358
+records), and his recomputed paired statistics agree with the reports. He has checked the witness records and the
+proof-file manifest but has not yet replayed the witnesses or the DRAT proofs.
 
 **Figures** (`figures/`, by Raymond Chang, Codebat Technologies Inc., included with permission): the field activity by
 starting density (Figure 1, drawn from the earlier medians; he has offered a version with the individual

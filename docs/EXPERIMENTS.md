@@ -422,13 +422,18 @@ disclosures are in `experiments/field/README.md`.
 | --- | --- | --- |
 | F1 | Same start under every field (7 arms, 3 lattices) | Zero field was the hardest arm at every size; fields of a sixth of the threshold or more made instances easier, often by two orders of magnitude. Field and target density were confounded. |
 | F2 | Zero-field partner with matched target density (negative arms, 60 pairs) | The stronger fields (−1/3, −2/3) were still cheaper in 39 of 40 pairs (31 of 32 without 8 pairs that, by a seed overlap found by Raymond Chang, repeated F1 instances). Weak field −1/6: no consistent direction. Starting densities did not overlap (field 51.6–89.1%, partners 4.7–37.5%). |
-| F3 | Starting and target density both matched (low densities, 179 pairs; low-activity control) | The field changes only 0–3% of target cells there, yet f = −2/3 was cheaper in 57 of 59 pairs (p < 0.0001); f = −1/3 mixed (24 of 60, p = 0.155); f = −1/6 dearer in 44 of 60 (p = 0.0004). |
+| F3 | Starting and target density both matched (low densities, 179 pairs; low-activity control) | The field changes only 0–3% of target cells there, yet f = −2/3 was cheaper in 57 of 59 pairs (p = 6.1 × 10⁻¹⁵; 56 of 58, p = 1.2 × 10⁻¹⁴, without one pair solved before the freeze); f = −1/3 mixed (24 of 60, p = 0.155); f = −1/6 dearer in 44 of 60 (p = 0.0004). |
 | F4 | Reciprocal same-target design (Raymond Chang): each target inverted under both rules, 180 lattices, 716 tasks | Reachability: in 3D the zero-field rule reached 89 of 90 field targets it settled, the field rule 27 of 90 zero-field targets (0 of 30 at f = −2/3); in 2D most targets were unreachable both ways. All 200 UNSAT results are DRAT proofs checked by drat-trim. Same-target cost: in 3D the field rule was cheaper on 86 of 89 field targets (median ratio 0.17) and 18 of 25 zero-field targets; in 2D no such effect (11 of 17; 3 of 24). |
 
 Reading: a strong negative field makes the backward problem easier, and F3 and F4 indicate that part of this comes
 from the rule itself, not only from the targets it produces; the effect is clear in 3D and absent or reversed in 2D.
-For the escalation puzzle, a uniform field does not make the predecessor problem harder at these sizes; the zero-field
-rule remains the hard case (22 of its native 3D tasks in F4 reached the budget, against none for the field rule).
+This does not make zero field the hardest case in general: the weak field (−1/6) was dearer in 44 of 60 F3 pairs, and
+in 2D the field rule was dearer on zero-field targets in 21 of 24 F4 pairs. What the results support is narrower: a
+strong field lowers the cost, clearly in 3D, while a weak field can raise it. In F4 the native zero-field tasks were
+the costliest (22 in 3D reached the budget, against none for the field rule), but that is a statement about these
+targets and sizes, not about every field.
+Raymond Chang checked the F4 and F3 CSVs against their run logs and recomputed the paired statistics; the witnesses and
+DRAT proofs have not yet been replayed independently.
 Barahona's result that a field makes 2D spin-glass ground states NP-hard (1982,
 [doi:10.1088/0305-4470/15/10/028](https://doi.org/10.1088/0305-4470/15/10/028)) concerns particular spin-glass problems,
 not this predecessor problem, and these results neither test nor contradict it.

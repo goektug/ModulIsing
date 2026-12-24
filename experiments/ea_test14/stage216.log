@@ -1,0 +1,41 @@
+stage 216: 12 solver runs pending; 36 recorded; 8 workers; budget 100,000,000; start deadline 2026-12-28 15:46
+2026-12-23 15:50:00 216 3x3x3x8 cadical153 run 1: found at 891,963 conflicts (234.806 s)
+2026-12-23 15:52:21 216 3x3x3x8 cadical153 run 0: found at 1,428,111 conflicts (375.988 s)
+2026-12-23 15:53:03 216 3x3x3x8 cadical153 run 2: found at 724,150 conflicts (181.492 s)
+2026-12-23 15:57:51 216 3x3x4x6 cadical153 run 0: found at 2,307,693 conflicts (705.674 s)
+2026-12-23 16:03:07 216 3x3x3x8 glucose4 run 0: found at 1,818,712 conflicts (1022.18 s)
+2026-12-23 16:07:42 216 3x3x4x6 cadical153 run 1: found at 3,750,990 conflicts (1296.671 s)
+2026-12-23 16:16:13 216 3x3x3x8 glucose4 run 1: found at 3,009,213 conflicts (1808.131 s)
+2026-12-23 16:30:02 216 3x3x3x8 glucose4 run 2: found at 3,889,352 conflicts (2259.426 s)
+2026-12-23 16:53:12 216 3x3x4x6 cadical153 run 2: found at 8,388,671 conflicts (3608.012 s)
+2026-12-23 18:08:08 216 3x3x4x6 glucose4 run 0: found at 11,664,138 conflicts (8522.41 s)
+2026-12-23 23:29:49 216 3x3x4x6 glucose4 run 2: found at 30,419,375 conflicts (27117.416 s)
+2026-12-24 00:07:41 216 3x3x4x6 glucose4 run 1: found at 34,416,746 conflicts (30095.333 s)
+
+TEST 14 — FIXED-VOLUME GEOMETRY REPORT
+No scaling-law fit or exponential/polynomial verdict is calculated.
+
+144-cell pair; 9 paired starting configurations
+  Solver: cadical153
+    3x3x4x4: 9/9 verified; median conflicts 1,809,312 (exact); vars=[76269]; total clauses=[250406]
+    3x4x3x4: 9/9 verified; median conflicts 1,994,847 (exact); vars=[76125]; total clauses=[249974]
+    paired 3x3x4x4/3x4x3x4 conflict ratio: median 0.841 (9 complete matched pairs)
+  Solver: glucose4
+    3x3x4x4: 9/9 verified; median conflicts 2,406,461 (exact); vars=[76269]; total clauses=[250406]
+    3x4x3x4: 9/9 verified; median conflicts 3,161,087 (exact); vars=[76125]; total clauses=[249974]
+    paired 3x3x4x4/3x4x3x4 conflict ratio: median 0.651 (9 complete matched pairs)
+  Compare completion proportions alongside conflict medians; do not interpret
+  censored conflict counts as exact solving costs.
+
+216-cell pair; 3 paired starting configurations
+  Solver: cadical153
+    3x3x3x8: 3/3 verified; median conflicts 891,963 (exact); vars=[114617]; total clauses=[376250]
+    3x3x4x6: 3/3 verified; median conflicts 3,750,990 (exact); vars=[114619]; total clauses=[376256]
+    paired 3x3x3x8/3x3x4x6 conflict ratio: median 0.238 (3 complete matched pairs)
+  Solver: glucose4
+    3x3x3x8: 3/3 verified; median conflicts 3,009,213 (exact); vars=[114617]; total clauses=[376250]
+    3x3x4x6: 3/3 verified; median conflicts 30,419,375 (exact); vars=[114619]; total clauses=[376256]
+    paired 3x3x3x8/3x3x4x6 conflict ratio: median 0.128 (3 complete matched pairs)
+  NOTE: this is a 3-pair exploratory pilot, not a confirmatory comparison.
+  Compare completion proportions alongside conflict medians; do not interpret
+  censored conflict counts as exact solving costs.
