@@ -280,4 +280,5 @@ From his third review: each disposition bound to both the canonical CSV rows and
 with missing evidence recorded explicitly (T15-R3-A); one exclusion set for every count and statistic (T15-R3-B);
 `securemem.py` in the freeze manifest, the protocol and the smoke log, with the imported modules checked to be the
 pinned repository copies (T15-R3-C). From his fourth: identical duplicate rows bound with their multiplicity, so that
-going from two copies to three, or from three back to two, invalidates the disposition (T15-R3-A).
+going from two copies to three, or from three back to two, invalidates the disposition, as does going from one copy
+to two and back to one for identical rows without a readable run (T15-R3-A).

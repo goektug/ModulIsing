@@ -9,7 +9,8 @@
 #   3. untrusted rows: one in Stage 2, one in Stage 1, one that belongs to no stage: the readings are withheld;
 #      partial fault evidence next to a trusted row: that run is excluded and the stage withheld; identical
 #      duplicate rows: two becoming three, and three going back to two, each invalidate the disposition written
-#      before, withhold the reading and refuse Stage 2, with the slot excluded throughout
+#      before, withhold the reading and refuse Stage 2, with the slot excluded throughout; identical rows without a
+#      readable run: one becoming two, and two going back to one, do the same
 #   4. resume with another configuration (workers, budget), or without the stage's start record: refused
 #   5. Stage 2 gate, fault row without evidence: refused until a complete disposition confines the fault; the
 #      disposition records the missing evidence as null, and a change to the fault row invalidates it
@@ -162,6 +163,20 @@ elif cmd == "undup":                     # undup DIR: remove the last row, an ex
         die("the last row is not a copy of the first")
     with open(os.path.join(d, "results.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r[:-1])
+elif cmd == "unreadable":                # unreadable DIR: append a copy of the first row whose run is not a number
+    r = rows(); x = dict(r[0]); x["run"] = "x"
+    with open(os.path.join(d, "results.csv"), "a", newline="") as f:
+        csv.DictWriter(f, fieldnames=list(r[0])).writerow(x)
+elif cmd == "duplast":                   # duplast DIR: append an exact copy of the last row
+    r = rows()
+    with open(os.path.join(d, "results.csv"), "a", newline="") as f:
+        csv.DictWriter(f, fieldnames=list(r[0])).writerow(r[-1])
+elif cmd == "droplast":                  # droplast DIR: remove the last row, an exact copy of the row before it
+    r = rows()
+    if r[-1] != r[-2]:
+        die("the last row is not a copy of the row before it")
+    with open(os.path.join(d, "results.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(r[0])); w.writeheader(); w.writerows(r[:-1])
 elif cmd == "partial":                   # partial DIR: leave partial evidence for the first row's slot
     x = rows()[0]; sid = "_".join((x["pair"], x["geometry"], x["solver"], x["run"]))
     os.makedirs(os.path.join(d, "faults"), exist_ok=True)
@@ -265,6 +280,23 @@ python3 -I "$S/check.py" undup "$X"
 report_expect "three rows back to two: the disposition no longer holds" "$X" "" "Disposition: invalid.*row_sha256 differs" \
   "STAGE 1 WITHHELD" "2 untrusted row" "1 excluded as fault\(s\)"
 refused "three rows back to two: Stage 2 refused" "row_sha256 differs" env T15_OUT="$X" python3 $T run 288
+[ ! -e "$X/started_288.json" ] && pass "Stage 2 never started" || fail "Stage 2 started"
+X="$S/unreadable"; mkdir -p "$X"; cp "$R"/instances.json "$R"/instances.sha256 "$R"/started_216.json "$R"/results.csv "$X"/
+python3 -I "$S/check.py" stage "$X" 216; python3 -I "$S/check.py" unreadable "$X"
+report_expect "one row without a readable run: the stage withheld" "$X" "" "STAGE 1 WITHHELD" \
+  "row:[0-9a-f]{16}  row [0-9a-f]{64}  evidence none  1 untrusted row\(s\) \(run slot unreadable\)"
+check "disposition written for one row without a readable run" dispose "$X" 216 confined "$T"
+report_expect "one row without a readable run: disposition accepted" "$X" "WITHHELD" "Disposition: confined"
+python3 -I "$S/check.py" duplast "$X"
+report_expect "one such row becomes two: the disposition no longer holds" "$X" "" \
+  "Disposition: invalid.*row_sha256 differs" "STAGE 1 WITHHELD" "2 untrusted row\(s\) \(run slot unreadable\)"
+refused "one such row becomes two: Stage 2 refused" "row_sha256 differs" env T15_OUT="$X" python3 $T run 288
+python3 -I "$S/check.py" dispose "$X" 216 confined "$T" >>"$LOG"
+report_expect "two such rows: disposition accepted" "$X" "WITHHELD" "Disposition: confined"
+python3 -I "$S/check.py" droplast "$X"
+report_expect "two such rows back to one: the disposition no longer holds" "$X" "" \
+  "Disposition: invalid.*row_sha256 differs" "STAGE 1 WITHHELD" "1 untrusted row\(s\) \(run slot unreadable\)"
+refused "two such rows back to one: Stage 2 refused" "row_sha256 differs" env T15_OUT="$X" python3 $T run 288
 [ ! -e "$X/started_288.json" ] && pass "Stage 2 never started" || fail "Stage 2 started"
 
 say ""; say "== 4. resume with another configuration, or without its start record =="
