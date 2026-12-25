@@ -1,0 +1,24 @@
+{
+  "test": "Test 15: open axes at fixed volume in 4D",
+  "frozen_commit": "d195a066aa18b31d1397a1f876b63a4e3694d5b20ba28f875b225c6f8322d867",
+  "frozen_at": "2026-12-25 11:58:20 +0100",
+  "files_sha256": {
+    "experiments/ea_test15.py": "a5e8bef4069e891da9305690c4d5c39dc14e59471e22a8984a6122e57c41c9ad",
+    "experiments/ea_test15_protocol.md": "b0a147460463b9cba96e2fe043c8d9a2e94183bb7d4822ee232424bc16fd3964",
+    "experiments/ea_test15_smoke.sh": "b04a94888440ba5354779b1ab342f82b1d99992e1f147494fb4e6fae723e8d7c",
+    "experiments/escalation/ea_core.py": "ec506a30740889a4c46cae0cbfa5face67c7923a6b11f8e44e961f19acbbe9af",
+    "jitter.py": "600e3776b673f2c1b5aed5f0c5293162d3858b792aa90214ec28245ebc9c6776",
+    "securemem.py": "f55214e38ff12601fc15193c1df9c7a81397f225de3590d294af8413ac90f478"
+  },
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.2.6",
+    "python-sat": "1.9.dev25"
+  },
+  "solvers": {
+    "cadical153": "CaDiCaL 1.5.3 (python-sat)",
+    "glucose4": "Glucose 4 (python-sat)"
+  },
+  "platform": "macOS-26.7.3-x86_64-i386-64bit",
+  "note": "Recorded after the freeze commit and committed on its own; draw and run compare against it. The instances' sha256 is recorded after the draw in experiments/ea_test15/instances.sha256."
+}
