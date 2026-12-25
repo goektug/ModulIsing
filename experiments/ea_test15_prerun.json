@@ -1,0 +1,9 @@
+{
+  "test": "Test 15: pre-run record",
+  "manifest_sha256": "2e5dde4cebf7855dffae09230c36f706faf224ccca57c204c09182ccf98ae9d0",
+  "frozen_commit": "d195a066aa18b31d1397a1f876b63a4e3694d5b20ba28f875b225c6f8322d867",
+  "manifest_commit": "d51c021b9cbd17efe7c09800073888f19f04b3bae507025a94ae7bc08d2ac430",
+  "instances_sha256": "8ddcfb28ecafa07c4cf166de9467fc6ecbab2da0c9a3eaab2bd6c49f1bf36126",
+  "drawn_at": "2026-12-25 17:25:20 +0100",
+  "note": "Written by draw; committed with instances.json and instances.sha256 before any run."
+}
