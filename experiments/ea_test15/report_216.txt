@@ -1,0 +1,68 @@
+instances: sha256 8ddcfb28ecafa07c4cf166de9467fc6ecbab2da0c9a3eaab2bd6c49f1bf36126 verified; 18 starting states, 36 targets, setting as registered
+
+TEST 15 - OPEN AXES AT FIXED VOLUME, OFFICIAL REPORT
+No scaling-law fit, exponential/polynomial verdict or complexity verdict is calculated.
+
+Stage 1 (216 cells): 3x3x3x8 (m = 1) versus 3x3x4x6 (m = 2); 9 paired starting configurations
+  3x3x3x8: aspect ratio 2.667; drive-plane sides 3x3 and 3x8
+  3x3x4x6: aspect ratio 2.000; drive-plane sides 3x3 and 4x6
+  Solver: cadical153
+    3x3x3x8: 9/9 verified; median conflicts 1,358,354 (exact); vars=[114617]; total clauses=[376250]
+    3x3x4x6: 9/9 verified; median conflicts 3,053,860 (exact); vars=[114619]; total clauses=[376256]
+    pair                   3x3x3x8                   3x3x4x6  ratio 3x3x3x8/3x3x4x6  target density  class
+       0                 1,805,765                 2,410,537          0.749    0.560 / 0.505  decisive, more-open dearer (as predicted) (both exact)
+       1                 1,297,270                 2,157,632          0.601    0.597 / 0.630  decisive, more-open dearer (as predicted) (both exact)
+       2                 1,326,481                 3,742,431          0.354    0.560 / 0.528  decisive, more-open dearer (as predicted) (both exact)
+       3                 1,358,354                 3,053,860          0.445    0.560 / 0.523  decisive, more-open dearer (as predicted) (both exact)
+       4                 1,798,427                 6,279,304          0.286    0.579 / 0.546  decisive, more-open dearer (as predicted) (both exact)
+       5                 1,410,349                 4,931,908          0.286    0.560 / 0.519  decisive, more-open dearer (as predicted) (both exact)
+       6                   718,737                 6,680,312          0.108    0.560 / 0.519  decisive, more-open dearer (as predicted) (both exact)
+       7                 1,335,107                 2,056,701          0.649    0.574 / 0.523  decisive, more-open dearer (as predicted) (both exact)
+       8                 1,749,932                 2,287,094          0.765    0.560 / 0.523  decisive, more-open dearer (as predicted) (both exact)
+    decisive pairs 9 (9 as predicted, 0 against); unresolved 0; faults 0
+    two-sided sign test on decisive pairs: p = 0.00390625 -> CONFIRMED
+    sensitivity (9 of 9, the remaining 0 counted against the prediction): p = 0.00390625; the result survives it
+    median paired 3x3x3x8/3x3x4x6 ratio, exact pairs only: 0.445 (9 pairs; below 1 means the more-open shape cost more)
+  Solver: glucose4
+    3x3x3x8: 9/9 verified; median conflicts 1,983,281 (exact); vars=[114617]; total clauses=[376250]
+    3x3x4x6: 9/9 verified; median conflicts 18,324,019 (exact); vars=[114619]; total clauses=[376256]
+    pair                   3x3x3x8                   3x3x4x6  ratio 3x3x3x8/3x3x4x6  target density  class
+       0                 4,574,279                12,744,878          0.359    0.560 / 0.505  decisive, more-open dearer (as predicted) (both exact)
+       1                 1,972,789                 9,697,822          0.203    0.597 / 0.630  decisive, more-open dearer (as predicted) (both exact)
+       2                 2,865,758                32,276,130          0.089    0.560 / 0.528  decisive, more-open dearer (as predicted) (both exact)
+       3                 2,866,668                25,256,980          0.114    0.560 / 0.523  decisive, more-open dearer (as predicted) (both exact)
+       4                 3,991,083                29,591,795          0.135    0.579 / 0.546  decisive, more-open dearer (as predicted) (both exact)
+       5                 1,783,468                15,092,560          0.118    0.560 / 0.519  decisive, more-open dearer (as predicted) (both exact)
+       6                 1,983,281                18,324,019          0.108    0.560 / 0.519  decisive, more-open dearer (as predicted) (both exact)
+       7                 1,779,626                 9,634,934          0.185    0.574 / 0.523  decisive, more-open dearer (as predicted) (both exact)
+       8                 1,467,664                19,203,657          0.076    0.560 / 0.523  decisive, more-open dearer (as predicted) (both exact)
+    decisive pairs 9 (9 as predicted, 0 against); unresolved 0; faults 0
+    two-sided sign test on decisive pairs: p = 0.00390625 -> CONFIRMED
+    sensitivity (9 of 9, the remaining 0 counted against the prediction): p = 0.00390625; the result survives it
+    median paired 3x3x3x8/3x3x4x6 ratio, exact pairs only: 0.118 (9 pairs; below 1 means the more-open shape cost more)
+  STAGE 1 VERDICT (both solvers, p < 0.05): CONFIRMED
+  CONFIRMED means the more-open shape cost more for these solvers, sizes and instances only.
+  UNDECIDED does not rule out an open-axis effect: with nine pairs the power is limited.
+
+Stage 2 (288 cells): 3x3x4x8 (m = 2) versus 3x4x4x6 (m = 3); 9 paired starting configurations
+  3x3x4x8: aspect ratio 2.667; drive-plane sides 3x3 and 4x8
+  3x4x4x6: aspect ratio 2.000; drive-plane sides 3x4 and 4x6
+  Solver: cadical153
+    3x3x4x8: 0/9 verified; median conflicts not yet available; 
+    3x4x4x6: 0/9 verified; median conflicts not yet available; 
+    pair                   3x3x4x8                   3x4x4x6  ratio 3x3x4x8/3x4x4x6  target density  class
+       0                   missing                   missing                   0.531 / 0.549  unresolved (run missing)
+       1                   missing                   missing                   0.514 / 0.507  unresolved (run missing)
+       2                   missing                   missing                   0.552 / 0.552  unresolved (run missing)
+       3                   missing                   missing                   0.531 / 0.542  unresolved (run missing)
+       4                   missing                   missing                   0.524 / 0.524  unresolved (run missing)
+       5                   missing                   missing                   0.510 / 0.517  unresolved (run missing)
+       6                   missing                   missing                   0.531 / 0.531  unresolved (run missing)
+       7                   missing                   missing                   0.545 / 0.545  unresolved (run missing)
+       8                   missing                   missing                   0.528 / 0.531  unresolved (run missing)
+    decisive pairs 0 (0 as predicted, 0 against); unresolved 9; faults 0
+    two-sided sign test on decisive pairs: p = 1 -> UNDECIDED
+    sensitivity (0 of 9, the remaining 9 counted against the prediction): p = 0.00390625; the result does not survive it
+  STAGE 2: not yet run
+  CONFIRMED means the more-open shape cost more for these solvers, sizes and instances only.
+  UNDECIDED does not rule out an open-axis effect: with nine pairs the power is limited.

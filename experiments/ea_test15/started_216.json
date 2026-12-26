@@ -1,0 +1,12 @@
+{
+  "start": 1798227967.725783,
+  "workers": 8,
+  "budget": 100000000,
+  "runs": 9,
+  "solvers": [
+    "cadical153",
+    "glucose4"
+  ],
+  "smoke_test": false,
+  "instances_sha256": "8ddcfb28ecafa07c4cf166de9467fc6ecbab2da0c9a3eaab2bd6c49f1bf36126"
+}
